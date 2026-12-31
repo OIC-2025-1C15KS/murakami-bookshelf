@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>村上春樹 全著作年表 — 書斎の本棚</title>
+  <meta name="description" content="村上春樹の小説・全作品・エッセイ・ノンフィクション・翻訳書232冊を、年代別の木製書架と開いたハードカバー見開きビューで辿る全著作年表。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Shippori+Mincho:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="study-ambient" aria-hidden="true"></div>
+
+  <div class="page-wrapper">
+    <!-- ヘッダー（書斎・ジャズ喫茶風） -->
+    <header class="site-header">
+      <div class="header-ornament" aria-hidden="true">
+        <span class="ornament-line"></span>
+        <span class="ornament-vinyl"></span>
+        <span class="ornament-line"></span>
+      </div>
+      <p class="site-eyebrow">HARUKI MURAKAMI COMPLETE BIBLIOGRAPHY · 1979 – 2026</p>
+      <h1 class="site-title">村上春樹 全著作年表</h1>
+      <p class="site-subtitle">静かな書斎の書架から一冊を手に取り、物語と記憶のページをひらく</p>
+    </header>
+
+    <!-- 絞り込み・検索・体験ツールバー -->
+    <section class="control-bar" aria-label="著作の絞り込みと本棚操作">
+      <div class="control-row control-row--top">
+        <div class="filter-group" role="group" aria-label="カテゴリで絞り込む">
+          <button type="button" class="filter-btn is-active" data-category="all" aria-pressed="true">すべて</button>
+          <button type="button" class="filter-btn" data-category="小説" aria-pressed="false">小説</button>
+          <button type="button" class="filter-btn" data-category="全作品" aria-pressed="false">全作品</button>
+          <button type="button" class="filter-btn" data-category="エッセイ・ノンフィクション" aria-pressed="false">エッセイ・ノンフィクション</button>
+          <button type="button" class="filter-btn" data-category="翻訳書" aria-pressed="false">翻訳書</button>
+        </div>
+
+        <div class="status-actions">
+          <p id="result-count" class="result-count" aria-live="polite"></p>
+          <p id="read-summary" class="read-summary" aria-live="polite"></p>
+        </div>
+      </div>
+
+      <div class="control-row control-row--middle">
+        <div class="subgenre-wrap">
+          <label for="subgenre-select" class="visually-hidden">小ジャンルで絞り込む</label>
+          <select id="subgenre-select" class="subgenre-select">
+            <option value="all">すべての小ジャンル</option>
+          </select>
+        </div>
+
+        <div class="search-box">
+          <span class="search-icon" aria-hidden="true"></span>
+          <label for="search-input" class="visually-hidden">作品名・原作者・共著者などで検索</label>
+          <input
+            type="search"
+            id="search-input"
+            class="search-input"
+            placeholder="タイトル・原作者・共著者・年代で検索…"
+            autocomplete="off"
+          >
+          <button type="button" id="search-clear" class="search-clear" aria-label="検索をクリア" hidden>×</button>
+        </div>
+
+        <div class="fun-actions">
+          <button type="button" id="random-book-btn" class="action-btn action-btn--random">
+            <span class="action-icon-dice" aria-hidden="true"></span>
+            <span>ランダムで一冊引く</span>
+          </button>
+
+          <button
+            type="button"
+            id="sound-toggle-btn"
+            class="action-btn action-btn--sound"
+            aria-pressed="false"
+            aria-label="効果音のオン・オフを切り替え"
+          >
+            <span class="action-icon-sound" aria-hidden="true"></span>
+            <span id="sound-toggle-label">音 OFF</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="control-row control-row--bottom">
+        <nav id="era-jump-nav" class="era-jump-nav" aria-label="年代の書架へ移動">
+          <!-- script.js によって5年代書架へのショートカットを生成 -->
+        </nav>
+      </div>
+    </section>
+
+    <!-- 年代別の木製書架コンテナ -->
+    <main id="bookshelf" class="bookcases-stack" aria-label="年代別の木製書架">
+      <!-- script.js によって各年代の .bookcase と複数段の .shelf-row を動的生成 -->
+    </main>
+
+    <!-- 該当なし表示 -->
+    <section id="empty-state" class="empty-state" hidden aria-live="polite">
+      <p class="empty-state-title">該当する著作が書架に見つかりませんでした。</p>
+      <p class="empty-state-desc">カテゴリ・小ジャンル・検索キーワードを変更してお試しください。</p>
+      <button type="button" id="reset-filters-btn" class="reset-btn">絞り込みをリセット</button>
+    </section>
+
+    <!-- フッター -->
+    <footer class="site-footer">
+      <p class="footer-hint">背表紙にカーソルを合わせると指をかけるように傾き、クリックで本棚から引き抜いて見開きページを開きます。</p>
+      <p class="footer-note">見開き表示中は「←」「→」キーでページめくり、「Esc」キーで本棚へ戻すことができます。読了記録はブラウザに自動保存されます。</p>
+    </footer>
+  </div>
+
+  <!-- 背表紙ホバー時のフローティング吹き出しタグ -->
+  <div id="spine-tooltip" class="spine-tooltip" role="tooltip" aria-hidden="true"></div>
+
+  <!-- 見開きブック型・作品詳細モーダル -->
+  <div
+    id="book-modal"
+    class="modal-overlay"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-title"
+    aria-hidden="true"
+    hidden
+  >
+    <div class="modal-backdrop" data-close-modal="true"></div>
+
+    <div class="open-book-shell" id="open-book-shell" role="document">
+      <button type="button" id="modal-close" class="modal-close" aria-label="本を閉じて棚へ戻す">×</button>
+
+      <!-- 読了時に見開きのノド上部から垂れるスピン（紐しおり） -->
+      <span id="modal-ribbon" class="modal-gutter-ribbon" aria-hidden="true" hidden></span>
+
+      <div class="open-book-spread" id="modal-spread">
+        <!-- 左ページ：ハードカバー装丁・表紙エリア -->
+        <section class="spread-page spread-page--left" aria-label="装丁と書誌見出し">
+          <div class="page-sheet page-sheet--left">
+            <div id="modal-jacket" class="jacket-card">
+              <div class="jacket-spine-crease" aria-hidden="true"></div>
+              <div class="jacket-face">
+                <div class="jacket-top-meta">
+                  <span id="modal-year" class="jacket-year"></span>
+                  <span id="modal-category" class="category-badge"></span>
+                </div>
+
+                <div class="jacket-title-area">
+                  <span class="jacket-rule" aria-hidden="true"></span>
+                  <h2 id="modal-title" class="jacket-title"></h2>
+                  <span id="modal-subgenre" class="jacket-subgenre"></span>
+                  <span class="jacket-rule" aria-hidden="true"></span>
+                </div>
+
+                <div class="jacket-footer">
+                  <p id="modal-credit-row" class="jacket-credit" hidden>
+                    <span id="modal-credit"></span>
+                  </p>
+                  <p class="jacket-author">HARUKI MURAKAMI</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 右ページ：生成り紙の解説・読書スタンプ・棚位置 -->
+        <section class="spread-page spread-page--right" aria-label="作品解説と読書記録">
+          <div class="page-sheet page-sheet--right">
+            <header class="right-page-header">
+              <span id="modal-shelf-position" class="shelf-position-label"></span>
+              <span id="modal-counter" class="modal-counter" aria-live="polite"></span>
+            </header>
+
+            <div class="right-page-content">
+              <h3 class="editorial-heading">解説・内容紹介</h3>
+              <p id="modal-desc" class="editorial-body"></p>
+
+              <div class="reading-stamp-panel">
+                <span class="stamp-panel-label">読書メモ・蔵書スタンプ</span>
+                <div class="stamp-buttons" role="group" aria-label="読書ステータス">
+                  <button
+                    type="button"
+                    id="stamp-read-btn"
+                    class="stamp-btn stamp-btn--read"
+                    aria-pressed="false"
+                  >
+                    <span class="stamp-ring">読了</span>
+                  </button>
+                  <button
+                    type="button"
+                    id="stamp-want-btn"
+                    class="stamp-btn stamp-btn--want"
+                    aria-pressed="false"
+                  >
+                    <span class="stamp-ring">読みたい</span>
+                  </button>
+                </div>
+                <p id="stamp-hint" class="stamp-hint">「読了」を押すと本棚の背表紙に紐しおり（スピン）が付きます。</p>
+              </div>
+            </div>
+
+            <!-- ページめくりナビゲーション -->
+            <nav class="spread-nav" aria-label="前後の本へページをめくる">
+              <button type="button" id="modal-prev" class="spread-nav-btn spread-nav-btn--prev">
+                <span class="spread-nav-arrow" aria-hidden="true">◀</span>
+                <span class="spread-nav-text">
+                  <span class="spread-nav-dir">前の本</span>
+                  <span id="modal-prev-title" class="spread-nav-title"></span>
+                </span>
+              </button>
+
+              <button type="button" id="modal-next" class="spread-nav-btn spread-nav-btn--next">
+                <span class="spread-nav-text">
+                  <span class="spread-nav-dir">次の本</span>
+                  <span id="modal-next-title" class="spread-nav-title"></span>
+                </span>
+                <span class="spread-nav-arrow" aria-hidden="true">▶</span>
+              </button>
+            </nav>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- ローカル file:// 動作のため type="module" を使わず順番に読み込み -->
+  <script src="data/novels.js"></script>
+  <script src="data/nonfiction.js"></script>
+  <script src="data/translations.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
