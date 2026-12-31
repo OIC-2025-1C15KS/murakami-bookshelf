@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>村上春樹 全著作年表 — 書斎の本棚</title>
-  <meta name="description" content="村上春樹の小説・全作品・エッセイ・ノンフィクション・翻訳書232冊を、年代別の木製書架と開いたハードカバー見開きビューで辿る全著作年表。">
+  <meta name="description" content="村上春樹の小説・全作品・エッセイ・ノンフィクション・翻訳書232冊を、年代別の木製書架と年表リスト、開いたハードカバー見開きビューで辿る全著作年表。">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Shippori+Mincho:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -26,8 +26,9 @@
       <p class="site-subtitle">静かな書斎の書架から一冊を手に取り、物語と記憶のページをひらく</p>
     </header>
 
-    <!-- 絞り込み・検索・体験ツールバー -->
+    <!-- 絞り込み・検索・読書ステータス・表示切替ツールバー -->
     <section class="control-bar" aria-label="著作の絞り込みと本棚操作">
+      <!-- 1段目：カテゴリ絞り込み＋表示件数＆クリック可能な統計バッジ -->
       <div class="control-row control-row--top">
         <div class="filter-group" role="group" aria-label="カテゴリで絞り込む">
           <button type="button" class="filter-btn is-active" data-category="all" aria-pressed="true">すべて</button>
@@ -39,10 +40,50 @@
 
         <div class="status-actions">
           <p id="result-count" class="result-count" aria-live="polite"></p>
-          <p id="read-summary" class="read-summary" aria-live="polite"></p>
+          <div class="stat-badges" role="group" aria-label="読書統計からワンクリック絞り込み">
+            <button
+              type="button"
+              id="stat-read-btn"
+              class="stat-badge stat-badge--read"
+              data-stat-status="read"
+              aria-pressed="false"
+              title="クリックで「読了」の本だけを表示（再クリックで解除）"
+            >
+              読了：0冊
+            </button>
+            <button
+              type="button"
+              id="stat-want-btn"
+              class="stat-badge stat-badge--want"
+              data-stat-status="want"
+              aria-pressed="false"
+              title="クリックで「読みたい」の本だけを表示（再クリックで解除）"
+            >
+              読みたい：0冊
+            </button>
+          </div>
         </div>
       </div>
 
+      <!-- 2段目：読書ステータスフィルター＋表示形式（本棚／年表リスト）切替 -->
+      <div class="control-row control-row--status">
+        <div class="status-filter-wrap">
+          <span class="control-label">読書ステータス</span>
+          <div class="status-filter-group" role="group" aria-label="読書ステータスで絞り込む">
+            <button type="button" class="status-filter-btn is-active" data-status="all" aria-pressed="true">すべて</button>
+            <button type="button" class="status-filter-btn status-filter-btn--want" data-status="want" aria-pressed="false">読みたい (0)</button>
+            <button type="button" class="status-filter-btn status-filter-btn--read" data-status="read" aria-pressed="false">読了 (0)</button>
+            <button type="button" class="status-filter-btn" data-status="unread" aria-pressed="false">未読</button>
+          </div>
+        </div>
+
+        <div class="view-mode-group" role="group" aria-label="表示形式の切り替え">
+          <button type="button" class="view-mode-btn is-active" data-view="shelf" aria-pressed="true">本棚ビュー</button>
+          <button type="button" class="view-mode-btn" data-view="list" aria-pressed="false">年表リスト</button>
+        </div>
+      </div>
+
+      <!-- 3段目：小ジャンル・検索・ランダム一冊・効果音 -->
       <div class="control-row control-row--middle">
         <div class="subgenre-wrap">
           <label for="subgenre-select" class="visually-hidden">小ジャンルで絞り込む</label>
@@ -67,7 +108,7 @@
         <div class="fun-actions">
           <button type="button" id="random-book-btn" class="action-btn action-btn--random">
             <span class="action-icon-dice" aria-hidden="true"></span>
-            <span>ランダムで一冊引く</span>
+            <span id="random-book-label">ランダムで一冊引く</span>
           </button>
 
           <button
@@ -83,29 +124,43 @@
         </div>
       </div>
 
+      <!-- 4段目：年代ジャンプナビ（または読みたい専用棚のまとめ表示切替） -->
       <div class="control-row control-row--bottom">
+        <div id="want-layout-bar" class="want-layout-bar" hidden>
+          <span class="want-layout-caption">「読みたい」リストの並べ方：</span>
+          <div class="want-layout-toggle" role="group" aria-label="読みたい本の並べ方">
+            <button type="button" class="want-layout-btn is-active" data-want-layout="unified" aria-pressed="true">あなたの読みたい本棚にまとめる</button>
+            <button type="button" class="want-layout-btn" data-want-layout="by-era" aria-pressed="false">年代別の書架に分ける</button>
+          </div>
+        </div>
+
         <nav id="era-jump-nav" class="era-jump-nav" aria-label="年代の書架へ移動">
           <!-- script.js によって5年代書架へのショートカットを生成 -->
         </nav>
       </div>
     </section>
 
-    <!-- 年代別の木製書架コンテナ -->
+    <!-- 年代別の木製書架ビュー -->
     <main id="bookshelf" class="bookcases-stack" aria-label="年代別の木製書架">
       <!-- script.js によって各年代の .bookcase と複数段の .shelf-row を動的生成 -->
     </main>
 
+    <!-- 年表リストビュー -->
+    <section id="timeline-list" class="timeline-list" aria-label="著作年表リスト" hidden>
+      <!-- script.js によって年表リストを生成 -->
+    </section>
+
     <!-- 該当なし表示 -->
     <section id="empty-state" class="empty-state" hidden aria-live="polite">
-      <p class="empty-state-title">該当する著作が書架に見つかりませんでした。</p>
-      <p class="empty-state-desc">カテゴリ・小ジャンル・検索キーワードを変更してお試しください。</p>
+      <p id="empty-state-title" class="empty-state-title">該当する著作が書架に見つかりませんでした。</p>
+      <p id="empty-state-desc" class="empty-state-desc">カテゴリ・小ジャンル・検索キーワードを変更してお試しください。</p>
       <button type="button" id="reset-filters-btn" class="reset-btn">絞り込みをリセット</button>
     </section>
 
     <!-- フッター -->
     <footer class="site-footer">
-      <p class="footer-hint">背表紙にカーソルを合わせると指をかけるように傾き、クリックで本棚から引き抜いて見開きページを開きます。</p>
-      <p class="footer-note">見開き表示中は「←」「→」キーでページめくり、「Esc」キーで本棚へ戻すことができます。読了記録はブラウザに自動保存されます。</p>
+      <p class="footer-hint">背表紙の赤い紐しおりは「読了」、浅葱色の付箋タグは「読みたい」の目印です。</p>
+      <p class="footer-note">見開き表示中は「←」「→」キーでページめくり、「Esc」キーで閉じることができます。読書記録はブラウザに自動保存されます。</p>
     </footer>
   </div>
 
@@ -127,8 +182,9 @@
     <div class="open-book-shell" id="open-book-shell" role="document">
       <button type="button" id="modal-close" class="modal-close" aria-label="本を閉じて棚へ戻す">×</button>
 
-      <!-- 読了時に見開きのノド上部から垂れるスピン（紐しおり） -->
+      <!-- 読了時のスピン（紐しおり）と読みたい時の青い付箋タグ -->
       <span id="modal-ribbon" class="modal-gutter-ribbon" aria-hidden="true" hidden></span>
+      <span id="modal-want-tab" class="modal-gutter-want-tab" aria-hidden="true" hidden></span>
 
       <div class="open-book-spread" id="modal-spread">
         <!-- 左ページ：ハードカバー装丁・表紙エリア -->
@@ -192,7 +248,7 @@
                     <span class="stamp-ring">読みたい</span>
                   </button>
                 </div>
-                <p id="stamp-hint" class="stamp-hint">「読了」を押すと本棚の背表紙に紐しおり（スピン）が付きます。</p>
+                <p id="stamp-hint" class="stamp-hint">「読了」で紐しおり、「読みたい」で青い付箋タグが背表紙に付きます。</p>
               </div>
             </div>
 
