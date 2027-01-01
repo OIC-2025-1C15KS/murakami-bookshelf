@@ -32,6 +32,22 @@
     );
   }
 
+  let visibilityObserver = null;
+  function observeOffscreenPause(el) {
+    if (!el || typeof window.IntersectionObserver !== 'function') return;
+    if (!visibilityObserver) {
+      visibilityObserver = new window.IntersectionObserver(
+        function (entries) {
+          for (let i = 0; i < entries.length; i += 1) {
+            entries[i].target.classList.toggle('is-offscreen-paused', !entries[i].isIntersecting);
+          }
+        },
+        { rootMargin: '100px 0px' }
+      );
+    }
+    visibilityObserver.observe(el);
+  }
+
   // ==================== 1. 本棚に住み着く「書斎の猫」（8ポーズ・インラインSVG） ====================
   const CAT_SVGS = {
     // 1. 香箱座り・居眠り（呼吸＋極小の z）
@@ -289,21 +305,29 @@
     }
 
     /**
-     * 4タイプの出現スポットを現在表示中の本棚DOMから自動収集し、
-     * 親コンテナ基準の正確な (x, bottom) 座標と安全歩行範囲 (walkMinX..walkMaxX) を算出する。
+     * 4タイプの出現スポットを現在表示中の本棚DOMから自動収集する。
+     * メインスレッド負荷を抑えるため、まずビューポート付近の書架・棚段を優先走査し、
+     * 候補が少ない場合のみ全体へフォールバックする。
      */
-    function collectSafePerches() {
-      const bookshelf = document.getElementById('bookshelf');
-      if (!bookshelf || bookshelf.hidden) return [];
-
+    function scanBookcasesForPerches(bookcases, bookshelf, viewportOnly) {
       const isMobile = window.innerWidth <= 768;
       const minHeadroom = isMobile ? 26 : 38;
+      const viewH = window.innerHeight || 844;
+      const marginY = 300;
+      const maxPerches = viewportOnly ? 26 : 64;
       const perches = [];
-      const bookcases = bookshelf.querySelectorAll('.bookcase');
 
       for (let i = 0; i < bookcases.length; i += 1) {
+        if (perches.length >= maxPerches) break;
         const bc = bookcases[i];
         const bcId = bc.id || 'bc-' + i;
+
+        if (viewportOnly) {
+          const bcRect = bc.getBoundingClientRect();
+          if (hasValidRect(bcRect) && (bcRect.bottom < -marginY || bcRect.top > viewH + marginY)) {
+            continue;
+          }
+        }
 
         // ---------- タイプ3：書架の天板・上枠の縁（bookcase-top） ----------
         const crown = bc.querySelector('.bookcase-crown');
@@ -314,8 +338,9 @@
             : crown.clientWidth || bookshelf.clientWidth || 320;
           const crownH = hasValidRect(crownRect) ? crownRect.height : isMobile ? 38 : 48;
           const plaque = crown.querySelector('.bookcase-era-plaque');
-          const plaqueW = plaque && hasValidRect(plaque.getBoundingClientRect())
-            ? plaque.getBoundingClientRect().width
+          const plaqueRect = plaque ? plaque.getBoundingClientRect() : null;
+          const plaqueW = hasValidRect(plaqueRect)
+            ? plaqueRect.width
             : isMobile
               ? 125
               : 195;
@@ -338,11 +363,20 @@
 
         const rows = bc.querySelectorAll('.shelf-row');
         for (let r = 0; r < rows.length; r += 1) {
+          if (perches.length >= maxPerches) break;
           const row = rows[r];
           const booksRow = row.querySelector('.shelf-books');
           if (!booksRow) continue;
 
           const rowRect = row.getBoundingClientRect();
+          if (
+            viewportOnly &&
+            hasValidRect(rowRect) &&
+            (rowRect.bottom < -marginY || rowRect.top > viewH + marginY)
+          ) {
+            continue;
+          }
+
           const booksRowRect = booksRow.getBoundingClientRect();
           const useRealRects = hasValidRect(rowRect) && hasValidRect(booksRowRect);
           const rowW = useRealRects
@@ -391,7 +425,6 @@
             }
           });
 
-          // 連続して高さが近い本（段差16px以内）をグループ化し、歩行可能な本の上スポットを作成
           let gStart = 0;
           while (gStart < eligibleBooks.length) {
             let gEnd = gStart;
@@ -408,7 +441,6 @@
             const spanRight = span[span.length - 1].right;
             const spanWidth = spanRight - spanLeft;
 
-            // 猫の足場として幅34px以上ある箇所（1冊の厚い本または2冊以上の並び）を採用
             if (spanWidth >= 34) {
               const midItem = span[Math.floor(span.length / 2)];
               perches.push({
@@ -463,7 +495,6 @@
               preferredPoses: ['sleep', 'sit', 'groom', 'loaf'],
             });
           } else if (freeSpace >= (isMobile ? 42 : 50)) {
-            // 棚板の右端ギリギリの木枠縁（小スペースに腰掛ける shelf-edge）
             perches.push({
               key: bcId + ':shelf-edge:' + r,
               type: 'shelf-edge',
@@ -479,6 +510,21 @@
       }
 
       return perches;
+    }
+
+    function collectSafePerches() {
+      const bookshelf = document.getElementById('bookshelf');
+      if (!bookshelf || bookshelf.hidden) return [];
+
+      const bookcases = bookshelf.querySelectorAll('.bookcase');
+      if (bookcases.length === 0) return [];
+
+      // まずビューポート付近の書架・棚段だけを軽量に走査
+      const nearby = scanBookcasesForPerches(bookcases, bookshelf, true);
+      if (nearby.length >= 6) return nearby;
+
+      // 該当が少ない場合のみ全体をフォールバック走査
+      return scanBookcasesForPerches(bookcases, bookshelf, false);
     }
 
     function pickNextPerch(perches, avoidKey, preferDifferentType) {
@@ -863,6 +909,7 @@
       perch.hostEl.appendChild(wrap);
       catEl = wrap;
       bubbleEl = bubble;
+      observeOffscreenPause(wrap);
       applyPose(pose || pickIdlePoseForPerch(perch), false);
 
       if (animateAppear) {
@@ -1018,6 +1065,7 @@
         moonsEl.setAttribute('aria-hidden', 'true');
         moonsEl.innerHTML = MOONS_SVG;
         headerEl.insertBefore(moonsEl, headerEl.firstChild);
+        observeOffscreenPause(moonsEl);
       }
 
       if (!toastEl) {
@@ -1160,19 +1208,27 @@
       StudyCat.setEnabled(enabled);
     });
 
-    document.addEventListener('visibilitychange', StudyCat.handleVisibilityChange);
+    document.addEventListener('visibilitychange', function () {
+      document.documentElement.classList.toggle('is-page-hidden', Boolean(document.hidden));
+      StudyCat.handleVisibilityChange();
+    });
 
-    // リサイズ後に座標が浮かないよう再計測
+    // 横幅が実際に変わったときだけ再計測（スマホURLバー開閉のresize暴発を防止）
+    let lastWindowWidth = window.innerWidth;
     let catResizeTimer = null;
     window.addEventListener(
       'resize',
       function () {
+        const nextWidth = window.innerWidth;
+        if (nextWidth === lastWindowWidth) return;
+        lastWindowWidth = nextWidth;
+
         window.clearTimeout(catResizeTimer);
         catResizeTimer = window.setTimeout(function () {
           if (!StudyCat.isAnimating()) {
             StudyCat.refresh();
           }
-        }, 220);
+        }, 240);
       },
       { passive: true }
     );

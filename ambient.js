@@ -79,6 +79,24 @@
     let vinylHissSource = null;
     let vinylHissBuffer = null;
     let crackleTimer = null;
+    let suspendTimer = null;
+
+    function cancelPendingSuspend() {
+      window.clearTimeout(suspendTimer);
+      suspendTimer = null;
+    }
+
+    function scheduleSuspendIfSilent() {
+      cancelPendingSuspend();
+      if (!ctx || state.rainOn || state.vinylOn) return;
+      // 滑らかなフェードアウト完了後にAudioContextを完全休止してCPU消費をゼロにする
+      suspendTimer = window.setTimeout(function () {
+        suspendTimer = null;
+        if (ctx && !state.rainOn && !state.vinylOn && ctx.state === 'running' && typeof ctx.suspend === 'function') {
+          ctx.suspend().catch(function () {});
+        }
+      }, 520);
+    }
 
     function ensureContext() {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -305,15 +323,20 @@
     function setRainPlaying(on) {
       state.rainOn = Boolean(on);
       if (state.rainOn) {
+        cancelPendingSuspend();
         const audioCtx = ensureContext();
         if (audioCtx) ensureRainGraph(audioCtx);
       }
       updateGains();
+      if (!state.rainOn && !state.vinylOn) {
+        scheduleSuspendIfSilent();
+      }
     }
 
     function setVinylPlaying(on) {
       state.vinylOn = Boolean(on);
       if (state.vinylOn) {
+        cancelPendingSuspend();
         const audioCtx = ensureContext();
         if (audioCtx) {
           ensureVinylGraph(audioCtx);
@@ -324,6 +347,9 @@
         crackleTimer = null;
       }
       updateGains();
+      if (!state.rainOn && !state.vinylOn) {
+        scheduleSuspendIfSilent();
+      }
     }
 
     return {
@@ -599,9 +625,13 @@
       Engine.updateGains();
     });
 
+    let lastWindowWidth = window.innerWidth;
     window.addEventListener(
       'resize',
       function () {
+        const nextWidth = window.innerWidth;
+        if (nextWidth === lastWindowWidth) return;
+        lastWindowWidth = nextWidth;
         if (state.panelOpen) {
           positionPanel(desktopTriggerBtn || mobileTriggerBtn);
         }

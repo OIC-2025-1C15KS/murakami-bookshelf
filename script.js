@@ -479,7 +479,9 @@
     lastRandomBookId: null,
     lastTriggerEl: null,
     lastMeasuredWidth: 0,
+    lastWindowWidth: window.innerWidth,
     lastIsMobile: window.innerWidth <= 768,
+    scrollRafPending: false,
     searchTimer: null,
     resizeTimer: null,
   };
@@ -779,7 +781,7 @@
   }
 
   function hideTooltip() {
-    if (!tooltipEl) return;
+    if (!tooltipEl || !tooltipEl.classList.contains('is-visible')) return;
     tooltipEl.classList.remove('is-visible');
     tooltipEl.setAttribute('aria-hidden', 'true');
   }
@@ -1491,6 +1493,8 @@
 
   // ==================== メイン描画（本棚ビュー／年表リストビュー共通） ====================
   function renderCurrentView() {
+    // レイアウトスラッシング防止：DOM書き換え前に書架幅を一度だけ先読みする
+    const preMeasuredMetrics = state.viewMode === 'shelf' ? getShelfMetrics() : null;
     hideTooltip();
     const counts = syncReadingCountsAndButtons();
     syncViewModeUI();
@@ -1544,7 +1548,7 @@
       bookshelfEl.hidden = false;
       timelineListEl.hidden = true;
 
-      const metrics = getShelfMetrics();
+      const metrics = preMeasuredMetrics || getShelfMetrics();
       state.lastMeasuredWidth = metrics.innerWidth;
       const fragment = document.createDocumentFragment();
 
@@ -2830,32 +2834,46 @@
     }
   });
 
-  // リサイズ時（デバウンス150ms）に検索枠配置・本棚の段数を再計算
-  window.addEventListener('resize', function () {
-    hideTooltip();
-    syncSearchBoxPlacement();
-    updateMobileFabVisibility();
+  // 横幅が実際に変化したときだけ（端末回転・ウィンドウ幅変更時）再計算し、スマホURLバー開閉での暴発を防止
+  window.addEventListener(
+    'resize',
+    function () {
+      const currentWidth = window.innerWidth;
+      if (currentWidth === state.lastWindowWidth) return;
+      state.lastWindowWidth = currentWidth;
 
-    window.clearTimeout(state.resizeTimer);
-    state.resizeTimer = window.setTimeout(function () {
-      const nowMobile = isMobileViewport();
-      const crossedBreakpoint = nowMobile !== state.lastIsMobile;
-      state.lastIsMobile = nowMobile;
-      if (!nowMobile && state.drawerOpen) setDrawerOpen(false);
-      if (state.viewMode !== 'shelf') return;
+      hideTooltip();
+      syncSearchBoxPlacement();
+      updateMobileFabVisibility();
 
-      const nextWidth = getShelfMetrics().innerWidth;
-      if (crossedBreakpoint || Math.abs(nextWidth - state.lastMeasuredWidth) >= 4) {
-        renderCurrentView();
-      }
-    }, 150);
-  });
+      window.clearTimeout(state.resizeTimer);
+      state.resizeTimer = window.setTimeout(function () {
+        const nowMobile = isMobileViewport();
+        const crossedBreakpoint = nowMobile !== state.lastIsMobile;
+        state.lastIsMobile = nowMobile;
+        if (!nowMobile && state.drawerOpen) setDrawerOpen(false);
+        if (state.viewMode !== 'shelf') return;
 
+        const nextWidth = getShelfMetrics().innerWidth;
+        if (crossedBreakpoint || Math.abs(nextWidth - state.lastMeasuredWidth) >= 4) {
+          renderCurrentView();
+        }
+      }, 220);
+    },
+    { passive: true }
+  );
+
+  // スクロール監視は requestAnimationFrame でスロットリングしてメインスレッド負荷を抑える
   window.addEventListener(
     'scroll',
     function () {
-      hideTooltip();
-      updateMobileFabVisibility();
+      if (state.scrollRafPending) return;
+      state.scrollRafPending = true;
+      window.requestAnimationFrame(function () {
+        state.scrollRafPending = false;
+        hideTooltip();
+        updateMobileFabVisibility();
+      });
     },
     { passive: true }
   );

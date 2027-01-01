@@ -285,6 +285,10 @@ body.is-dust-disabled .book-dust-layer {
 }
 
 @media (max-width: 768px) {
+  .dust-particle {
+    box-shadow: none;
+  }
+
   .dust-toast {
     left: 12px;
     right: 12px;

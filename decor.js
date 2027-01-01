@@ -388,6 +388,52 @@
   let dropIndicatorEl = null;
   let toastEl = null;
   let toggleBtnEl = null;
+  let dragListenersMode = 'none'; // 'none' | 'pending' | 'active'
+  let decorObserver = null;
+
+  function observeDecorVisibility(el) {
+    if (!el || typeof window.IntersectionObserver !== 'function') return;
+    if (!decorObserver) {
+      decorObserver = new window.IntersectionObserver(
+        function (entries) {
+          for (let i = 0; i < entries.length; i += 1) {
+            entries[i].target.classList.toggle('is-offscreen-paused', !entries[i].isIntersecting);
+          }
+        },
+        { rootMargin: '80px 0px' }
+      );
+    }
+    decorObserver.observe(el);
+  }
+
+  function detachDragListeners() {
+    if (dragListenersMode === 'none') return;
+    window.removeEventListener('pointermove', handleGlobalPointerMove);
+    window.removeEventListener('pointerup', handleGlobalPointerUp);
+    window.removeEventListener('pointercancel', handleGlobalPointerCancel);
+    if (dragListenersMode === 'active') {
+      window.removeEventListener('touchmove', handleGlobalTouchMove);
+    }
+    dragListenersMode = 'none';
+  }
+
+  function attachPendingDragListeners() {
+    detachDragListeners();
+    window.addEventListener('pointermove', handleGlobalPointerMove, { passive: true });
+    window.addEventListener('pointerup', handleGlobalPointerUp, { passive: true });
+    window.addEventListener('pointercancel', handleGlobalPointerCancel, { passive: true });
+    dragListenersMode = 'pending';
+  }
+
+  function upgradeDragListenersToActive() {
+    if (dragListenersMode === 'active') return;
+    detachDragListeners();
+    window.addEventListener('pointermove', handleGlobalPointerMove, { passive: false });
+    window.addEventListener('pointerup', handleGlobalPointerUp);
+    window.addEventListener('pointercancel', handleGlobalPointerCancel);
+    window.addEventListener('touchmove', handleGlobalTouchMove, { passive: false });
+    dragListenersMode = 'active';
+  }
 
   // ==================== localStorage 読み書き・検証（後方互換対応） ====================
   function isValidPosition(pos) {
@@ -1146,6 +1192,7 @@
 
     drag.phase = 'dragging';
     suppressClickUntil = Date.now() + 450;
+    upgradeDragListenersToActive();
 
     ensureOverlayElements();
     playDecorSound('pickup');
@@ -1190,6 +1237,7 @@
   }
 
   function resetDragState() {
+    detachDragListeners();
     window.clearTimeout(drag.holdTimer);
     drag.holdTimer = null;
 
@@ -1249,6 +1297,7 @@
     drag.curX = opts.clientX;
     drag.curY = opts.clientY;
     drag.originEl = opts.originEl || null;
+    attachPendingDragListeners();
 
     const holdDelay = opts.source === 'tray' ? TRAY_HOLD_MS : SHELF_HOLD_MS;
     drag.holdTimer = window.setTimeout(function () {
@@ -1451,6 +1500,7 @@
     });
 
     wrap.appendChild(bodyBtn);
+    observeDecorVisibility(wrap);
     return wrap;
   }
 
@@ -1636,15 +1686,11 @@
       });
     }
 
-    window.addEventListener('pointermove', handleGlobalPointerMove, { passive: false });
-    window.addEventListener('pointerup', handleGlobalPointerUp);
-    window.addEventListener('pointercancel', handleGlobalPointerCancel);
-    window.addEventListener('touchmove', handleGlobalTouchMove, { passive: false });
-
     window.addEventListener(
       'scroll',
       function () {
-        if (toastEl && !toastEl.classList.contains('is-fixed-bottom')) {
+        if (!toastEl || !toastEl.classList.contains('is-visible')) return;
+        if (!toastEl.classList.contains('is-fixed-bottom')) {
           hideToast();
         }
       },

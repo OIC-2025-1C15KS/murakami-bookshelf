@@ -273,7 +273,10 @@
       const sp = spines[i];
       const bookId = sp.dataset ? sp.dataset.bookId : '';
       const level = computeDustLevel(bookId, nowMs, statuses);
-      sp.dataset.dustLevel = String(level);
+      const levelStr = String(level);
+      if (sp.dataset.dustLevel !== levelStr) {
+        sp.dataset.dustLevel = levelStr;
+      }
 
       if (level >= 1) {
         ensureDustLayerOnSpine(sp);
@@ -393,6 +396,22 @@
 
     if (bookshelf) {
       const spines = bookshelf.querySelectorAll('.book-spine');
+      const visibleDustySpines = [];
+      const viewH = window.innerHeight || 844;
+
+      // 読み取り（getBoundingClientRect）を先にバッチ実行してレイアウトスラッシングを防止
+      for (let i = 0; i < spines.length; i += 1) {
+        const sp = spines[i];
+        const prev = Number(sp.dataset.dustLevel || 0);
+        if (prev >= 1 && visibleDustySpines.length < 8 && dustEnabled && typeof sp.getBoundingClientRect === 'function') {
+          const r = sp.getBoundingClientRect();
+          if (r && r.bottom > 0 && r.top < viewH) {
+            visibleDustySpines.push(sp);
+          }
+        }
+      }
+
+      const sweptSpines = [];
       for (let i = 0; i < spines.length; i += 1) {
         const sp = spines[i];
         const prev = Number(sp.dataset.dustLevel || 0);
@@ -400,25 +419,25 @@
           sweptCount += 1;
           sp.classList.add('is-dust-clearing');
           sp.dataset.dustLevel = '0';
+          sweptSpines.push(sp);
+        }
+      }
 
-          // 画面内に見えている背表紙から控えめに粒子を舞わせる（最大24粒まで）
-          if (dustEnabled && totalParticles < 24 && typeof sp.getBoundingClientRect === 'function') {
-            const r = sp.getBoundingClientRect();
-            if (r && r.bottom > 0 && r.top < window.innerHeight) {
-              totalParticles += spawnDustParticles(sp, 1, 3);
+      if (sweptSpines.length > 0) {
+        window.setTimeout(function () {
+          for (let k = 0; k < sweptSpines.length; k += 1) {
+            const spineRef = sweptSpines[k];
+            spineRef.classList.remove('is-dust-clearing');
+            if (spineRef.dataset.dustLevel === '0') {
+              const layer = spineRef.querySelector('.book-dust-layer');
+              if (layer && layer.parentNode) layer.parentNode.removeChild(layer);
             }
           }
+        }, 620);
+      }
 
-          (function (spineRef) {
-            window.setTimeout(function () {
-              spineRef.classList.remove('is-dust-clearing');
-              if (spineRef.dataset.dustLevel === '0') {
-                const layer = spineRef.querySelector('.book-dust-layer');
-                if (layer && layer.parentNode) layer.parentNode.removeChild(layer);
-              }
-            }, 620);
-          })(sp);
-        }
+      for (let j = 0; j < visibleDustySpines.length && totalParticles < 24; j += 1) {
+        totalParticles += spawnDustParticles(visibleDustySpines[j], 1, 3);
       }
     }
 

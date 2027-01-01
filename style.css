@@ -1117,6 +1117,8 @@ body.modal-open {
    ========================================================= */
 .shelf-row {
   position: relative;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 288px;
 }
 
 .shelf-books {
@@ -1413,7 +1415,7 @@ body.modal-open {
   transition: opacity 0.25s ease, transform 0.32s var(--ease-smooth);
   background: linear-gradient(180deg, #a82635 0%, #861826 70%, #5c0f18 100%);
   clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
-  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.52));
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.42);
 }
 
 .book-spine.is-slim .spine-ribbon {
@@ -1490,7 +1492,7 @@ body.modal-open {
   background: linear-gradient(135deg, #fbf3df 0%, #e4cf9c 100%);
   border-radius: 1px;
   clip-path: polygon(0 0, 62% 0, 100% 34%, 100% 100%, 0 100%);
-  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.55));
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
 }
 
 .book-spine.is-light-cover .spine-note-mark {
@@ -1651,10 +1653,9 @@ body.modal-open {
     inset 0 1px 0 rgba(255, 255, 255, 0.36);
 }
 
-/* タッチ操作時の軽やかな押下感触 */
+/* タッチ操作時の軽やかな押下感触（GPU filter を使わず transform のみで即応） */
 .book-spine:active:not(.is-pulled) {
   transform: translateY(-4px) scale(0.98);
-  filter: brightness(1.06);
 }
 
 /* ランダム選択時のポンッと飛び出すハイライト演出 */
@@ -1685,9 +1686,10 @@ body.modal-open {
   }
 }
 
-/* 本棚から手前へ引き抜くアニメーション（約280ms） */
+/* 本棚から手前へ引き抜くアニメーション（約280ms・引き抜き中の1冊のみ will-change 付与） */
 .book-spine.is-pulling {
   z-index: 15;
+  will-change: transform, opacity;
   animation: book-pull-out 0.28s var(--ease-smooth) forwards;
 }
 
@@ -1816,6 +1818,8 @@ body.modal-open {
 .timeline-group {
   border-radius: 8px;
   overflow: hidden;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 560px;
   background: linear-gradient(180deg, rgba(250, 245, 236, 0.96), rgba(242, 233, 217, 0.95));
   border: 1px solid rgba(133, 97, 44, 0.3);
   box-shadow: 0 10px 26px rgba(38, 22, 10, 0.12);
@@ -3190,7 +3194,7 @@ body.modal-open {
     line-height: 1.45;
   }
 
-  /* モバイル専用2層スティッキーコントロールバー */
+  /* モバイル専用2層スティッキーコントロールバー（GPU負荷の高い backdrop-filter を廃し不透明度を上げた深みのある背景に置換） */
   .control-bar {
     position: sticky;
     top: 0;
@@ -3199,7 +3203,15 @@ body.modal-open {
     padding: 0.55rem 0.65rem;
     margin: 0 -0.15rem 1.05rem;
     border-radius: 8px;
-    backdrop-filter: blur(8px);
+    background: linear-gradient(180deg, rgba(249, 243, 232, 0.97), rgba(241, 232, 215, 0.97));
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .modal-backdrop {
+    background: rgba(12, 7, 3, 0.84);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
 
   .mobile-utility-row {
@@ -3425,6 +3437,10 @@ body.modal-open {
     padding: 0.1rem 0.52rem;
   }
 
+  .shelf-row {
+    contain-intrinsic-size: auto 225px;
+  }
+
   .shelf-books {
     min-height: 196px;
     padding: 18px 6px 0 6px;
@@ -3433,6 +3449,9 @@ body.modal-open {
   .book-spine {
     padding: 8px 2px 6px;
     touch-action: manipulation;
+    box-shadow:
+      2px 2px 6px rgba(0, 0, 0, 0.44),
+      inset 0 1px 0 rgba(255, 255, 255, 0.2);
   }
 
   .spine-year {
@@ -4168,32 +4187,29 @@ body.modal-open {
     inset 0 1px 0 rgba(255, 238, 192, 0.45);
 }
 
-/* 夜モードの背表紙：上端に暖色ハイライト＋下へ暗くなる陰影、ホバーでランプ下へ明るく浮かぶ */
+/* 夜モードの背表紙：232冊への常時 filter を廃止し、グラデーション陰影＋軽量2層シャドウで同じ夜の立体感を再現 */
 [data-theme="night"] .book-spine:not(.is-pulled) {
-  filter: brightness(0.84) saturate(0.88);
   box-shadow:
-    3px 3px 9px rgba(0, 0, 0, 0.72),
-    -2px 0 5px rgba(0, 0, 0, 0.48),
-    inset 0 2px 6px rgba(255, 222, 162, 0.28),
-    inset 0 -10px 16px rgba(0, 0, 0, 0.36);
+    3px 3px 8px rgba(0, 0, 0, 0.68),
+    inset 0 2px 5px rgba(255, 222, 162, 0.26);
 }
 
 [data-theme="night"] .book-spine:not(.is-pulled)::before {
   background:
     linear-gradient(
       180deg,
-      rgba(255, 232, 182, 0.42) 0px,
-      rgba(255, 220, 158, 0.16) 14px,
-      transparent 44%,
-      rgba(5, 2, 1, 0.34) 100%
+      rgba(255, 232, 182, 0.36) 0px,
+      rgba(255, 220, 158, 0.12) 12px,
+      rgba(12, 8, 5, 0.18) 44%,
+      rgba(5, 2, 1, 0.44) 100%
     ),
     linear-gradient(
       90deg,
       rgba(0, 0, 0, 0.38) 0%,
-      rgba(255, 232, 192, 0.2) 11%,
+      rgba(255, 232, 192, 0.18) 11%,
       rgba(0, 0, 0, 0.16) 17%,
-      rgba(255, 232, 192, 0.08) 36%,
-      rgba(255, 255, 255, 0.01) 64%,
+      rgba(255, 232, 192, 0.06) 36%,
+      rgba(14, 9, 5, 0.12) 64%,
       rgba(0, 0, 0, 0.28) 86%,
       rgba(0, 0, 0, 0.5) 100%
     );
@@ -4577,6 +4593,10 @@ body.modal-open {
     color: #f0e3cc;
   }
 
+  [data-theme="night"] .control-bar {
+    background: linear-gradient(180deg, rgba(28, 22, 17, 0.97), rgba(21, 16, 12, 0.97));
+  }
+
   [data-theme="night"] .mobile-drawer-toggle.has-active-filters {
     border-color: rgba(232, 200, 134, 0.78);
     background: rgba(68, 50, 32, 0.96);
@@ -4669,4 +4689,15 @@ body.modal-open {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* タブ非表示時および画面外の装飾要素はアニメーションを自動一時停止してバックグラウンド負荷をゼロにする */
+html.is-page-hidden *,
+html.is-page-hidden *::before,
+html.is-page-hidden *::after,
+.is-offscreen-paused,
+.is-offscreen-paused *,
+.is-offscreen-paused::before,
+.is-offscreen-paused::after {
+  animation-play-state: paused !important;
 }
