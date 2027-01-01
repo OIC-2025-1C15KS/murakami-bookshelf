@@ -6,43 +6,68 @@
    ========================================================================== */
 
 /* ==========================================================================
-   1. 本棚に住み着く「書斎の猫」
+   1. 本棚に住み着く「書斎の猫」（4種スポット接地・8ポーズ・歩行＆影溶け演出）
    ========================================================================== */
 .study-cat {
   position: absolute;
-  z-index: 6;
+  z-index: 8;
   width: 60px;
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  transition: opacity 0.32s ease, transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translateX(-50%);
+  pointer-events: none;
+  will-change: transform, opacity;
+  transition: opacity 0.28s ease;
 }
 
-/* 棚板の右端の空きスペースに座る */
-.study-cat--perch-plank {
-  right: 16px;
-  bottom: 29px;
+/* 歩行中のみ親コンテナ内の left / bottom を滑らかに移動 */
+.study-cat.is-cat-walking-move {
+  transition:
+    left var(--cat-walk-ms, 1000ms) linear,
+    bottom var(--cat-walk-ms, 1000ms) ease-in-out,
+    opacity 0.28s ease;
 }
 
-/* 書架ヘッダーの上端（棚の上の縁）に座る */
-.study-cat--perch-crown {
-  right: 22%;
-  bottom: calc(100% - 3px);
-}
-
+/* ポーズごとのシルエットサイズ */
 .study-cat--sleep {
-  width: 64px;
-  height: 42px;
+  width: 60px;
+  height: 37px;
 }
 
 .study-cat--sit {
+  width: 50px;
+  height: 50px;
+}
+
+.study-cat--loaf {
+  width: 58px;
+  height: 38px;
+}
+
+.study-cat--groom {
   width: 54px;
-  height: 58px;
+  height: 47px;
 }
 
 .study-cat--alert {
-  width: 58px;
-  height: 52px;
+  width: 54px;
+  height: 47px;
+}
+
+.study-cat--stretch {
+  width: 72px;
+  height: 48px;
+}
+
+.study-cat--walk {
+  width: 68px;
+  height: 49px;
+}
+
+.study-cat--shadow-vanish {
+  width: 56px;
+  height: 50px;
 }
 
 /* 模様替えモード中は完全に非表示＆操作非干渉 */
@@ -52,44 +77,51 @@ body.is-decor-mode .study-cat {
   pointer-events: none !important;
 }
 
-.study-cat.is-cat-vanishing {
-  opacity: 0;
-  transform: translateY(-4px) scale(0.9);
-  pointer-events: none;
+.study-cat.is-cat-suppressed .study-cat-btn,
+body.is-decor-mode .study-cat .study-cat-btn {
+  pointer-events: none !important;
 }
 
-.study-cat.is-cat-appearing {
-  animation: studyCatAppear 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+/* 影からスッと実体化する出現演出 */
+.study-cat.is-cat-appearing .study-cat-btn {
+  animation: studyCatShadowAppear 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-@keyframes studyCatAppear {
+@keyframes studyCatShadowAppear {
   0% {
     opacity: 0;
-    transform: translateY(6px) scale(0.88);
+    transform: translateY(4px) scale(0.84);
+    filter: blur(5px) drop-shadow(0 0 10px rgba(8, 4, 2, 0.7));
   }
   100% {
     opacity: 1;
     transform: translateY(0) scale(1);
+    filter: blur(0) drop-shadow(1px 3px 4px rgba(10, 5, 2, 0.46));
   }
 }
 
-.study-cat.is-cat-stretching .study-cat-btn {
-  animation: studyCatStretch 0.62s ease-in-out;
+/* パターンB：びっくり小跳ね */
+.study-cat.is-cat-hopping .study-cat-btn {
+  animation: studyCatStartleHop 0.36s cubic-bezier(0.25, 0.9, 0.35, 1);
 }
 
-@keyframes studyCatStretch {
+@keyframes studyCatStartleHop {
   0%,
   100% {
-    transform: scale(1, 1);
+    transform: translateY(0) scale(1, 1);
   }
-  38% {
-    transform: scale(1.09, 0.91) translateY(1px);
+  20% {
+    transform: translateY(2px) scale(1.06, 0.9);
   }
-  70% {
-    transform: scale(0.96, 1.06) translateY(-2px);
+  55% {
+    transform: translateY(-13px) scale(0.95, 1.07);
+  }
+  85% {
+    transform: translateY(1px) scale(1.03, 0.96);
   }
 }
 
+/* ヒット領域は猫シルエット本体のみ（下の背表紙タップを妨げない） */
 .study-cat-btn {
   appearance: none;
   border: none;
@@ -99,6 +131,7 @@ body.is-decor-mode .study-cat {
   width: 100%;
   height: 100%;
   cursor: pointer;
+  pointer-events: auto;
   color: #dfd0b4;
   display: flex;
   align-items: flex-end;
@@ -106,6 +139,10 @@ body.is-decor-mode .study-cat {
   touch-action: manipulation;
   filter: drop-shadow(1px 3px 4px rgba(10, 5, 2, 0.46));
   transition: transform 0.2s ease, filter 0.24s ease;
+}
+
+.study-cat.is-cat-vanishing .study-cat-btn {
+  pointer-events: none;
 }
 
 .study-cat-btn:focus-visible {
@@ -122,7 +159,11 @@ body.is-decor-mode .study-cat {
   pointer-events: none;
 }
 
-/* ポーズ1：居眠りの穏やかな呼吸＆浮遊する極小の z */
+.study-cat.is-facing-left .study-cat-svg {
+  transform: scaleX(-1);
+}
+
+/* ---------- 1. 居眠り（呼吸＋極小 z） ---------- */
 .cat-sleep-body {
   transform-box: fill-box;
   transform-origin: center bottom;
@@ -165,7 +206,7 @@ body.is-decor-mode .study-cat {
   }
 }
 
-/* ポーズ2：尻尾のゆるやかな揺れ＆瞬き */
+/* ---------- 2. 座り（尻尾ゆらゆら＆瞬き） ---------- */
 .cat-sit-tail {
   transform-box: fill-box;
   transform-origin: left top;
@@ -199,23 +240,40 @@ body.is-decor-mode .study-cat {
   }
 }
 
-/* ポーズ3：耳ピク＆控えめな首かしげ */
+/* ---------- 3. 伏せ見下ろし ＆ 5. 起き上がり（耳ピク＆首かしげ） ---------- */
+.cat-loaf-tail,
+.cat-alert-tail {
+  transform-box: fill-box;
+  transform-origin: left bottom;
+  animation: catLoafTailSway 3.6s ease-in-out infinite;
+}
+
 .cat-ear-left {
   transform-box: fill-box;
   transform-origin: bottom center;
-  animation: catEarTwitch 5.8s ease-in-out infinite;
+  animation: catEarTwitch 5.6s ease-in-out infinite;
 }
 
 .cat-ear-right {
   transform-box: fill-box;
   transform-origin: bottom center;
-  animation: catEarTwitch 5.8s ease-in-out -2.9s infinite;
+  animation: catEarTwitch 5.6s ease-in-out -2.8s infinite;
 }
 
 .cat-alert-head {
   transform-box: fill-box;
   transform-origin: center bottom;
-  animation: catLookAround 7.5s ease-in-out infinite;
+  animation: catLookAround 7.2s ease-in-out infinite;
+}
+
+@keyframes catLoafTailSway {
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+  50% {
+    transform: rotate(6deg);
+  }
 }
 
 @keyframes catEarTwitch {
@@ -225,7 +283,7 @@ body.is-decor-mode .study-cat {
     transform: rotate(0deg);
   }
   91% {
-    transform: rotate(-10deg);
+    transform: rotate(-11deg);
   }
   94% {
     transform: rotate(3deg);
@@ -248,7 +306,203 @@ body.is-decor-mode .study-cat {
   }
 }
 
-/* 猫の控えめな吹き出し（1.5秒） */
+/* ---------- 4. 毛づくろい（前足で顔を拭う） ---------- */
+.cat-groom-paw {
+  transform-box: fill-box;
+  transform-origin: left bottom;
+  animation: catGroomWipe 1.35s ease-in-out infinite;
+}
+
+.cat-groom-head {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: catGroomHeadTilt 1.35s ease-in-out infinite;
+}
+
+@keyframes catGroomWipe {
+  0%,
+  100% {
+    transform: rotate(0deg) translateY(0);
+  }
+  38% {
+    transform: rotate(-15deg) translateY(-2.5px);
+  }
+  65% {
+    transform: rotate(4deg) translateY(1px);
+  }
+}
+
+@keyframes catGroomHeadTilt {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  38% {
+    transform: rotate(-6deg);
+  }
+  65% {
+    transform: rotate(3deg);
+  }
+}
+
+/* ---------- 6. ぐーっと伸び ---------- */
+.cat-stretch-body {
+  transform-box: fill-box;
+  transform-origin: right bottom;
+  animation: catDeepStretch 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.cat-stretch-tail {
+  transform-box: fill-box;
+  transform-origin: left bottom;
+  animation: catStretchTailCurl 0.65s ease-in-out forwards;
+}
+
+@keyframes catDeepStretch {
+  0% {
+    transform: scaleX(0.86) scaleY(1.06);
+  }
+  45% {
+    transform: scaleX(1.07) scaleY(0.94);
+  }
+  100% {
+    transform: scaleX(1.03) scaleY(0.97);
+  }
+}
+
+@keyframes catStretchTailCurl {
+  0% {
+    transform: rotate(-8deg);
+  }
+  60% {
+    transform: rotate(10deg);
+  }
+  100% {
+    transform: rotate(4deg);
+  }
+}
+
+/* ---------- 7. トコトコ歩き（4本脚の交互ステップ＋尻尾揺れ） ---------- */
+.cat-walk-body {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: catWalkBob 0.38s ease-in-out infinite;
+}
+
+.cat-walk-tail {
+  transform-box: fill-box;
+  transform-origin: right bottom;
+  animation: catWalkTailSway 0.56s ease-in-out infinite;
+}
+
+.cat-leg {
+  transform-box: fill-box;
+  transform-origin: center top;
+}
+
+.cat-leg-fl,
+.cat-leg-br {
+  animation: catLegSwingA 0.38s ease-in-out infinite;
+}
+
+.cat-leg-fr,
+.cat-leg-bl {
+  animation: catLegSwingB 0.38s ease-in-out infinite;
+}
+
+@keyframes catWalkBob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2.2px);
+  }
+}
+
+@keyframes catWalkTailSway {
+  0%,
+  100% {
+    transform: rotate(-6deg);
+  }
+  50% {
+    transform: rotate(8deg);
+  }
+}
+
+@keyframes catLegSwingA {
+  0%,
+  100% {
+    transform: rotate(18deg);
+  }
+  50% {
+    transform: rotate(-18deg);
+  }
+}
+
+@keyframes catLegSwingB {
+  0%,
+  100% {
+    transform: rotate(-18deg);
+  }
+  50% {
+    transform: rotate(18deg);
+  }
+}
+
+/* ---------- 8. 影溶け（本体が闇へ溶け、最後に琥珀色の両目が一瞬遅れて消える） ---------- */
+.study-cat.is-cat-vanishing .cat-shadow-body {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: catShadowMelt 0.7s ease-in forwards;
+}
+
+.study-cat.is-cat-vanishing .cat-shadow-eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: catEyesLingerFade 0.72s ease-in forwards;
+}
+
+@keyframes catShadowMelt {
+  0% {
+    opacity: 1;
+    transform: scale(1, 1) translateY(0);
+    filter: blur(0px);
+  }
+  45% {
+    opacity: 0.65;
+    transform: scale(1.06, 0.88) translateY(3px);
+    filter: blur(2.5px);
+  }
+  74%,
+  100% {
+    opacity: 0;
+    transform: scale(0.82, 0.56) translateY(8px);
+    filter: blur(6px);
+  }
+}
+
+@keyframes catEyesLingerFade {
+  0%,
+  58% {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+  74% {
+    opacity: 0.95;
+    transform: scaleY(0.16);
+  }
+  84% {
+    opacity: 0.75;
+    transform: scaleY(0.7);
+  }
+  100% {
+    opacity: 0;
+    transform: scaleY(0.08);
+  }
+}
+
+/* 猫の控えめな吹き出し */
 .study-cat-bubble {
   position: absolute;
   left: 50%;
@@ -275,14 +529,19 @@ body.is-decor-mode .study-cat {
   transform: translate(-50%, 0);
 }
 
-/* 夜モードの書斎の猫：暗がりに馴染み、瞳だけがうっすら琥珀色に光る */
+/* 夜モードの書斎の猫：上から暖色リムライト＋琥珀色の瞳がほのかに光る */
 [data-theme="night"] .study-cat-btn {
-  filter: brightness(0.86) drop-shadow(0 -1px 2px rgba(255, 212, 142, 0.16))
-    drop-shadow(1px 5px 8px rgba(0, 0, 0, 0.78));
+  filter: brightness(0.88)
+    drop-shadow(0 -1.5px 2px rgba(255, 214, 142, 0.26))
+    drop-shadow(1px 5px 8px rgba(0, 0, 0, 0.82));
 }
 
-[data-theme="night"] .study-cat .cat-blink-eyes {
-  filter: drop-shadow(0 0 3.5px rgba(248, 202, 92, 0.76));
+[data-theme="night"] .study-cat .cat-amber-eyes {
+  filter: drop-shadow(0 0 3.8px rgba(250, 202, 92, 0.82));
+}
+
+[data-theme="night"] .study-cat.is-cat-vanishing .cat-shadow-eyes {
+  filter: drop-shadow(0 0 6px rgba(255, 206, 94, 0.96));
 }
 
 [data-theme="night"] .study-cat-bubble {
@@ -737,29 +996,36 @@ body.is-decor-mode .study-cat {
    モバイル幅最適化（max-width: 768px）
    ========================================================================== */
 @media (max-width: 768px) {
-  .study-cat--perch-plank {
-    right: 10px;
-    bottom: 26px;
-  }
-
-  .study-cat--perch-crown {
-    right: 16%;
-    bottom: calc(100% - 2px);
-  }
-
   .study-cat--sleep {
-    width: 54px;
-    height: 36px;
+    width: 48px;
+    height: 30px;
   }
 
   .study-cat--sit {
-    width: 46px;
-    height: 50px;
+    width: 42px;
+    height: 42px;
   }
 
-  .study-cat--alert {
+  .study-cat--loaf {
     width: 48px;
-    height: 44px;
+    height: 31px;
+  }
+
+  .study-cat--groom,
+  .study-cat--alert,
+  .study-cat--shadow-vanish {
+    width: 44px;
+    height: 39px;
+  }
+
+  .study-cat--stretch {
+    width: 58px;
+    height: 39px;
+  }
+
+  .study-cat--walk {
+    width: 56px;
+    height: 40px;
   }
 
   .secret-twin-moons {
@@ -792,10 +1058,21 @@ body.is-decor-mode .study-cat {
   .cat-sleep-body,
   .cat-zzz,
   .cat-sit-tail,
+  .cat-loaf-tail,
+  .cat-alert-tail,
   .cat-blink-eyes,
   .cat-ear-left,
   .cat-ear-right,
   .cat-alert-head,
+  .cat-groom-paw,
+  .cat-groom-head,
+  .cat-stretch-body,
+  .cat-stretch-tail,
+  .cat-walk-body,
+  .cat-walk-tail,
+  .cat-leg,
+  .cat-shadow-body,
+  .cat-shadow-eyes,
   .moon-star {
     animation: none !important;
   }

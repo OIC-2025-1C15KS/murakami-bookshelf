@@ -1679,6 +1679,12 @@
     state.lastTriggerEl = bookBtn;
     hideTooltip();
 
+    window.dispatchEvent(
+      new CustomEvent('bookshelf:bookOpened', {
+        detail: { book: book, element: bookBtn, fromShelf: true },
+      })
+    );
+
     if (prefersReducedMotion()) {
       setPulledBook(book.id);
       SoundFX.playSlide(false);
@@ -1927,6 +1933,7 @@
       statuses: Object.assign({}, state.readingStatus),
       notes: Object.assign({}, state.notes),
       decor: window.MURAKAMI_DECOR ? window.MURAKAMI_DECOR.getPlacements() : [],
+      lastOpened: window.MURAKAMI_DUST ? window.MURAKAMI_DUST.getLastOpened() : {},
     };
 
     try {
@@ -1983,7 +1990,8 @@
     const hasStatusesField = Object.prototype.hasOwnProperty.call(parsed, 'statuses');
     const hasNotesField = Object.prototype.hasOwnProperty.call(parsed, 'notes');
     const hasDecorField = Object.prototype.hasOwnProperty.call(parsed, 'decor');
-    if (!hasStatusesField && !hasNotesField && !hasDecorField) {
+    const hasLastOpenedField = Object.prototype.hasOwnProperty.call(parsed, 'lastOpened');
+    if (!hasStatusesField && !hasNotesField && !hasDecorField && !hasLastOpenedField) {
       return {
         ok: false,
         error: '読書ステータス・メモ・小物のデータが見つかりませんでした。',
@@ -1998,6 +2006,9 @@
     }
     if (hasDecorField && !Array.isArray(parsed.decor)) {
       return { ok: false, error: '小物データ（decor）の形式が不正です。' };
+    }
+    if (hasLastOpenedField && !isPlainObject(parsed.lastOpened)) {
+      return { ok: false, error: '閲覧履歴データ（lastOpened）の形式が不正です。' };
     }
 
     const cleanStatuses = {};
@@ -2025,12 +2036,19 @@
         ? window.MURAKAMI_DECOR.sanitizePlacements(parsed.decor)
         : null;
 
+    const cleanLastOpened =
+      hasLastOpenedField && window.MURAKAMI_DUST
+        ? window.MURAKAMI_DUST.sanitizeLastOpened(parsed.lastOpened)
+        : null;
+
     return {
       ok: true,
       statuses: cleanStatuses,
       notes: cleanNotes,
       decor: cleanDecor,
+      lastOpened: cleanLastOpened,
       hasDecor: hasDecorField,
+      hasLastOpened: hasLastOpenedField,
       statusCount: Object.keys(cleanStatuses).length,
       noteCount: Object.keys(cleanNotes).length,
       decorCount: cleanDecor ? cleanDecor.length : 0,
@@ -2049,11 +2067,17 @@
       if (validated.hasDecor && window.MURAKAMI_DECOR) {
         window.MURAKAMI_DECOR.replacePlacements(validated.decor);
       }
+      if (validated.hasLastOpened && window.MURAKAMI_DUST) {
+        window.MURAKAMI_DUST.replaceLastOpened(validated.lastOpened);
+      }
     } else {
       state.readingStatus = Object.assign({}, state.readingStatus, validated.statuses);
       state.notes = Object.assign({}, state.notes, validated.notes);
       if (validated.hasDecor && window.MURAKAMI_DECOR) {
         window.MURAKAMI_DECOR.mergePlacements(validated.decor);
+      }
+      if (validated.hasLastOpened && window.MURAKAMI_DUST) {
+        window.MURAKAMI_DUST.mergeLastOpened(validated.lastOpened);
       }
     }
 
@@ -2203,6 +2227,11 @@
     updateReadingStampUI(book);
     updateNoteEditorUI(book);
     updateExternalLookupLinks(book);
+    window.dispatchEvent(
+      new CustomEvent('bookshelf:bookOpened', {
+        detail: { book: book, element: findSpineByBookId(book.id), fromShelf: false },
+      })
+    );
 
     const prevBook = index > 0 ? state.modalBooks[index - 1] : null;
     const nextBook = index < total - 1 ? state.modalBooks[index + 1] : null;
