@@ -13,11 +13,22 @@
   <link rel="stylesheet" href="gimmicks.css">
   <link rel="stylesheet" href="dust.css">
   <link rel="stylesheet" href="easter-eggs.css">
+  <link rel="stylesheet" href="accessibility.css">
   <script>
     (function () {
       try {
         if (window.localStorage.getItem('murakami_bookshelf_theme_v1') === 'night') {
           document.documentElement.setAttribute('data-theme', 'night');
+        }
+        var rawA11y = window.localStorage.getItem('murakami_bookshelf_a11y');
+        if (rawA11y) {
+          var a11y = JSON.parse(rawA11y);
+          if (a11y && typeof a11y === 'object') {
+            var scale = a11y.fontScale === 'large' || a11y.fontScale === 'xlarge' ? a11y.fontScale : 'normal';
+            document.documentElement.setAttribute('data-font-scale', scale);
+            document.documentElement.setAttribute('data-high-contrast', a11y.highContrast ? 'true' : 'false');
+            document.documentElement.setAttribute('data-readable-font', a11y.readableFont ? 'true' : 'false');
+          }
         }
       } catch (_e) {}
     })();
@@ -572,5 +583,6 @@
   <script src="gimmicks.js"></script>
   <script src="dust.js"></script>
   <script src="easter-eggs.js"></script>
+  <script src="accessibility.js"></script>
 </body>
 </html>

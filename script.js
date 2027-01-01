@@ -658,8 +658,19 @@
     return str;
   }
 
+  function getA11yBookScale() {
+    if (window.MurakamiA11y && typeof window.MurakamiA11y.getBookScale === 'function') {
+      return window.MurakamiA11y.getBookScale();
+    }
+    const attr = document.documentElement.getAttribute('data-font-scale');
+    if (attr === 'xlarge') return 1.4;
+    if (attr === 'large') return 1.2;
+    return 1;
+  }
+
   function resolveBookVisuals(book, mobileMode) {
     const isMobile = typeof mobileMode === 'boolean' ? mobileMode : isMobileViewport();
+    const bookScale = getA11yBookScale();
     const color = /^#[0-9a-fA-F]{6}$/.test(book.color || '') ? book.color : '#3b4d61';
     const lum = getHexLuminance(color);
     const isLight = lum > 0.36;
@@ -671,10 +682,10 @@
     const rawW = clamp(book.width, 26, 62, 40);
 
     // スマホ幅ではタップしやすい幅（36〜50px）と程よい高さ（155〜195px）に最適化
-    const height = isMobile
+    const baseHeight = isMobile
       ? clamp(Math.round(158 + ((rawH - 180) / 55) * 36), 155, 195, 176)
       : rawH;
-    const width = isMobile
+    const baseWidth = isMobile
       ? clamp(Math.round(36 + ((rawW - 26) / 32) * 14), 36, 50, 41)
       : rawW;
 
@@ -692,10 +703,10 @@
       book.category === '全作品' || rawW >= 50 ? 'framed' : bands[hash % bands.length];
 
     const title = String(book.title || '');
-    const isSlim = width <= (isMobile ? 37 : 33);
+    const isSlim = baseWidth <= (isMobile ? 37 : 33);
     const isLatinShort = /^[A-Za-z0-9\s\-]+$/.test(title) && title.length <= 10;
-    const safeAvailH = isMobile ? Math.max(82, height - 42) : Math.max(96, height * 0.92 - 48);
-    const availW = Math.max(20, width - (isSlim ? 4 : 8));
+    const safeAvailH = isMobile ? Math.max(82, baseHeight - 42) : Math.max(96, baseHeight * 0.92 - 48);
+    const availW = Math.max(20, baseWidth - (isSlim ? 4 : 8));
     const units = estimateVerticalUnits(title, isLatinShort);
 
     let fontSize = isMobile ? 11.5 : 12.5;
@@ -715,7 +726,7 @@
       fontSize = clamp(fitted, 10, isMobile ? 11.5 : isSlim ? 11.5 : 12.5, 10.5);
       letterSpacing = '0.02em';
     } else {
-      const multiFont = isMobile ? 9.8 : width >= 46 ? 10.5 : 10;
+      const multiFont = isMobile ? 9.8 : baseWidth >= 46 ? 10.5 : 10;
       const colPitch = multiFont * 1.22;
       const maxCols = isSlim ? 1 : Math.min(isMobile ? 2 : 3, Math.max(1, Math.floor(availW / colPitch)));
       const unitsPerCol = Math.floor(safeAvailH / (multiFont * 1.04));
@@ -730,6 +741,11 @@
         isTruncated = true;
       }
     }
+
+    // アクセシビリティ表示サイズ倍率（標準 1.0 では既存と1pxも変わらず維持）
+    const height = bookScale === 1 ? baseHeight : Math.round(baseHeight * bookScale);
+    const width = bookScale === 1 ? baseWidth : Math.round(baseWidth * bookScale);
+    const scaledFontSize = bookScale === 1 ? fontSize : Math.round(fontSize * bookScale * 2) / 2;
 
     return {
       color: color,
@@ -746,7 +762,7 @@
       displayTitle: displayTitle,
       texture: texture,
       bandStyle: bandStyle,
-      fontSize: fontSize,
+      fontSize: scaledFontSize,
       letterSpacing: letterSpacing,
     };
   }
@@ -993,7 +1009,8 @@
   // ==================== 書架の動的段分割計算 ====================
   function getShelfMetrics() {
     const isMobile = isMobileViewport();
-    const gap = isMobile ? 3 : 5;
+    const bookScale = getA11yBookScale();
+    const gap = isMobile ? (bookScale > 1.25 ? 4 : 3) : bookScale > 1.25 ? 6 : 5;
     const horizontalChrome = isMobile ? 8 * 2 + 6 * 2 + 4 : 16 * 2 + 14 * 2 + 6;
     const containerWidth =
       bookshelfEl.clientWidth ||
@@ -2877,6 +2894,16 @@
     },
     { passive: true }
   );
+
+  // アクセシビリティ表示サイズ変更時は本棚の段組みを再計算し、スクロール位置を保持する
+  window.addEventListener('bookshelf:a11yChanged', function (event) {
+    const detail = event && event.detail ? event.detail : null;
+    if (!detail || detail.scaleChanged) {
+      const savedY = window.scrollY || window.pageYOffset || 0;
+      renderCurrentView();
+      restoreScrollInstant(savedY);
+    }
+  });
 
   // ==================== 初期描画 ====================
   if (window.MURAKAMI_DECOR) {

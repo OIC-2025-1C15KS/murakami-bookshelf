@@ -1,0 +1,1086 @@
+/* ==========================================================================
+   表示サイズ・見やすさ調整（アクセシビリティ設定）スタイルシート
+   - 非標準の CSS zoom は一切不使用
+   - filter / backdrop-filter は一切不使用（スマホ軽量化方針厳守）
+   - 標準（normal + 高コントラストOFF + ゴシックOFF）では既存デザインと1pxも変わらず維持
+   ========================================================================== */
+
+/* ==========================================================================
+   1. 入口ボタン（Aa）＆ 設定パネルUI
+   ========================================================================== */
+@media (min-width: 769px) {
+  .header-theme-slot {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+}
+
+.a11y-toggle-btn {
+  appearance: none;
+  font-family: var(--font-serif);
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: var(--ink-secondary);
+  background: linear-gradient(180deg, rgba(251, 246, 236, 0.94), rgba(238, 227, 206, 0.92));
+  border: 1px solid rgba(133, 97, 44, 0.36);
+  border-radius: 999px;
+  padding: 0.38rem 0.86rem;
+  min-height: 36px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.36rem;
+  box-shadow: 0 3px 10px rgba(42, 24, 12, 0.1), inset 0 1px 0 rgba(255, 253, 248, 0.9);
+  transition: background-color 0.24s ease, border-color 0.24s ease, color 0.24s ease, box-shadow 0.24s ease;
+}
+
+.a11y-toggle-btn:hover {
+  border-color: rgba(133, 97, 44, 0.68);
+  color: var(--ink-primary);
+}
+
+.a11y-btn-glyph {
+  font-family: var(--font-en, Georgia, serif);
+  font-size: 0.96rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.a11y-toggle-btn.is-a11y-customized,
+.mobile-a11y-btn.is-a11y-customized {
+  border-color: rgba(148, 92, 30, 0.82);
+  background: linear-gradient(180deg, #f3e2c2, #e5cca0);
+  color: #381e0c;
+  box-shadow: 0 2px 10px rgba(133, 97, 44, 0.24);
+}
+
+[data-theme="night"] .a11y-toggle-btn {
+  color: #f0e3ca;
+  background: linear-gradient(180deg, rgba(46, 33, 24, 0.94), rgba(29, 20, 14, 0.95));
+  border-color: rgba(226, 193, 130, 0.44);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 224, 165, 0.16);
+}
+
+[data-theme="night"] .a11y-toggle-btn:hover {
+  border-color: #e6c688;
+  color: #fff6e6;
+}
+
+[data-theme="night"] .a11y-toggle-btn.is-a11y-customized,
+[data-theme="night"] .mobile-a11y-btn.is-a11y-customized {
+  border-color: #e8cd96;
+  background: linear-gradient(180deg, #6b4b25, #4b3216);
+  color: #fff5de;
+}
+
+.mobile-a11y-btn .a11y-btn-glyph {
+  font-size: 0.88rem;
+}
+
+/* 設定パネル本体（高コントラスト＆44px以上のタップ領域を標準確保） */
+.a11y-panel {
+  position: fixed;
+  z-index: 98;
+  width: min(352px, calc(100vw - 24px));
+  max-height: calc(100dvh - 28px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1rem 1.05rem 1rem;
+  border-radius: 12px;
+  border: 1.5px solid rgba(116, 80, 34, 0.56);
+  background: #fbf6ec;
+  color: #23160d;
+  font-family: var(--font-serif);
+  box-shadow: 0 18px 42px rgba(24, 13, 6, 0.34);
+  opacity: 0;
+  transform: translate3d(0, -6px, 0);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.a11y-panel.is-open {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+[data-theme="night"] .a11y-panel {
+  background: #1f1813;
+  color: #f4ead6;
+  border-color: rgba(226, 193, 130, 0.56);
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.72);
+}
+
+.a11y-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding-bottom: 0.7rem;
+  border-bottom: 1px solid rgba(124, 88, 42, 0.24);
+  margin-bottom: 0.85rem;
+}
+
+[data-theme="night"] .a11y-panel-header {
+  border-bottom-color: rgba(226, 193, 130, 0.24);
+}
+
+.a11y-panel-title-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.a11y-panel-badge {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border-radius: 7px;
+  background: #3d2415;
+  color: #f6ead4;
+  font-family: var(--font-en, Georgia, serif);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+[data-theme="night"] .a11y-panel-badge {
+  background: #d8b572;
+  color: #1c120a;
+}
+
+.a11y-panel-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.3;
+}
+
+.a11y-close-x {
+  appearance: none;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 999px;
+  border: 1px solid rgba(124, 88, 42, 0.36);
+  background: rgba(242, 232, 214, 0.85);
+  color: #2b1a0e;
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+[data-theme="night"] .a11y-close-x {
+  background: rgba(52, 38, 28, 0.95);
+  border-color: rgba(226, 193, 130, 0.42);
+  color: #f6ead4;
+}
+
+.a11y-section {
+  margin-bottom: 0.9rem;
+}
+
+.a11y-section-label {
+  margin: 0 0 0.5rem;
+  font-size: 0.88rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.a11y-scale-group {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+.a11y-scale-btn {
+  appearance: none;
+  min-height: 52px;
+  padding: 0.42rem 0.3rem;
+  border-radius: 9px;
+  border: 1.5px solid rgba(124, 88, 42, 0.42);
+  background: #f5ecdc;
+  color: #28180d;
+  font-family: inherit;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.14rem;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.a11y-scale-name {
+  font-size: 0.92rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.a11y-scale-pct {
+  font-size: 0.72rem;
+  opacity: 0.82;
+}
+
+.a11y-scale-btn.is-active {
+  background: #3b2314;
+  border-color: #241309;
+  color: #fff8eb;
+}
+
+.a11y-scale-btn.is-active .a11y-scale-pct {
+  opacity: 0.92;
+}
+
+[data-theme="night"] .a11y-scale-btn {
+  background: #2f231a;
+  border-color: rgba(214, 177, 112, 0.38);
+  color: #efe2ca;
+}
+
+[data-theme="night"] .a11y-scale-btn.is-active {
+  background: #e2c282;
+  border-color: #f6dfad;
+  color: #1c120a;
+}
+
+.a11y-toggle-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.a11y-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.58rem 0.7rem;
+  border-radius: 9px;
+  border: 1px solid rgba(124, 88, 42, 0.24);
+  background: rgba(244, 235, 218, 0.65);
+}
+
+[data-theme="night"] .a11y-toggle-row {
+  background: rgba(44, 33, 25, 0.85);
+  border-color: rgba(214, 177, 112, 0.28);
+}
+
+.a11y-toggle-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.16rem;
+  min-width: 0;
+}
+
+.a11y-toggle-title {
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.a11y-toggle-desc {
+  font-size: 0.76rem;
+  line-height: 1.4;
+  color: #5b4330;
+}
+
+[data-theme="night"] .a11y-toggle-desc {
+  color: #cfc0a4;
+}
+
+.a11y-switch-btn {
+  appearance: none;
+  flex: 0 0 auto;
+  min-width: 62px;
+  min-height: 44px;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  border: 1.5px solid rgba(116, 80, 34, 0.48);
+  background: #ede1cc;
+  color: #362213;
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+
+.a11y-switch-btn.is-on {
+  background: #2f5b3f;
+  border-color: #1f3f2b;
+  color: #f6fbf7;
+}
+
+[data-theme="night"] .a11y-switch-btn {
+  background: #382a20;
+  border-color: rgba(214, 177, 112, 0.44);
+  color: #eadbc2;
+}
+
+[data-theme="night"] .a11y-switch-btn.is-on {
+  background: #d8b572;
+  border-color: #f5dfad;
+  color: #1a1109;
+}
+
+.a11y-panel-footer {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.55rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgba(124, 88, 42, 0.24);
+}
+
+[data-theme="night"] .a11y-panel-footer {
+  border-top-color: rgba(226, 193, 130, 0.24);
+}
+
+.a11y-footer-btn {
+  appearance: none;
+  min-height: 44px;
+  padding: 0.45rem 0.75rem;
+  border-radius: 9px;
+  border: 1.5px solid rgba(116, 80, 34, 0.44);
+  background: #f3e8d4;
+  color: #2c1a0e;
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.a11y-footer-btn:disabled {
+  opacity: 0.46;
+  cursor: not-allowed;
+}
+
+.a11y-footer-btn--close {
+  background: #3b2314;
+  border-color: #241309;
+  color: #fff8eb;
+}
+
+[data-theme="night"] .a11y-footer-btn {
+  background: #33261d;
+  border-color: rgba(214, 177, 112, 0.44);
+  color: #f3e6ce;
+}
+
+[data-theme="night"] .a11y-footer-btn--close {
+  background: #dfc084;
+  border-color: #f5dfad;
+  color: #1c120a;
+}
+
+@media (max-width: 768px) {
+  .a11y-panel {
+    left: 12px;
+    right: 12px;
+    top: auto;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    width: auto;
+    max-width: none;
+    transform: translate3d(0, 12px, 0);
+  }
+}
+
+/* ==========================================================================
+   2. 段階的拡大：大きめ（large: 約120%）
+   ========================================================================== */
+[data-font-scale="large"] .site-eyebrow {
+  font-size: 0.84rem;
+}
+
+[data-font-scale="large"] .site-title {
+  font-size: clamp(2.15rem, 4.4vw, 3.25rem);
+}
+
+[data-font-scale="large"] .site-subtitle {
+  font-size: 1.08rem;
+  line-height: 1.75;
+}
+
+[data-font-scale="large"] .theme-toggle-btn,
+[data-font-scale="large"] .a11y-toggle-btn {
+  font-size: 0.96rem;
+  padding: 0.46rem 1.05rem;
+  min-height: 44px;
+}
+
+[data-font-scale="large"] .search-input {
+  font-size: 1.08rem;
+  min-height: 44px;
+}
+
+[data-font-scale="large"] .filter-btn,
+[data-font-scale="large"] .status-filter-btn,
+[data-font-scale="large"] .era-jump-btn,
+[data-font-scale="large"] .action-btn,
+[data-font-scale="large"] .view-btn,
+[data-font-scale="large"] .subgenre-select,
+[data-font-scale="large"] .stat-badge {
+  font-size: 0.96rem;
+  min-height: 42px;
+  padding-top: 0.46rem;
+  padding-bottom: 0.46rem;
+}
+
+[data-font-scale="large"] .result-count {
+  font-size: 0.98rem;
+}
+
+[data-font-scale="large"] .bookcase-code {
+  font-size: 1.15rem;
+}
+
+[data-font-scale="large"] .bookcase-jp {
+  font-size: 0.98rem;
+}
+
+[data-font-scale="large"] .bookcase-count {
+  font-size: 0.92rem;
+}
+
+/* 本棚の段高＆画面外推定高さを背表紙1.2倍に同期 */
+[data-font-scale="large"] .shelf-row {
+  contain-intrinsic-size: auto 344px;
+}
+
+[data-font-scale="large"] .shelf-books {
+  min-height: 302px;
+}
+
+[data-font-scale="large"] .spine-year {
+  font-size: 0.8rem;
+}
+
+[data-font-scale="large"] .book-spine.is-slim .spine-year {
+  font-size: 0.72rem;
+}
+
+[data-font-scale="large"] .shelf-year-plate {
+  font-size: 0.86rem;
+  padding: 2px 12px 3px;
+}
+
+[data-font-scale="large"] .timeline-group-title {
+  font-size: 1.24rem;
+}
+
+[data-font-scale="large"] .timeline-title {
+  font-size: 1.12rem;
+}
+
+[data-font-scale="large"] .timeline-year,
+[data-font-scale="large"] .timeline-meta {
+  font-size: 0.96rem;
+}
+
+/* モーダル（PC見開き＆スマホ縦1列） */
+[data-font-scale="large"] .jacket-title {
+  font-size: 1.56rem;
+  line-height: 1.5;
+}
+
+[data-font-scale="large"] .jacket-year,
+[data-font-scale="large"] .jacket-category,
+[data-font-scale="large"] .jacket-subgenre,
+[data-font-scale="large"] .jacket-credit,
+[data-font-scale="large"] .jacket-publisher {
+  font-size: 0.98rem;
+}
+
+[data-font-scale="large"] .shelf-position-label,
+[data-font-scale="large"] .publisher-meta-label,
+[data-font-scale="large"] .modal-counter,
+[data-font-scale="large"] .editorial-heading,
+[data-font-scale="large"] .stamp-panel-label,
+[data-font-scale="large"] .reading-note-label,
+[data-font-scale="large"] .book-lookup-heading {
+  font-size: 0.96rem;
+}
+
+[data-font-scale="large"] .editorial-body {
+  font-size: 1.12rem;
+  line-height: 1.9;
+}
+
+[data-font-scale="large"] .stamp-btn {
+  font-size: 1rem;
+  min-height: 44px;
+}
+
+[data-font-scale="large"] .stamp-hint {
+  font-size: 0.9rem;
+  line-height: 1.65;
+}
+
+[data-font-scale="large"] .reading-note-input {
+  font-size: 1.04rem;
+  line-height: 1.8;
+}
+
+[data-font-scale="large"] .book-lookup-link {
+  font-size: 0.94rem;
+  min-height: 40px;
+}
+
+[data-font-scale="large"] .modal-nav-btn {
+  font-size: 0.96rem;
+  min-height: 46px;
+}
+
+[data-font-scale="large"] .modal-nav-title {
+  font-size: 0.96rem;
+}
+
+[data-font-scale="large"] .ambient-panel,
+[data-font-scale="large"] .decor-tray-guide,
+[data-font-scale="large"] .decor-palette-name,
+[data-font-scale="large"] .backup-dialog {
+  font-size: 1.06rem;
+}
+
+[data-font-scale="large"] .empty-state-title {
+  font-size: 1.26rem;
+}
+
+[data-font-scale="large"] .empty-state-desc,
+[data-font-scale="large"] .reset-btn {
+  font-size: 1.02rem;
+}
+
+/* ==========================================================================
+   3. 段階的拡大：特大（xlarge: 約140%）
+   ========================================================================== */
+[data-font-scale="xlarge"] .site-eyebrow {
+  font-size: 0.96rem;
+  letter-spacing: 0.12em;
+}
+
+[data-font-scale="xlarge"] .site-title {
+  font-size: clamp(2.45rem, 5vw, 3.65rem);
+}
+
+[data-font-scale="xlarge"] .site-subtitle {
+  font-size: 1.22rem;
+  line-height: 1.8;
+}
+
+[data-font-scale="xlarge"] .theme-toggle-btn,
+[data-font-scale="xlarge"] .a11y-toggle-btn {
+  font-size: 1.06rem;
+  padding: 0.52rem 1.15rem;
+  min-height: 46px;
+}
+
+/* 特大時は中幅PCでタイトルと右上ボタンが干渉しないよう通常フローへ折り返す */
+@media (max-width: 1080px) and (min-width: 769px) {
+  [data-font-scale="xlarge"] .header-theme-slot {
+    position: static;
+    justify-content: flex-end;
+    margin-bottom: 0.85rem;
+  }
+}
+
+[data-font-scale="xlarge"] .search-input {
+  font-size: 1.2rem;
+  min-height: 48px;
+}
+
+[data-font-scale="xlarge"] .filter-btn,
+[data-font-scale="xlarge"] .status-filter-btn,
+[data-font-scale="xlarge"] .era-jump-btn,
+[data-font-scale="xlarge"] .action-btn,
+[data-font-scale="xlarge"] .view-btn,
+[data-font-scale="xlarge"] .subgenre-select,
+[data-font-scale="xlarge"] .stat-badge {
+  font-size: 1.08rem;
+  min-height: 46px;
+  padding-top: 0.52rem;
+  padding-bottom: 0.52rem;
+}
+
+[data-font-scale="xlarge"] .result-count {
+  font-size: 1.1rem;
+}
+
+[data-font-scale="xlarge"] .bookcase-code {
+  font-size: 1.32rem;
+}
+
+[data-font-scale="xlarge"] .bookcase-jp {
+  font-size: 1.12rem;
+}
+
+[data-font-scale="xlarge"] .bookcase-count {
+  font-size: 1.04rem;
+}
+
+/* 本棚の段高＆画面外推定高さを背表紙1.4倍に同期 */
+[data-font-scale="xlarge"] .shelf-row {
+  contain-intrinsic-size: auto 396px;
+}
+
+[data-font-scale="xlarge"] .shelf-books {
+  min-height: 350px;
+}
+
+[data-font-scale="xlarge"] .spine-year {
+  font-size: 0.92rem;
+}
+
+[data-font-scale="xlarge"] .book-spine.is-slim .spine-year {
+  font-size: 0.84rem;
+}
+
+[data-font-scale="xlarge"] .shelf-year-plate {
+  font-size: 0.98rem;
+  padding: 2px 14px 3px;
+}
+
+[data-font-scale="xlarge"] .timeline-group-title {
+  font-size: 1.4rem;
+}
+
+[data-font-scale="xlarge"] .timeline-title {
+  font-size: 1.28rem;
+  line-height: 1.5;
+}
+
+[data-font-scale="xlarge"] .timeline-year,
+[data-font-scale="xlarge"] .timeline-meta {
+  font-size: 1.08rem;
+}
+
+/* モーダル（PC見開き＆スマホ縦1列） */
+[data-font-scale="xlarge"] .jacket-title {
+  font-size: 1.78rem;
+  line-height: 1.5;
+}
+
+[data-font-scale="xlarge"] .jacket-year,
+[data-font-scale="xlarge"] .jacket-category,
+[data-font-scale="xlarge"] .jacket-subgenre,
+[data-font-scale="xlarge"] .jacket-credit,
+[data-font-scale="xlarge"] .jacket-publisher {
+  font-size: 1.1rem;
+  line-height: 1.65;
+}
+
+[data-font-scale="xlarge"] .shelf-position-label,
+[data-font-scale="xlarge"] .publisher-meta-label,
+[data-font-scale="xlarge"] .modal-counter,
+[data-font-scale="xlarge"] .editorial-heading,
+[data-font-scale="xlarge"] .stamp-panel-label,
+[data-font-scale="xlarge"] .reading-note-label,
+[data-font-scale="xlarge"] .book-lookup-heading {
+  font-size: 1.08rem;
+}
+
+[data-font-scale="xlarge"] .editorial-body {
+  font-size: 1.28rem;
+  line-height: 1.95;
+}
+
+[data-font-scale="xlarge"] .stamp-btn {
+  font-size: 1.14rem;
+  min-height: 48px;
+}
+
+[data-font-scale="xlarge"] .stamp-hint {
+  font-size: 1.02rem;
+  line-height: 1.7;
+}
+
+[data-font-scale="xlarge"] .reading-note-input {
+  font-size: 1.18rem;
+  line-height: 1.85;
+}
+
+[data-font-scale="xlarge"] .book-lookup-link {
+  font-size: 1.06rem;
+  min-height: 44px;
+  padding: 0.48rem 0.85rem;
+}
+
+[data-font-scale="xlarge"] .modal-nav-btn {
+  font-size: 1.08rem;
+  min-height: 50px;
+}
+
+[data-font-scale="xlarge"] .modal-nav-title {
+  font-size: 1.08rem;
+}
+
+[data-font-scale="xlarge"] .ambient-panel,
+[data-font-scale="xlarge"] .decor-tray-guide,
+[data-font-scale="xlarge"] .decor-palette-name,
+[data-font-scale="xlarge"] .backup-dialog {
+  font-size: 1.14rem;
+}
+
+[data-font-scale="xlarge"] .empty-state-title {
+  font-size: 1.42rem;
+}
+
+[data-font-scale="xlarge"] .empty-state-desc,
+[data-font-scale="xlarge"] .reset-btn {
+  font-size: 1.14rem;
+  min-height: 48px;
+}
+
+/* ==========================================================================
+   4. モバイル幅（max-width: 768px）での拡大レイアウト破綻・はみ出し防止
+   ========================================================================== */
+@media (max-width: 768px) {
+  [data-font-scale="large"] .site-title {
+    font-size: 1.66rem;
+  }
+
+  [data-font-scale="xlarge"] .site-title {
+    font-size: 1.9rem;
+    letter-spacing: 0.06em;
+  }
+
+  [data-font-scale="large"] .site-subtitle {
+    font-size: 0.88rem;
+  }
+
+  [data-font-scale="xlarge"] .site-subtitle {
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+
+  /* 大きめ・特大時は検索欄を全幅1行目、大きな44pxボタン群を2行目へ折り返して360px幅でも圧迫ゼロ */
+  [data-font-scale="large"] .mobile-utility-row,
+  [data-font-scale="xlarge"] .mobile-utility-row {
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  [data-font-scale="large"] .mobile-utility-row .search-box,
+  [data-font-scale="xlarge"] .mobile-utility-row .search-box {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+
+  [data-font-scale="large"] .mobile-icon-btn,
+  [data-font-scale="xlarge"] .mobile-icon-btn {
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    font-size: 1.12rem;
+  }
+
+  [data-font-scale="large"] .mobile-drawer-toggle {
+    margin-left: auto;
+    min-height: 44px;
+    font-size: 0.92rem;
+    padding: 0.4rem 0.9rem;
+  }
+
+  [data-font-scale="xlarge"] .mobile-drawer-toggle {
+    margin-left: auto;
+    min-height: 46px;
+    font-size: 1.02rem;
+    padding: 0.42rem 0.95rem;
+  }
+
+  [data-font-scale="large"] .shelf-row {
+    contain-intrinsic-size: auto 268px;
+  }
+
+  [data-font-scale="large"] .shelf-books {
+    min-height: 234px;
+  }
+
+  [data-font-scale="xlarge"] .shelf-row {
+    contain-intrinsic-size: auto 312px;
+  }
+
+  [data-font-scale="xlarge"] .shelf-books {
+    min-height: 274px;
+  }
+
+  [data-font-scale="large"] .spine-year {
+    font-size: 0.74rem;
+  }
+
+  [data-font-scale="xlarge"] .spine-year {
+    font-size: 0.86rem;
+  }
+
+  /* スマホ詳細モーダル下部ナビ：特大でも折り返し崩れ・はみ出しなし */
+  [data-font-scale="large"] .mobile-bar-btn {
+    font-size: 0.9rem;
+    min-height: 46px;
+    padding: 0.45rem 0.35rem;
+  }
+
+  [data-font-scale="xlarge"] .mobile-bar-btn {
+    font-size: 0.96rem;
+    min-height: 48px;
+    padding: 0.46rem 0.25rem;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+  }
+
+  [data-font-scale="xlarge"] .jacket-title {
+    font-size: 1.54rem;
+  }
+
+  [data-font-scale="xlarge"] .editorial-body {
+    font-size: 1.18rem;
+    line-height: 1.92;
+  }
+
+  [data-font-scale="xlarge"] .reading-note-input {
+    font-size: 1.12rem;
+  }
+
+  [data-font-scale="xlarge"] .mobile-fab-btn {
+    min-width: 48px;
+    min-height: 48px;
+    font-size: 0.92rem;
+  }
+
+  [data-font-scale="xlarge"] .decor-palette-item {
+    width: 86px;
+  }
+}
+
+/* ==========================================================================
+   5. くっきり表示（高コントラスト：昼・夜両対応、蛍光色を使わず品格を維持）
+   ========================================================================== */
+[data-high-contrast="true"] {
+  --ink-primary: #120b06;
+  --ink-secondary: #24160d;
+  --ink-muted: #3d2818;
+  --paper-bg: #faf4e8;
+}
+
+[data-high-contrast="true"] .site-eyebrow,
+[data-high-contrast="true"] .site-subtitle,
+[data-high-contrast="true"] .result-count,
+[data-high-contrast="true"] .footer-hint,
+[data-high-contrast="true"] .footer-note,
+[data-high-contrast="true"] .timeline-meta,
+[data-high-contrast="true"] .stamp-hint {
+  color: #26170c;
+  opacity: 1;
+}
+
+[data-high-contrast="true"] .control-bar {
+  background: #fbf6ec;
+  border: 2px solid #593b1f;
+}
+
+[data-high-contrast="true"] .search-input,
+[data-high-contrast="true"] .subgenre-select,
+[data-high-contrast="true"] .filter-btn,
+[data-high-contrast="true"] .status-filter-btn,
+[data-high-contrast="true"] .era-jump-btn,
+[data-high-contrast="true"] .action-btn,
+[data-high-contrast="true"] .view-btn,
+[data-high-contrast="true"] .stat-badge,
+[data-high-contrast="true"] .mobile-icon-btn,
+[data-high-contrast="true"] .mobile-drawer-toggle,
+[data-high-contrast="true"] .theme-toggle-btn,
+[data-high-contrast="true"] .a11y-toggle-btn {
+  border-width: 1.5px;
+  border-color: #5c3e20;
+  color: #160d07;
+}
+
+[data-high-contrast="true"] .filter-btn.is-active,
+[data-high-contrast="true"] .status-filter-btn.is-active,
+[data-high-contrast="true"] .view-btn.is-active {
+  color: #ffffff;
+  border-color: #1a0f08;
+}
+
+[data-high-contrast="true"] .search-input::placeholder,
+[data-high-contrast="true"] .reading-note-input::placeholder {
+  color: #543b27;
+  opacity: 1;
+}
+
+/* 背表紙の文字視認性を最優先：過度な表面テクスチャやホコリの霞みを抑え、文字をくっきりさせる */
+[data-high-contrast="true"] .book-spine::before {
+  opacity: 0.42;
+}
+
+[data-high-contrast="true"] .book-spine .spine-title,
+[data-high-contrast="true"] .book-spine .spine-year {
+  font-weight: 700;
+  opacity: 1;
+}
+
+[data-high-contrast="true"] .book-spine:not(.is-light-cover) .spine-title,
+[data-high-contrast="true"] .book-spine:not(.is-light-cover) .spine-year {
+  color: #fffcf5;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.78);
+}
+
+[data-high-contrast="true"] .book-spine.is-light-cover .spine-title,
+[data-high-contrast="true"] .book-spine.is-light-cover .spine-year {
+  color: #120b06;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+[data-high-contrast="true"] .book-dust-layer {
+  opacity: 0.22 !important;
+}
+
+[data-high-contrast="true"] .bookcase-code,
+[data-high-contrast="true"] .bookcase-jp,
+[data-high-contrast="true"] .bookcase-count,
+[data-high-contrast="true"] .shelf-year-plate {
+  color: #fff7e6;
+}
+
+/* モーダルの紙面コントラスト・境界線強化 */
+[data-high-contrast="true"] .open-book-spread {
+  background: #fdfaf2;
+  border: 2px solid #4a3019;
+}
+
+[data-high-contrast="true"] .editorial-body,
+[data-high-contrast="true"] .editorial-heading,
+[data-high-contrast="true"] .shelf-position-label,
+[data-high-contrast="true"] .publisher-meta-label,
+[data-high-contrast="true"] .modal-counter,
+[data-high-contrast="true"] .reading-note-label,
+[data-high-contrast="true"] .reading-note-input,
+[data-high-contrast="true"] .book-lookup-heading,
+[data-high-contrast="true"] .book-lookup-link {
+  color: #140d07;
+}
+
+[data-high-contrast="true"] .reading-note-input,
+[data-high-contrast="true"] .book-lookup-link,
+[data-high-contrast="true"] .stamp-btn,
+[data-high-contrast="true"] .modal-nav-btn,
+[data-high-contrast="true"] .mobile-bar-btn {
+  border-color: #5c3e20;
+  border-width: 1.5px;
+}
+
+/* 夜の書斎 × くっきり表示 */
+[data-theme="night"][data-high-contrast="true"] {
+  --ink-primary: #fffaf0;
+  --ink-secondary: #f2e6cf;
+  --ink-muted: #dfd0b4;
+}
+
+[data-theme="night"][data-high-contrast="true"] .site-title,
+[data-theme="night"][data-high-contrast="true"] .site-eyebrow,
+[data-theme="night"][data-high-contrast="true"] .site-subtitle,
+[data-theme="night"][data-high-contrast="true"] .result-count,
+[data-theme="night"][data-high-contrast="true"] .footer-hint,
+[data-theme="night"][data-high-contrast="true"] .footer-note,
+[data-theme="night"][data-high-contrast="true"] .timeline-title,
+[data-theme="night"][data-high-contrast="true"] .timeline-meta {
+  color: #faf2e2;
+}
+
+[data-theme="night"][data-high-contrast="true"] .control-bar {
+  background: #1b140f;
+  border: 2px solid #d9b674;
+}
+
+[data-theme="night"][data-high-contrast="true"] .search-input,
+[data-theme="night"][data-high-contrast="true"] .subgenre-select,
+[data-theme="night"][data-high-contrast="true"] .filter-btn,
+[data-theme="night"][data-high-contrast="true"] .status-filter-btn,
+[data-theme="night"][data-high-contrast="true"] .era-jump-btn,
+[data-theme="night"][data-high-contrast="true"] .action-btn,
+[data-theme="night"][data-high-contrast="true"] .view-btn,
+[data-theme="night"][data-high-contrast="true"] .stat-badge,
+[data-theme="night"][data-high-contrast="true"] .mobile-icon-btn,
+[data-theme="night"][data-high-contrast="true"] .mobile-drawer-toggle,
+[data-theme="night"][data-high-contrast="true"] .theme-toggle-btn,
+[data-theme="night"][data-high-contrast="true"] .a11y-toggle-btn {
+  border-width: 1.5px;
+  border-color: rgba(238, 206, 146, 0.72);
+  color: #fff8ea;
+}
+
+[data-theme="night"][data-high-contrast="true"] .filter-btn.is-active,
+[data-theme="night"][data-high-contrast="true"] .status-filter-btn.is-active,
+[data-theme="night"][data-high-contrast="true"] .view-btn.is-active {
+  color: #160e07;
+  border-color: #fff0c9;
+}
+
+[data-theme="night"][data-high-contrast="true"] .search-input::placeholder {
+  color: #d6c5a7;
+}
+
+[data-theme="night"][data-high-contrast="true"] .book-spine::before {
+  opacity: 0.34;
+}
+
+[data-theme="night"][data-high-contrast="true"] .open-book-spread {
+  background: #f5ebd8;
+  border-color: #d4ae6a;
+}
+
+[data-theme="night"][data-high-contrast="true"] .mobile-bar-btn--close {
+  color: #fff8eb;
+  border-color: #e6c688;
+}
+
+/* キーボード・選択時のフォーカスリング明確化 */
+[data-high-contrast="true"] :focus-visible {
+  outline: 3px solid #a85c12 !important;
+  outline-offset: 2px !important;
+}
+
+[data-theme="night"][data-high-contrast="true"] :focus-visible {
+  outline: 3px solid #f7d482 !important;
+  outline-offset: 2px !important;
+}
+
+/* ==========================================================================
+   6. 読みやすいフォント（UDゴシック体切替）
+   ========================================================================== */
+[data-readable-font="true"] {
+  --font-serif: "BIZ UDPGothic", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif;
+  --font-en: "BIZ UDPGothic", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif;
+}
+
+[data-readable-font="true"] body,
+[data-readable-font="true"] button,
+[data-readable-font="true"] input,
+[data-readable-font="true"] select,
+[data-readable-font="true"] textarea,
+[data-readable-font="true"] .book-spine,
+[data-readable-font="true"] .spine-title,
+[data-readable-font="true"] .spine-year,
+[data-readable-font="true"] .editorial-body,
+[data-readable-font="true"] .jacket-title,
+[data-readable-font="true"] .decor-pair-toast,
+[data-readable-font="true"] .ee-bell-toast,
+[data-readable-font="true"] .ee-search-whisper,
+[data-readable-font="true"] .a11y-panel {
+  font-family: "BIZ UDPGothic", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif !important;
+}
+
+/* 縦書き背表紙でゴシック体が詰まらないよう行間・字間を微調整 */
+[data-readable-font="true"] .spine-title {
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+}
+
+[data-readable-font="true"] .spine-title.is-wrap {
+  line-height: 1.24;
+}
