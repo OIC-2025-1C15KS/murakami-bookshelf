@@ -746,6 +746,15 @@
           playPairingSound(primaryRule.id);
           showPairFormedToast(primaryRule.message);
         }
+        // 新規成立したペアリングを探索ノートへ通知
+        const notifiedIds = new Set();
+        newlyFormed.forEach(function (entry) {
+          if (notifiedIds.has(entry.pairId)) return;
+          notifiedIds.add(entry.pairId);
+          window.dispatchEvent(
+            new CustomEvent('bookshelf:secretDiscovered', { detail: { id: entry.pairId } })
+          );
+        });
       }
     }
 
@@ -760,6 +769,9 @@
     if (!rule) return false;
 
     playPairingSound(rule.id);
+    window.dispatchEvent(
+      new CustomEvent('bookshelf:secretDiscovered', { detail: { id: rule.id } })
+    );
     if (typeof showDecorToast === 'function') {
       showDecorToast(rule.message, wrapEl);
     } else {

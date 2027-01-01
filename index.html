@@ -5,6 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>村上春樹 全著作年表 — 書斎の本棚</title>
   <meta name="description" content="村上春樹の小説・全作品・エッセイ・ノンフィクション・翻訳書232冊を、年代別の木製書架と年表リスト、開いたハードカバー見開きビューで辿る全著作年表。">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icons/favicon.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="春樹の本棚">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#efe7d8" id="theme-color-meta">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Shippori+Mincho:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -14,11 +22,14 @@
   <link rel="stylesheet" href="dust.css">
   <link rel="stylesheet" href="easter-eggs.css">
   <link rel="stylesheet" href="accessibility.css">
+  <link rel="stylesheet" href="notebook.css">
   <script>
     (function () {
       try {
         if (window.localStorage.getItem('murakami_bookshelf_theme_v1') === 'night') {
           document.documentElement.setAttribute('data-theme', 'night');
+          var themeMeta = document.getElementById('theme-color-meta');
+          if (themeMeta) themeMeta.setAttribute('content', '#14100d');
         }
         var rawA11y = window.localStorage.getItem('murakami_bookshelf_a11y');
         if (rawA11y) {
@@ -73,10 +84,12 @@
       <p class="site-subtitle">静かな書斎の書架から一冊を手に取り、物語と記憶のページをひらく</p>
     </header>
 
-    <!-- 絞り込み・検索・読書ステータス・表示切替ツールバー -->
+    <!-- 絞り込み・検索・読書ステータス・表示切替ツールバー（開閉対応） -->
     <section id="control-bar" class="control-bar" aria-label="著作の絞り込みと本棚操作">
-      <!-- スマホ常時表示のコンパクトバー（PC時は検索欄を通常フローに統合） -->
-      <div class="mobile-utility-row">
+      <div id="control-bar-collapsible" class="control-bar-collapsible" aria-hidden="false">
+        <div class="control-bar-body">
+          <!-- スマホ常時表示のコンパクトバー（PC時は検索欄を通常フローに統合） -->
+          <div class="mobile-utility-row">
         <div class="search-box">
           <span class="search-icon" aria-hidden="true"></span>
           <label for="search-input" class="visually-hidden">作品名・原作者・共著者・出版社などで検索</label>
@@ -283,6 +296,25 @@
             <!-- script.js によって5年代書架へのショートカットを生成 -->
           </nav>
         </div>
+      </div>
+        </div>
+      </div>
+
+      <!-- 展開時の控えめな「閉じる」つまみ ／ 折りたたみ時のスリムな「開く」タブ -->
+      <div class="control-bar-collapse-bar">
+        <button
+          type="button"
+          id="control-bar-toggle"
+          class="control-bar-toggle"
+          aria-expanded="true"
+          aria-controls="control-bar-collapsible"
+          aria-label="検索・絞り込みエリアを閉じる"
+        >
+          <span class="control-bar-toggle-icon" aria-hidden="true"></span>
+          <span id="control-bar-toggle-text" class="control-bar-toggle-text">検索タブを閉じる</span>
+          <span id="control-bar-toggle-hint" class="control-bar-toggle-hint" hidden></span>
+          <span class="control-bar-toggle-caret" aria-hidden="true">▴</span>
+        </button>
       </div>
     </section>
 
@@ -584,5 +616,20 @@
   <script src="dust.js"></script>
   <script src="easter-eggs.js"></script>
   <script src="accessibility.js"></script>
+  <script src="notebook.js"></script>
+  <script>
+    (function () {
+      if (
+        'serviceWorker' in navigator &&
+        (location.protocol === 'https:' ||
+          location.hostname === 'localhost' ||
+          location.hostname === '127.0.0.1')
+      ) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function () {});
+        });
+      }
+    })();
+  </script>
 </body>
 </html>

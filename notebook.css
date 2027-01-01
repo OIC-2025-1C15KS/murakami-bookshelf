@@ -1,0 +1,830 @@
+/* ==========================================================================
+   「書斎の探索ノート」スタイルシート
+   - 古い書斎の片隅に置かれた小さな手帳の佇まい（昼夜テーマ・アクセシビリティ完全対応）
+   - backdrop-filter / 重い filter / CSS zoom は一切不使用（スマホ軽量化厳守）
+   ========================================================================== */
+
+/* ---------- 1. フッター奥付の控えめな入口 ---------- */
+.notebook-colophon {
+  margin-top: 1.15rem;
+  padding-top: 1rem;
+  border-top: 1px dashed rgba(133, 97, 44, 0.28);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.58rem;
+}
+
+.notebook-colophon-text {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 0.82rem;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+  line-height: 1.65;
+}
+
+.notebook-entry-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.42rem;
+  min-height: 40px;
+  padding: 0.42rem 1.1rem;
+  border-radius: 999px;
+  border: 1px solid rgba(133, 97, 44, 0.4);
+  background: rgba(250, 244, 232, 0.86);
+  color: var(--ink-secondary);
+  font-family: var(--font-serif);
+  font-size: 0.82rem;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.notebook-entry-btn:hover {
+  background: #f1e4cc;
+  border-color: rgba(133, 97, 44, 0.72);
+  color: var(--ink-primary);
+}
+
+.notebook-entry-btn.is-complete {
+  border-color: rgba(176, 132, 54, 0.78);
+  color: #5b3b14;
+}
+
+.notebook-btn-icon {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+
+.notebook-entry-count {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.88;
+}
+
+[data-theme="night"] .notebook-colophon {
+  border-top-color: rgba(214, 177, 112, 0.22);
+}
+
+[data-theme="night"] .notebook-colophon-text {
+  color: #bcae96;
+}
+
+[data-theme="night"] .notebook-entry-btn {
+  background: rgba(38, 29, 21, 0.92);
+  border-color: rgba(214, 177, 112, 0.4);
+  color: #e6d7bd;
+}
+
+[data-theme="night"] .notebook-entry-btn:hover {
+  background: rgba(56, 42, 30, 0.96);
+  border-color: rgba(232, 198, 134, 0.72);
+  color: #fff5e2;
+}
+
+[data-theme="night"] .notebook-entry-btn.is-complete {
+  border-color: rgba(238, 204, 128, 0.82);
+  color: #f6dfaa;
+}
+
+/* ---------- 2. 雰囲気パネル内の控えめな1行リンク ---------- */
+.ambient-notebook-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+
+.ambient-notebook-btn {
+  appearance: none;
+  flex-shrink: 0;
+  min-height: 36px;
+  padding: 0.3rem 0.78rem;
+  border-radius: 999px;
+  border: 1px solid rgba(133, 97, 44, 0.38);
+  background: rgba(255, 251, 243, 0.85);
+  color: #4f3620;
+  font-family: var(--font-serif);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.ambient-notebook-btn:hover {
+  background: #efe2cb;
+  border-color: rgba(133, 97, 44, 0.7);
+  color: #2c1a0d;
+}
+
+[data-theme="night"] .ambient-notebook-btn {
+  background: rgba(46, 35, 26, 0.92);
+  border-color: rgba(214, 177, 112, 0.38);
+  color: #e6d7bc;
+}
+
+[data-theme="night"] .ambient-notebook-btn:hover {
+  background: rgba(66, 50, 36, 0.96);
+  border-color: rgba(232, 198, 134, 0.68);
+  color: #fff5e2;
+}
+
+/* ---------- 3. 初発見時の控えめな記録ミニ通知 ---------- */
+.notebook-discovery-toast {
+  appearance: none;
+  position: fixed;
+  right: 18px;
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  z-index: 96;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.48rem;
+  padding: 0.56rem 1.05rem;
+  border-radius: 8px;
+  border: 1px solid rgba(215, 182, 120, 0.52);
+  background: rgba(34, 22, 14, 0.95);
+  color: #f4e8d2;
+  font-family: var(--font-serif);
+  font-size: 0.79rem;
+  letter-spacing: 0.06em;
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.42);
+  cursor: pointer;
+  opacity: 0;
+  transform: translate3d(0, 8px, 0);
+  animation: notebookToastLife 2.65s ease forwards;
+}
+
+body.is-decor-mode .notebook-discovery-toast {
+  bottom: calc(11.4rem + env(safe-area-inset-bottom));
+}
+
+.notebook-pen-icon {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  color: #e5c37e;
+}
+
+@keyframes notebookToastLife {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  14% {
+    opacity: 0.97;
+    transform: translate3d(0, 0, 0);
+  }
+  82% {
+    opacity: 0.97;
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -4px, 0);
+  }
+}
+
+/* ---------- 4. 探索ノート・モーダル（古い手帳の佇まい） ---------- */
+.notebook-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 102;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.notebook-modal[hidden] {
+  display: none;
+}
+
+.notebook-modal.is-visible {
+  opacity: 1;
+}
+
+.notebook-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 7, 5, 0.74);
+}
+
+.notebook-dialog {
+  position: relative;
+  z-index: 1;
+  width: min(640px, 100%);
+  max-height: min(86dvh, 740px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 10px;
+  border: 2px solid #5d3d22;
+  background: #f8f2e6;
+  color: #261910;
+  font-family: var(--font-serif);
+  box-shadow: 0 26px 56px rgba(12, 6, 2, 0.56);
+  transform: translate3d(0, 10px, 0) scale(0.985);
+  transition: transform 0.22s ease;
+}
+
+.notebook-modal.is-visible .notebook-dialog {
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+[data-theme="night"] .notebook-dialog {
+  background: #1d1712;
+  color: #eee2cc;
+  border-color: rgba(214, 177, 112, 0.52);
+  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.78);
+}
+
+.notebook-header {
+  flex: 0 0 auto;
+  padding: 1.15rem 1.3rem 0.85rem;
+  background: linear-gradient(180deg, #efe5d2 0%, #f6efe0 100%);
+  border-bottom: 1px solid rgba(133, 97, 44, 0.28);
+}
+
+[data-theme="night"] .notebook-header {
+  background: linear-gradient(180deg, #271e17 0%, #1f1813 100%);
+  border-bottom-color: rgba(214, 177, 112, 0.24);
+}
+
+.notebook-header-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.notebook-eyebrow {
+  display: block;
+  font-family: var(--font-en, Georgia, serif);
+  font-size: 0.68rem;
+  letter-spacing: 0.2em;
+  color: #8a6430;
+  margin-bottom: 0.16rem;
+}
+
+[data-theme="night"] .notebook-eyebrow {
+  color: #d6b26f;
+}
+
+.notebook-title {
+  margin: 0;
+  font-size: 1.24rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.3;
+}
+
+.notebook-close-x {
+  appearance: none;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 999px;
+  border: 1px solid rgba(133, 97, 44, 0.36);
+  background: rgba(255, 251, 243, 0.84);
+  color: #362213;
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+[data-theme="night"] .notebook-close-x {
+  background: rgba(48, 36, 27, 0.92);
+  border-color: rgba(214, 177, 112, 0.42);
+  color: #f3e6ce;
+}
+
+/* 進捗バー */
+.notebook-progress-wrap {
+  margin-top: 0.72rem;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.notebook-count-text {
+  font-size: 0.84rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: #5c4022;
+}
+
+[data-theme="night"] .notebook-count-text {
+  color: #e4c994;
+}
+
+.notebook-progress-track {
+  flex: 1 1 auto;
+  height: 5px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(133, 97, 44, 0.2);
+}
+
+[data-theme="night"] .notebook-progress-track {
+  background: rgba(214, 177, 112, 0.18);
+}
+
+.notebook-progress-fill {
+  display: block;
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #9d6f2e, #c99d4e);
+  transition: width 0.35s ease;
+}
+
+[data-theme="night"] .notebook-progress-fill {
+  background: linear-gradient(90deg, #c69a4b, #f0cf84);
+}
+
+/* 全達成時の蔵書票（Ex Libris） */
+.notebook-exlibris {
+  margin-top: 0.82rem;
+  padding: 0.72rem 0.95rem;
+  border-radius: 7px;
+  border: 1px solid rgba(176, 132, 54, 0.56);
+  background: rgba(242, 229, 200, 0.65);
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  color: #6b491c;
+}
+
+.notebook-exlibris[hidden] {
+  display: none;
+}
+
+.notebook-exlibris-svg {
+  width: 58px;
+  height: 42px;
+  flex-shrink: 0;
+}
+
+.notebook-exlibris-text {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.65;
+  letter-spacing: 0.06em;
+  color: #3d2712;
+}
+
+[data-theme="night"] .notebook-exlibris {
+  background: rgba(54, 40, 24, 0.72);
+  border-color: rgba(232, 198, 130, 0.52);
+  color: #e8c67c;
+}
+
+[data-theme="night"] .notebook-exlibris-text {
+  color: #f4e6c8;
+}
+
+/* カテゴリフィルタ＆未発見のみ切替 */
+.notebook-controls {
+  margin-top: 0.82rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.75rem;
+}
+
+.notebook-filter-group {
+  display: flex;
+  align-items: center;
+  gap: 0.36rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  max-width: 100%;
+  padding-bottom: 2px;
+}
+
+.notebook-filter-group::-webkit-scrollbar {
+  display: none;
+}
+
+.notebook-filter-btn {
+  appearance: none;
+  flex: 0 0 auto;
+  min-height: 34px;
+  padding: 0.25rem 0.76rem;
+  border-radius: 999px;
+  border: 1px solid rgba(133, 97, 44, 0.34);
+  background: rgba(255, 251, 243, 0.78);
+  color: #533b25;
+  font-family: inherit;
+  font-size: 0.76rem;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.notebook-filter-btn.is-active {
+  background: #3e2515;
+  border-color: #29160b;
+  color: #fbf3e4;
+}
+
+[data-theme="night"] .notebook-filter-btn {
+  background: rgba(45, 34, 25, 0.9);
+  border-color: rgba(214, 177, 112, 0.32);
+  color: #d6c5a8;
+}
+
+[data-theme="night"] .notebook-filter-btn.is-active {
+  background: #dfc084;
+  border-color: #f3dcab;
+  color: #1c120a;
+}
+
+.notebook-undiscovered-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  min-height: 34px;
+  font-size: 0.78rem;
+  color: #5c432c;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.notebook-undiscovered-toggle input {
+  width: 16px;
+  height: 16px;
+  accent-color: #6b4623;
+  cursor: pointer;
+}
+
+[data-theme="night"] .notebook-undiscovered-toggle {
+  color: #d6c5a8;
+}
+
+/* 一覧リスト（手帳の罫線カード） */
+.notebook-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  scroll-padding-bottom: 1rem;
+  padding: 0.95rem 1.3rem 1.45rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.68rem;
+}
+
+.notebook-empty {
+  margin: 2rem 0;
+  text-align: center;
+  font-size: 0.88rem;
+  letter-spacing: 0.06em;
+  color: #6c553f;
+}
+
+[data-theme="night"] .notebook-empty {
+  color: #bfa98b;
+}
+
+.notebook-item {
+  padding: 0.78rem 0.95rem;
+  border-radius: 7px;
+  border: 1px dashed rgba(133, 97, 44, 0.34);
+  background: rgba(242, 234, 219, 0.48);
+}
+
+.notebook-item.is-discovered {
+  border-style: solid;
+  border-color: rgba(154, 114, 52, 0.48);
+  background: #fdf9f0;
+  box-shadow: 0 2px 8px rgba(42, 24, 10, 0.06);
+}
+
+[data-theme="night"] .notebook-item {
+  border-color: rgba(214, 177, 112, 0.24);
+  background: rgba(34, 26, 20, 0.62);
+}
+
+[data-theme="night"] .notebook-item.is-discovered {
+  border-color: rgba(226, 192, 126, 0.44);
+  background: rgba(44, 34, 25, 0.92);
+}
+
+.notebook-item-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.24rem;
+}
+
+.notebook-item-cat {
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  color: #846237;
+}
+
+[data-theme="night"] .notebook-item-cat {
+  color: #cfa96a;
+}
+
+.notebook-item-date {
+  font-family: var(--font-en, Georgia, serif);
+  font-size: 0.74rem;
+  letter-spacing: 0.06em;
+  color: #7d6447;
+  font-variant-numeric: tabular-nums;
+}
+
+[data-theme="night"] .notebook-item-date {
+  color: #bcae94;
+}
+
+.notebook-item-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 0.55rem;
+  margin-bottom: 0.32rem;
+}
+
+.notebook-item-mark {
+  display: inline-flex;
+  align-items: center;
+  color: #b48232;
+}
+
+[data-theme="night"] .notebook-item-mark {
+  color: #ebca7e;
+}
+
+.notebook-item-star {
+  width: 13px;
+  height: 13px;
+}
+
+.notebook-item-title {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  line-height: 1.4;
+}
+
+.notebook-item.is-undiscovered .notebook-item-title {
+  font-weight: 500;
+  color: #846f59;
+  letter-spacing: 0.14em;
+}
+
+[data-theme="night"] .notebook-item.is-undiscovered .notebook-item-title {
+  color: #9e8d76;
+}
+
+.notebook-item-source {
+  font-size: 0.74rem;
+  color: #6f553b;
+}
+
+[data-theme="night"] .notebook-item-source {
+  color: #c5b296;
+}
+
+.notebook-item-memo,
+.notebook-item-hint {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.72;
+  letter-spacing: 0.04em;
+}
+
+.notebook-item-hint {
+  color: #6d5843;
+}
+
+[data-theme="night"] .notebook-item-hint {
+  color: #b8a58a;
+}
+
+/* フッター操作バー */
+.notebook-footer {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.78rem 1.3rem;
+  border-top: 1px solid rgba(133, 97, 44, 0.24);
+  background: #f1e8d7;
+}
+
+[data-theme="night"] .notebook-footer {
+  background: #241c16;
+  border-top-color: rgba(214, 177, 112, 0.22);
+}
+
+.notebook-footer-btn {
+  appearance: none;
+  min-height: 44px;
+  padding: 0.45rem 1.05rem;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+}
+
+.notebook-footer-btn--reset {
+  border: 1px solid rgba(138, 72, 58, 0.38);
+  background: rgba(255, 250, 244, 0.76);
+  color: #7c382c;
+}
+
+.notebook-footer-btn--reset:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.notebook-footer-btn--close {
+  border: 1px solid #2b180c;
+  background: #3e2515;
+  color: #fdf6e8;
+  min-width: 104px;
+}
+
+[data-theme="night"] .notebook-footer-btn--reset {
+  background: rgba(54, 34, 28, 0.85);
+  border-color: rgba(216, 132, 118, 0.42);
+  color: #e8a79c;
+}
+
+[data-theme="night"] .notebook-footer-btn--close {
+  background: #dfc084;
+  border-color: #f3dcab;
+  color: #1c120a;
+}
+
+/* ---------- 5. モバイル幅（max-width: 768px） ---------- */
+@media (max-width: 768px) {
+  .notebook-modal {
+    padding: 0;
+    align-items: flex-end;
+  }
+
+  .notebook-dialog {
+    width: 100%;
+    max-height: 92dvh;
+    border-radius: 14px 14px 0 0;
+    border-left: none;
+    border-right: none;
+    border-bottom: none;
+  }
+
+  .notebook-header {
+    padding: 0.95rem 1rem 0.75rem;
+  }
+
+  .notebook-list {
+    padding: 0.8rem 1rem 1.3rem;
+  }
+
+  .notebook-footer {
+    padding: 0.72rem 1rem calc(0.72rem + env(safe-area-inset-bottom));
+  }
+
+  .notebook-entry-btn {
+    min-height: 44px;
+  }
+
+  .notebook-discovery-toast {
+    left: 12px;
+    right: 12px;
+    justify-content: center;
+    font-size: 0.76rem;
+  }
+}
+
+/* ---------- 6. アクセシビリティ設定連動（拡大・高コントラスト・UDゴシック） ---------- */
+[data-font-scale="large"] .notebook-colophon-text,
+[data-font-scale="large"] .notebook-entry-btn,
+[data-font-scale="large"] .ambient-notebook-btn {
+  font-size: 0.96rem;
+  min-height: 44px;
+}
+
+[data-font-scale="large"] .notebook-title {
+  font-size: 1.44rem;
+}
+
+[data-font-scale="large"] .notebook-item-title {
+  font-size: 1.12rem;
+}
+
+[data-font-scale="large"] .notebook-item-memo,
+[data-font-scale="large"] .notebook-item-hint,
+[data-font-scale="large"] .notebook-filter-btn,
+[data-font-scale="large"] .notebook-footer-btn {
+  font-size: 0.98rem;
+  min-height: 44px;
+}
+
+[data-font-scale="xlarge"] .notebook-colophon-text,
+[data-font-scale="xlarge"] .notebook-entry-btn,
+[data-font-scale="xlarge"] .ambient-notebook-btn {
+  font-size: 1.08rem;
+  min-height: 48px;
+}
+
+[data-font-scale="xlarge"] .notebook-title {
+  font-size: 1.62rem;
+}
+
+[data-font-scale="xlarge"] .notebook-count-text,
+[data-font-scale="xlarge"] .notebook-undiscovered-toggle,
+[data-font-scale="xlarge"] .notebook-item-cat,
+[data-font-scale="xlarge"] .notebook-item-source,
+[data-font-scale="xlarge"] .notebook-item-date {
+  font-size: 0.94rem;
+}
+
+[data-font-scale="xlarge"] .notebook-item-title {
+  font-size: 1.24rem;
+}
+
+[data-font-scale="xlarge"] .notebook-item-memo,
+[data-font-scale="xlarge"] .notebook-item-hint {
+  font-size: 1.12rem;
+  line-height: 1.85;
+}
+
+[data-font-scale="xlarge"] .notebook-filter-btn,
+[data-font-scale="xlarge"] .notebook-footer-btn {
+  font-size: 1.02rem;
+  min-height: 46px;
+}
+
+[data-high-contrast="true"] .notebook-dialog {
+  background: #fdfaf2;
+  color: #140d07;
+  border-color: #462b14;
+}
+
+[data-high-contrast="true"] .notebook-item,
+[data-high-contrast="true"] .notebook-item.is-discovered,
+[data-high-contrast="true"] .notebook-entry-btn,
+[data-high-contrast="true"] .notebook-filter-btn,
+[data-high-contrast="true"] .notebook-footer-btn {
+  border-width: 1.5px;
+  border-color: #5c3e20;
+}
+
+[data-high-contrast="true"] .notebook-item-hint,
+[data-high-contrast="true"] .notebook-item-cat,
+[data-high-contrast="true"] .notebook-item-source,
+[data-high-contrast="true"] .notebook-colophon-text {
+  color: #2c1a0d;
+}
+
+[data-theme="night"][data-high-contrast="true"] .notebook-dialog {
+  background: #17120e;
+  color: #fff9ee;
+  border-color: #e6c688;
+}
+
+[data-theme="night"][data-high-contrast="true"] .notebook-item-hint,
+[data-theme="night"][data-high-contrast="true"] .notebook-item-cat,
+[data-theme="night"][data-high-contrast="true"] .notebook-item-source,
+[data-theme="night"][data-high-contrast="true"] .notebook-colophon-text {
+  color: #eee2ca;
+}
+
+[data-readable-font="true"] .notebook-dialog,
+[data-readable-font="true"] .notebook-entry-btn,
+[data-readable-font="true"] .notebook-discovery-toast,
+[data-readable-font="true"] .notebook-colophon-text {
+  font-family: "BIZ UDPGothic", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notebook-modal,
+  .notebook-dialog,
+  .notebook-progress-fill,
+  .notebook-discovery-toast {
+    transition: none !important;
+  }
+}

@@ -1118,6 +1118,7 @@
       if (!wasActive && showWhisper !== false) {
         showMoonToast('空を見上げると、月がふたつ浮かんでいた。');
       }
+      window.dispatchEvent(new CustomEvent('bookshelf:secretDiscovered', { detail: { id: 'two-moons' } }));
       return true;
     }
 

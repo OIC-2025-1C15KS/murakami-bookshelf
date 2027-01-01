@@ -425,7 +425,8 @@
 [data-font-scale="large"] .action-btn,
 [data-font-scale="large"] .view-btn,
 [data-font-scale="large"] .subgenre-select,
-[data-font-scale="large"] .stat-badge {
+[data-font-scale="large"] .stat-badge,
+[data-font-scale="large"] .control-bar-toggle {
   font-size: 0.96rem;
   min-height: 42px;
   padding-top: 0.46rem;
@@ -601,11 +602,17 @@
 [data-font-scale="xlarge"] .action-btn,
 [data-font-scale="xlarge"] .view-btn,
 [data-font-scale="xlarge"] .subgenre-select,
-[data-font-scale="xlarge"] .stat-badge {
+[data-font-scale="xlarge"] .stat-badge,
+[data-font-scale="xlarge"] .control-bar-toggle {
   font-size: 1.08rem;
   min-height: 46px;
   padding-top: 0.52rem;
   padding-bottom: 0.52rem;
+}
+
+[data-font-scale="xlarge"] .control-bar-toggle-hint {
+  font-size: 0.96rem;
+  max-width: 10ch;
 }
 
 [data-font-scale="xlarge"] .result-count {
@@ -855,6 +862,22 @@
   [data-font-scale="xlarge"] .decor-palette-item {
     width: 86px;
   }
+
+  [data-font-scale="large"] .control-bar.is-collapsed .control-bar-toggle,
+  [data-font-scale="xlarge"] .control-bar.is-collapsed .control-bar-toggle {
+    min-height: 46px;
+    max-width: calc(100vw - 20px);
+    padding-left: 0.9rem;
+    padding-right: 0.9rem;
+  }
+
+  [data-font-scale="xlarge"] .control-bar-toggle {
+    font-size: 0.98rem;
+  }
+
+  [data-font-scale="xlarge"] .control-bar-toggle-hint {
+    max-width: 7ch;
+  }
 }
 
 /* ==========================================================================
@@ -894,7 +917,8 @@
 [data-high-contrast="true"] .mobile-icon-btn,
 [data-high-contrast="true"] .mobile-drawer-toggle,
 [data-high-contrast="true"] .theme-toggle-btn,
-[data-high-contrast="true"] .a11y-toggle-btn {
+[data-high-contrast="true"] .a11y-toggle-btn,
+[data-high-contrast="true"] .control-bar-toggle {
   border-width: 1.5px;
   border-color: #5c3e20;
   color: #160d07;
@@ -1008,7 +1032,8 @@
 [data-theme="night"][data-high-contrast="true"] .mobile-icon-btn,
 [data-theme="night"][data-high-contrast="true"] .mobile-drawer-toggle,
 [data-theme="night"][data-high-contrast="true"] .theme-toggle-btn,
-[data-theme="night"][data-high-contrast="true"] .a11y-toggle-btn {
+[data-theme="night"][data-high-contrast="true"] .a11y-toggle-btn,
+[data-theme="night"][data-high-contrast="true"] .control-bar-toggle {
   border-width: 1.5px;
   border-color: rgba(238, 206, 146, 0.72);
   color: #fff8ea;

@@ -1,11 +1,8 @@
 /**
- * 村上春樹 全著作年表 — 作品別の隠し演出（イースターエッグ 5種）
+ * 村上春樹 全著作年表 — 作品別・検索ワード別の隠し演出（イースターエッグ）
  *
- * 1. 『海辺のカフカ』— 空から降る魚（modalClosed・昼夜）
- * 2. 『騎士団長殺し』— 遠くで鳴る鈴の音（bookOpened・夜モード＆効果音ON時のみ）
- * 3. 『ねじまき鳥クロニクル』— ぜんまい鳥の鳴き声と井戸の底（modalClosed・昼夜・音は効果音ON時のみ）
- * 4. 『羊をめぐる冒険』— 星形の斑紋を持つ羊（modalClosed・昼夜）
- * 5. 『世界の終りとハードボイルド・ワンダーランド』／『街とその不確かな壁』— 離れる影（modalClosed・昼夜・猫連動）
+ * - 作品別イースターエッグ（10種）
+ * - 検索ワード隠し応答（村上ワード 15種）
  *
  * パフォーマンス設計:
  * - 常駐DOMゼロ／常駐タイマーゼロ（条件を満たした瞬間だけ生成し終了時に必ず remove）
@@ -29,10 +26,25 @@
     well: null,
     sheep: null,
     shadow: null,
+    sputnik: null,
+    dance: null,
+    tsukuru: null,
+    quakeFrog: null,
+    elephant: null,
     searchCornerSheep: null,
     searchWellShaft: null,
     searchPinball: null,
     searchSpaghetti: null,
+    searchJsBar: null,
+    searchPeterCat: null,
+    searchWatanabe: null,
+    searchLittlePeople: null,
+    searchInklings: null,
+    searchUnicorn: null,
+    searchCrow: null,
+    searchElevator: null,
+    searchIroning: null,
+    searchDonut: null,
   };
 
   // ==================== 共通ヘルパー ====================
@@ -86,6 +98,10 @@
 
   function escapeAttrSelector(str) {
     return String(str).replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+  }
+
+  function emitSecretDiscovered(id) {
+    window.dispatchEvent(new CustomEvent('bookshelf:secretDiscovered', { detail: { id: id } }));
   }
 
   // ==================== 共有 Web Audio ヘルパー（使用時のみ起動・終了後自動 suspend） ====================
@@ -214,6 +230,7 @@
     }
 
     document.body.appendChild(container);
+    emitSecretDiscovered('book-kafka-fish');
 
     const cleanupTimer = window.setTimeout(function () {
       cancelEgg('kafka');
@@ -337,6 +354,7 @@
       toastEl.setAttribute('aria-hidden', 'true');
       toastEl.textContent = 'どこかで、小さな鈴の音が鳴った。';
       document.body.appendChild(toastEl);
+      emitSecretDiscovered('book-commendatore-bell');
 
       cleanupTimer = window.setTimeout(function () {
         cancelEgg('bell');
@@ -450,6 +468,7 @@
     overlay.className = 'ee-well-overlay';
     overlay.setAttribute('aria-hidden', 'true');
     document.body.appendChild(overlay);
+    emitSecretDiscovered('book-windup-well');
 
     const createdNodes = [];
     let releaseAudioVoice = null;
@@ -585,6 +604,7 @@
       walkerEl.appendChild(bobEl);
       trackEl.appendChild(walkerEl);
       rowEl.appendChild(trackEl);
+      emitSecretDiscovered('book-sheep-walk');
 
       cleanupTimer = window.setTimeout(function () {
         cancelEgg('sheep');
@@ -700,6 +720,7 @@
       bookShadowEl.style.setProperty('--ee-shadow-skew', skew);
 
       shelfBooksEl.appendChild(bookShadowEl);
+      emitSecretDiscovered('book-shadow-detach');
 
       // 画面内に「書斎の猫」がいれば、猫の影も連動してそっとズレて戻る
       catShadowEl = spawnDetachedCatShadowIfVisible();
@@ -727,14 +748,17 @@
     };
   }
 
-  // ==================== 6. 検索ワード隠し応答（村上ワード 5種） ====================
+  // ==================== 6. 検索ワード隠し応答（村上ワード 15種） ====================
   let isSearchComposing = false;
   let searchDebounceTimer = null;
   let lastTriggeredSearchKey = '';
   let lastTriggeredRawQuery = '';
   let activeEmptyEggKey = '';
   let activeEmptyEggMessage = '';
+  let activeSearchWordKey = '';
+  let activeSearchWordMessage = '';
   let searchWhisperEl = null;
+  let emptyInlineArtEl = null;
   let originalEyebrowText = null;
 
   // 画面の隅から顔をひょっこり覗かせる白い羊（インラインSVG・軽量フラット構成）
@@ -759,20 +783,149 @@
     '<path class="ee-cs-muzzle" d="M43 54.5c1.5 1.4 4.5 1.4 6 0M46 53v2.5" fill="none" stroke-width="1.4" stroke-linecap="round"/>' +
     '</svg>';
 
+  // 1. ジェイズ・バー：琥珀色の冷えたビールグラスとピーナッツの小皿（インラインSVG）
+  const JS_BAR_GLASS_SVG =
+    '<svg class="ee-jsbar-svg" viewBox="0 0 84 78" aria-hidden="true">' +
+    // カウンター接地影
+    '<ellipse class="ee-jsbar-shadow" cx="36" cy="73.5" rx="22" ry="3.2"/>' +
+    '<ellipse class="ee-jsbar-shadow" cx="67" cy="73.5" rx="13" ry="2.4"/>' +
+    // ピーナッツの小皿
+    '<path class="ee-jsbar-plate" d="M55 68.5 Q67 74.5 79 68.5 Q75 66.5 67 66.5 Q59 66.5 55 68.5 Z"/>' +
+    '<ellipse class="ee-jsbar-peanut" cx="63.5" cy="65.8" rx="3.4" ry="2.1" transform="rotate(-14 63.5 65.8)"/>' +
+    '<ellipse class="ee-jsbar-peanut" cx="69.6" cy="65.5" rx="3.2" ry="2" transform="rotate(16 69.6 65.5)"/>' +
+    '<ellipse class="ee-jsbar-peanut" cx="66.6" cy="63.2" rx="2.9" ry="1.8" transform="rotate(-6 66.6 63.2)"/>' +
+    // グラス内の琥珀色のビール
+    '<path class="ee-jsbar-beer" d="M22.8 25.5 L49.2 25.5 L46.2 68.5 C46 70.6 43.8 71.8 36 71.8 C28.2 71.8 26 70.6 25.8 68.5 Z"/>' +
+    // クリーミーな泡の層
+    '<path class="ee-jsbar-foam" d="M21.8 18.2 C24.5 14.4 29.8 13.8 34.2 15.6 C37.8 13.4 43.6 14 47.4 16.5 C49.4 17.8 50.1 19.6 49.6 22.8 C46.2 25.2 41.2 25.6 36 25 C30.4 25.8 25.4 25 22.2 23.2 Z"/>' +
+    // グラス本体の輪郭と控えめなハイライト
+    '<path class="ee-jsbar-glass" d="M21 15 L51 15 L47.2 69.2 C46.9 71.7 44.3 73 36 73 C27.7 73 25.1 71.7 24.8 69.2 Z" fill="none" stroke-width="1.5" stroke-linejoin="round"/>' +
+    '<path class="ee-jsbar-glint" d="M26.8 26 L29.2 66.5" fill="none" stroke-width="1.6" stroke-linecap="round"/>' +
+    '</svg>';
+
+  // 3. ワタナベノボル：暗がりにそっと浮かぶ琥珀色の猫の瞳（インラインSVG）
+  const WATANABE_EYES_SVG =
+    '<svg class="ee-watanabe-eyes-svg" viewBox="0 0 88 38" aria-hidden="true">' +
+    '<g class="ee-cat-eye-pair">' +
+    // 左目（アーモンド型）
+    '<path class="ee-cat-eye-amber" d="M13 19 C18 11.8 30 11.8 36 19 C30 25.6 18 25.6 13 19 Z"/>' +
+    '<ellipse class="ee-cat-eye-slit" cx="24.5" cy="19" rx="1.9" ry="5.1"/>' +
+    '<circle class="ee-cat-eye-spark" cx="22.4" cy="17.1" r="1.15"/>' +
+    // 右目（アーモンド型）
+    '<path class="ee-cat-eye-amber" d="M52 19 C58 11.8 70 11.8 75 19 C70 25.6 58 25.6 52 19 Z"/>' +
+    '<ellipse class="ee-cat-eye-slit" cx="63.5" cy="19" rx="1.9" ry="5.1"/>' +
+    '<circle class="ee-cat-eye-spark" cx="61.4" cy="17.1" r="1.15"/>' +
+    '</g>' +
+    '</svg>';
+
+  // 4. リトル・ピープル：空気さなぎを編む銀白色の細い光の糸（インラインSVG）
+  const AIR_CHRYSALIS_SVG =
+    '<svg class="ee-chrysalis-svg" viewBox="0 0 420 180" aria-hidden="true">' +
+    '<path class="ee-chrysalis-thread ee-chrysalis-thread--1" pathLength="100" d="M24 128 C94 42, 168 22, 224 72 C276 118, 336 124, 398 54" fill="none"/>' +
+    '<path class="ee-chrysalis-thread ee-chrysalis-thread--2" pathLength="100" d="M46 58 C126 134, 206 144, 266 84 C312 38, 358 46, 394 114" fill="none"/>' +
+    '<path class="ee-chrysalis-thread ee-chrysalis-thread--3" pathLength="100" d="M98 148 C144 48, 256 34, 314 102 C338 130, 294 156, 212 134 C150 118, 128 74, 186 44" fill="none"/>' +
+    '<path class="ee-chrysalis-thread ee-chrysalis-thread--4" pathLength="100" d="M138 36 C214 26, 298 62, 286 118 C276 154, 182 158, 134 112" fill="none"/>' +
+    '</svg>';
+
+  // 7. カラス：横向きシルエット＋ゆったり上下する翼（インラインSVG）
+  const CROW_SVG =
+    '<svg class="ee-crow-svg" viewBox="0 0 92 56" aria-hidden="true">' +
+    '<g class="ee-crow-wing-back">' +
+    '<path class="ee-crow-shape" d="M44 27 C37 15, 25 8, 12 7 C22 15, 29 22, 34 29 Z"/>' +
+    '</g>' +
+    // 胴体・尾羽・頭部とくちばし（右方向へ滑空）
+    '<path class="ee-crow-shape" d="M8 31 L26 27 C38 23.5, 52 22.5, 64 25 C69 22.2, 74.5 22.4, 78.2 25.2 L88 26.8 L79.2 29.8 C76.6 32.2, 71.2 32.4, 65.5 31.2 C54 34.4, 41 35, 28 33.4 L11 36.2 L16 32.4 Z"/>' +
+    '<g class="ee-crow-wing-front">' +
+    '<path class="ee-crow-shape" d="M51 27.5 C46 13, 33 4.5, 19 4 C27 13.5, 34 22.5, 39.5 29.8 Z"/>' +
+    '</g>' +
+    '</svg>';
+
+  // 10. ドーナツ：小皿にのったクラシック・ドーナツとほのかな湯気（インラインSVG）
+  const CLASSIC_DONUT_SVG =
+    '<svg class="ee-donut-svg" viewBox="0 0 96 68" aria-hidden="true">' +
+    // ほのかな湯気
+    '<path class="ee-donut-steam ee-donut-steam--1" d="M39 20 C37 14, 42 11, 39 5" fill="none" stroke-width="1.25" stroke-linecap="round"/>' +
+    '<path class="ee-donut-steam ee-donut-steam--2" d="M54 19 C56 13, 51 10, 54 4" fill="none" stroke-width="1.2" stroke-linecap="round"/>' +
+    // 受け皿の影と小皿
+    '<ellipse class="ee-donut-plate-shadow" cx="48" cy="59.5" rx="34" ry="4.5"/>' +
+    '<ellipse class="ee-donut-plate" cx="48" cy="55.5" rx="36" ry="7.2"/>' +
+    '<ellipse class="ee-donut-plate-inner" cx="48" cy="55" rx="26" ry="4.2"/>' +
+    // ドーナツ本体（リング）
+    '<path class="ee-donut-body" fill-rule="evenodd" d="M48 25 C64 25, 74 33.2, 74 42.5 C74 51.8, 64 58.2, 48 58.2 C32 58.2, 22 51.8, 22 42.5 C22 33.2, 32 25, 48 25 Z M48 36.2 C41.6 36.2, 37.8 39, 37.8 42.3 C37.8 45.6, 41.6 48.2, 48 48.2 C54.4 48.2, 58.2 45.6, 58.2 42.3 C58.2 39, 54.4 36.2, 48 36.2 Z"/>' +
+    // 焼き色のハイライトと控えめなアイシング／シュガーライン
+    '<path class="ee-donut-highlight" d="M29 37.2 C33 31.4, 41 28.8, 49.5 28.8 C57 28.8, 63.2 31.2, 67 35.4" fill="none" stroke-width="2" stroke-linecap="round"/>' +
+    '<path class="ee-donut-crumb" d="M35 49.5 C40 52.2, 56 52.2, 61.5 49.2" fill="none" stroke-width="1.2" stroke-linecap="round"/>' +
+    '</svg>';
+
+  function normalizeSearchWord(rawValue) {
+    let s = String(rawValue || '').trim();
+    if (!s) return '';
+    if (typeof s.normalize === 'function') {
+      s = s.normalize('NFKC');
+    } else {
+      s = s.replace(/[！-～]/g, function (ch) {
+        return String.fromCharCode(ch.charCodeAt(0) - 0xfee0);
+      });
+    }
+    s = s.toLowerCase();
+    // 空白・全角空白・中黒・アポストロフィを吸収
+    s = s.replace(/[\s\u3000・･'’‘`´]+/g, '');
+    return s;
+  }
+
   function matchSearchWord(rawValue) {
-    const trimmed = String(rawValue || '').trim();
-    if (!trimmed) return null;
-    if (trimmed === 'やれやれ') return 'yareyare';
-    if (trimmed === 'スパゲッティ' || trimmed === 'スパゲティ') return 'spaghetti';
-    if (trimmed === 'いるかホテル' || trimmed === 'イルカホテル') return 'dolphin';
-    if (trimmed === '井戸') return 'well';
-    if (trimmed === '1973' || trimmed === '１９７３' || trimmed === 'ピンボール') return 'pinball';
+    const norm = normalizeSearchWord(rawValue);
+    if (!norm) return null;
+
+    // 既存5種
+    if (norm === 'やれやれ') return 'yareyare';
+    if (norm === 'スパゲッティ' || norm === 'スパゲティ') return 'spaghetti';
+    if (norm === 'いるかホテル' || norm === 'イルカホテル') return 'dolphin';
+    if (norm === '井戸') return 'well';
+    if (norm === '1973' || norm === 'ピンボール') return 'pinball';
+
+    // 新規10種
+    if (norm === 'ジェイズバー' || norm === 'jsbar') return 'jsBar';
+    if (norm === 'ピーターキャット' || norm === 'petercat') return 'peterCat';
+    if (norm === 'ワタナベノボル' || norm === 'わたなべのぼる' || norm === '綿谷昇') {
+      return 'watanabeNoboru';
+    }
+    if (norm === 'リトルピープル' || norm === '空気さなぎ') return 'littlePeople';
+    if (norm === 'やみくろ' || norm === 'ヤミクロ') return 'inklings';
+    if (norm === '一角獣' || norm === 'ユニコーン' || norm === '古い夢') return 'unicorn';
+    if (norm === 'カラス' || norm === 'からす' || norm === 'カラスと呼ばれる少年') return 'crow';
+    if (norm === 'エレベーター' || norm === 'えれべーたー') return 'elevator';
+    if (norm === 'アイロン' || norm === 'アイロンがけ') return 'ironing';
+    if (norm === 'ドーナツ' || norm === 'どーなつ' || norm === 'ダンキンドーナツ') return 'donut';
+
     return null;
   }
 
   function isEmptyStateVisible() {
     const emptyEl = document.getElementById('empty-state');
     return Boolean(emptyEl && !emptyEl.hidden);
+  }
+
+  function removeEmptyInlineArt() {
+    if (emptyInlineArtEl && emptyInlineArtEl.parentNode) {
+      emptyInlineArtEl.parentNode.removeChild(emptyInlineArtEl);
+    }
+    emptyInlineArtEl = null;
+  }
+
+  function mountEmptyInlineArt(html, className) {
+    removeEmptyInlineArt();
+    const emptyEl = document.getElementById('empty-state');
+    const titleEl = document.getElementById('empty-state-title');
+    if (!emptyEl || emptyEl.hidden || !titleEl) return null;
+
+    const artWrap = document.createElement('div');
+    artWrap.className = 'ee-empty-inline-art' + (className ? ' ' + className : '');
+    artWrap.setAttribute('aria-hidden', 'true');
+    artWrap.innerHTML = html;
+    emptyEl.insertBefore(artWrap, titleEl);
+    emptyInlineArtEl = artWrap;
+    return artWrap;
   }
 
   function removeSearchWhisper() {
@@ -782,26 +935,51 @@
     searchWhisperEl = null;
   }
 
-  function showSearchWhisper(text) {
+  function showSearchWhisper(text, inlineArtHtml, inlineArtClass) {
     removeSearchWhisper();
     const bookshelfEl = document.getElementById('bookshelf');
     const timelineEl = document.getElementById('timeline-list');
     const anchor = bookshelfEl && !bookshelfEl.hidden ? bookshelfEl : timelineEl;
     if (!anchor || !anchor.parentNode) return;
 
-    const whisper = document.createElement('p');
+    if (!inlineArtHtml) {
+      const whisper = document.createElement('p');
+      whisper.className = 'ee-search-whisper';
+      whisper.setAttribute('role', 'status');
+      whisper.textContent = text;
+      anchor.parentNode.insertBefore(whisper, anchor);
+      searchWhisperEl = whisper;
+      return;
+    }
+
+    const whisper = document.createElement('div');
     whisper.className = 'ee-search-whisper';
     whisper.setAttribute('role', 'status');
-    whisper.textContent = text;
+
+    const art = document.createElement('div');
+    art.className = 'ee-whisper-art' + (inlineArtClass ? ' ' + inlineArtClass : '');
+    art.setAttribute('aria-hidden', 'true');
+    art.innerHTML = inlineArtHtml;
+    whisper.appendChild(art);
+
+    const p = document.createElement('p');
+    p.className = 'ee-search-whisper-text';
+    p.textContent = text;
+    whisper.appendChild(p);
+
     anchor.parentNode.insertBefore(whisper, anchor);
     searchWhisperEl = whisper;
   }
 
   function clearEmptyStateOverride() {
     cancelEgg('searchSpaghetti');
+    cancelEgg('searchDonut');
+    removeEmptyInlineArt();
     removeSearchWhisper();
     activeEmptyEggKey = '';
     activeEmptyEggMessage = '';
+    activeSearchWordKey = '';
+    activeSearchWordMessage = '';
 
     const emptyEl = document.getElementById('empty-state');
     const descEl = document.getElementById('empty-state-desc');
@@ -821,12 +999,51 @@
 
     activeEmptyEggKey = key;
     activeEmptyEggMessage = message;
+    activeSearchWordKey = key;
+    activeSearchWordMessage = message;
     emptyEl.classList.add('ee-empty-literary');
     titleEl.textContent = message;
     if (descEl) {
       descEl.hidden = true;
     }
     return true;
+  }
+
+  function presentSearchMessage(key, message, inlineArtHtml, inlineArtClass) {
+    activeSearchWordKey = key;
+    activeSearchWordMessage = message;
+    if (isEmptyStateVisible()) {
+      removeSearchWhisper();
+      applyLiteraryEmptyState(key, message);
+      if (inlineArtHtml) {
+        mountEmptyInlineArt(inlineArtHtml, inlineArtClass);
+      }
+      return 'empty';
+    }
+    removeEmptyInlineArt();
+    showSearchWhisper(message, inlineArtHtml, inlineArtClass);
+    return 'whisper';
+  }
+
+  // 書斎の猫が現在ビューポート内に表示されているか判定
+  function getVisibleStudyCat() {
+    const bookshelfEl = document.getElementById('bookshelf');
+    if (!bookshelfEl || bookshelfEl.hidden) return null;
+    const catEl = document.getElementById('study-resident-cat');
+    if (!catEl) return null;
+    if (
+      catEl.classList.contains('is-cat-suppressed') ||
+      catEl.classList.contains('is-cat-vanishing') ||
+      catEl.classList.contains('is-cat-walking-move')
+    ) {
+      return null;
+    }
+    const rect = catEl.getBoundingClientRect();
+    const viewH = window.innerHeight || 844;
+    if (rect.width === 0 || rect.height === 0 || rect.bottom < 0 || rect.top > viewH) {
+      return null;
+    }
+    return catEl;
   }
 
   // --- 検索②: スパゲッティ（極小7分タイマー＋完了時の控えめなキッチンベル音） ---
@@ -956,6 +1173,7 @@
       finished = false;
       if (titleEl && activeEmptyEggKey === 'spaghetti') {
         activeEmptyEggMessage = 'FMラジオをつけ、スパゲッティを茹でているところだ。';
+        activeSearchWordMessage = activeEmptyEggMessage;
         titleEl.textContent = activeEmptyEggMessage;
       }
       syncTimerUI();
@@ -979,6 +1197,7 @@
           finished = true;
           if (titleEl && activeEmptyEggKey === 'spaghetti') {
             activeEmptyEggMessage = 'ちょうどアルデンテに茹で上がったようだ。';
+            activeSearchWordMessage = activeEmptyEggMessage;
             titleEl.textContent = activeEmptyEggMessage;
           }
           playKitchenBellDing();
@@ -1220,13 +1439,637 @@
     };
   }
 
+  // --- 新規検索①: ジェイズ・バー（グラス＋炭酸の泡SVG＋木質コトッ＆炭酸シュワ音） ---
+  function playJsBarSound(createdNodes) {
+    if (!isSoundEnabled() || document.hidden) return null;
+    const ctx = acquireAudioContext();
+    if (!ctx) return null;
+
+    const now = ctx.currentTime + 0.02;
+
+    // 1) カウンターにグラスを置く低い「コトッ」という短い木質音
+    const woodFilter = ctx.createBiquadFilter();
+    woodFilter.type = 'lowpass';
+    woodFilter.frequency.setValueAtTime(520, now);
+    woodFilter.connect(ctx.destination);
+
+    const thumpOsc = ctx.createOscillator();
+    thumpOsc.type = 'triangle';
+    thumpOsc.frequency.setValueAtTime(162, now);
+    thumpOsc.frequency.exponentialRampToValueAtTime(72, now + 0.068);
+
+    const thumpGain = ctx.createGain();
+    thumpGain.gain.setValueAtTime(0.0001, now);
+    thumpGain.gain.linearRampToValueAtTime(0.072, now + 0.006);
+    thumpGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.082);
+
+    thumpOsc.connect(thumpGain);
+    thumpGain.connect(woodFilter);
+    thumpOsc.start(now);
+    thumpOsc.stop(now + 0.095);
+    createdNodes.push(woodFilter, thumpOsc, thumpGain);
+
+    // 2) ごく微かな炭酸の「シュワ…」という短いノイズ（+70ms）
+    const sampleRate = ctx.sampleRate || 44100;
+    const fizzDur = 0.54;
+    const frameCount = Math.max(1, Math.floor(sampleRate * (fizzDur + 0.06)));
+    const buf = ctx.createBuffer(1, frameCount, sampleRate);
+    const ch = buf.getChannelData(0);
+    for (let i = 0; i < frameCount; i += 1) {
+      ch[i] = Math.random() * 2 - 1;
+    }
+
+    const fizzStart = now + 0.07;
+    const noiseSrc = ctx.createBufferSource();
+    noiseSrc.buffer = buf;
+
+    const hpf = ctx.createBiquadFilter();
+    hpf.type = 'highpass';
+    hpf.frequency.setValueAtTime(3600, fizzStart);
+
+    const lpf = ctx.createBiquadFilter();
+    lpf.type = 'lowpass';
+    lpf.frequency.setValueAtTime(7600, fizzStart);
+
+    const fizzGain = ctx.createGain();
+    fizzGain.gain.setValueAtTime(0.0001, fizzStart);
+    fizzGain.gain.linearRampToValueAtTime(0.022, fizzStart + 0.055);
+    fizzGain.gain.exponentialRampToValueAtTime(0.0001, fizzStart + fizzDur);
+
+    noiseSrc.connect(hpf);
+    hpf.connect(lpf);
+    lpf.connect(fizzGain);
+    fizzGain.connect(ctx.destination);
+    noiseSrc.start(fizzStart);
+    noiseSrc.stop(fizzStart + fizzDur + 0.04);
+
+    createdNodes.push(noiseSrc, hpf, lpf, fizzGain);
+    return trackAudioVoice(820);
+  }
+
+  function triggerJsBar() {
+    cancelEgg('searchJsBar');
+    if (isDecorEditing() || document.hidden) return;
+
+    const stage = document.createElement('div');
+    stage.className = 'ee-jsbar-stage';
+    stage.setAttribute('aria-hidden', 'true');
+    stage.innerHTML =
+      JS_BAR_GLASS_SVG +
+      '<span class="ee-jsbar-bubble ee-jsbar-bubble--1"></span>' +
+      '<span class="ee-jsbar-bubble ee-jsbar-bubble--2"></span>' +
+      '<span class="ee-jsbar-bubble ee-jsbar-bubble--3"></span>' +
+      '<span class="ee-jsbar-bubble ee-jsbar-bubble--4"></span>' +
+      '<span class="ee-jsbar-bubble ee-jsbar-bubble--5"></span>';
+    document.body.appendChild(stage);
+
+    const createdNodes = [];
+    let releaseVoice = playJsBarSound(createdNodes);
+
+    const cleanupTimer = window.setTimeout(function () {
+      cancelEgg('searchJsBar');
+    }, 3150);
+
+    activeCancels.searchJsBar = function () {
+      window.clearTimeout(cleanupTimer);
+      safeDisconnect(createdNodes);
+      if (typeof releaseVoice === 'function') {
+        releaseVoice();
+        releaseVoice = null;
+      }
+      if (stage.parentNode) stage.parentNode.removeChild(stage);
+    };
+  }
+
+  // --- 新規検索②: ピーター・キャット（音符＋猫連動♪＋ウッドベース4音ライン） ---
+  function playPeterCatBassline(createdNodes) {
+    if (!isSoundEnabled() || document.hidden) return null;
+    const ctx = acquireAudioContext();
+    if (!ctx) return null;
+
+    const now = ctx.currentTime + 0.03;
+    const lpf = ctx.createBiquadFilter();
+    lpf.type = 'lowpass';
+    lpf.frequency.setValueAtTime(320, now);
+    lpf.Q.setValueAtTime(0.85, now);
+
+    const master = ctx.createGain();
+    master.gain.setValueAtTime(0.11, now);
+    lpf.connect(master);
+    master.connect(ctx.destination);
+    createdNodes.push(lpf, master);
+
+    // 温かみのある4音ウォーキングベースライン（C2 -> E2 -> G2 -> A2）
+    const notes = [
+      { offset: 0.0, freq: 65.41, dur: 0.52 },
+      { offset: 0.48, freq: 82.41, dur: 0.52 },
+      { offset: 0.96, freq: 98.0, dur: 0.52 },
+      { offset: 1.44, freq: 110.0, dur: 0.72 },
+    ];
+
+    for (let i = 0; i < notes.length; i += 1) {
+      const n = notes[i];
+      const t0 = now + n.offset;
+
+      const sineOsc = ctx.createOscillator();
+      sineOsc.type = 'sine';
+      sineOsc.frequency.setValueAtTime(n.freq * 1.025, t0);
+      sineOsc.frequency.exponentialRampToValueAtTime(n.freq, t0 + 0.028);
+
+      const triOsc = ctx.createOscillator();
+      triOsc.type = 'triangle';
+      triOsc.frequency.setValueAtTime(n.freq * 1.025, t0);
+      triOsc.frequency.exponentialRampToValueAtTime(n.freq, t0 + 0.028);
+
+      const triMix = ctx.createGain();
+      triMix.gain.setValueAtTime(0.32, t0);
+
+      const env = ctx.createGain();
+      env.gain.setValueAtTime(0.0001, t0);
+      env.gain.linearRampToValueAtTime(0.75, t0 + 0.016);
+      env.gain.exponentialRampToValueAtTime(0.0001, t0 + n.dur);
+
+      sineOsc.connect(env);
+      triOsc.connect(triMix);
+      triMix.connect(env);
+      env.connect(lpf);
+
+      sineOsc.start(t0);
+      sineOsc.stop(t0 + n.dur + 0.05);
+      triOsc.start(t0);
+      triOsc.stop(t0 + n.dur + 0.05);
+
+      createdNodes.push(sineOsc, triOsc, triMix, env);
+    }
+
+    return trackAudioVoice(2350);
+  }
+
+  function triggerPeterCat() {
+    cancelEgg('searchPeterCat');
+    if (isDecorEditing() || document.hidden) return;
+
+    const notesEl = document.createElement('div');
+    notesEl.className = 'ee-jazz-notes';
+    notesEl.setAttribute('aria-hidden', 'true');
+    notesEl.innerHTML =
+      '<span class="ee-jazz-note ee-jazz-note--1">♪</span>' +
+      '<span class="ee-jazz-note ee-jazz-note--2">♫</span>' +
+      '<span class="ee-jazz-note ee-jazz-note--3">♪</span>';
+    document.body.appendChild(notesEl);
+
+    // 書斎の猫が画面内にいれば小さな ♪ 吹き出しを2秒ほど添える
+    let catSpeechEl = null;
+    let catSpeechTimer = null;
+    const visibleCat = getVisibleStudyCat();
+    if (visibleCat) {
+      catSpeechEl = document.createElement('span');
+      catSpeechEl.className = 'ee-cat-speech ee-cat-speech--note';
+      catSpeechEl.setAttribute('aria-hidden', 'true');
+      catSpeechEl.textContent = '♪';
+      visibleCat.appendChild(catSpeechEl);
+      catSpeechTimer = window.setTimeout(function () {
+        if (catSpeechEl && catSpeechEl.parentNode) {
+          catSpeechEl.parentNode.removeChild(catSpeechEl);
+        }
+        catSpeechEl = null;
+      }, 2050);
+    }
+
+    const createdNodes = [];
+    let releaseVoice = playPeterCatBassline(createdNodes);
+
+    const cleanupTimer = window.setTimeout(function () {
+      cancelEgg('searchPeterCat');
+    }, 2950);
+
+    activeCancels.searchPeterCat = function () {
+      window.clearTimeout(catSpeechTimer);
+      window.clearTimeout(cleanupTimer);
+      safeDisconnect(createdNodes);
+      if (typeof releaseVoice === 'function') {
+        releaseVoice();
+        releaseVoice = null;
+      }
+      if (catSpeechEl && catSpeechEl.parentNode) {
+        catSpeechEl.parentNode.removeChild(catSpeechEl);
+      }
+      catSpeechEl = null;
+      if (notesEl.parentNode) notesEl.parentNode.removeChild(notesEl);
+    };
+  }
+
+  // --- 新規検索③: ワタナベノボル（書斎の猫に「にゃ？」反応／不在時は暗がりに琥珀色の猫の瞳） ---
+  function triggerWatanabeNoboru() {
+    cancelEgg('searchWatanabe');
+    if (isDecorEditing() || document.hidden) return;
+
+    const visibleCat = getVisibleStudyCat();
+    let catSpeechEl = null;
+    let perkTimer = null;
+    let eyesEl = null;
+
+    if (visibleCat) {
+      catSpeechEl = document.createElement('span');
+      catSpeechEl.className = 'ee-cat-speech ee-cat-speech--nya';
+      catSpeechEl.setAttribute('aria-hidden', 'true');
+      catSpeechEl.textContent = 'にゃ？';
+      visibleCat.appendChild(catSpeechEl);
+
+      visibleCat.classList.remove('ee-cat-perk');
+      void visibleCat.offsetWidth;
+      visibleCat.classList.add('ee-cat-perk');
+
+      perkTimer = window.setTimeout(function () {
+        visibleCat.classList.remove('ee-cat-perk');
+      }, 700);
+    } else {
+      eyesEl = document.createElement('div');
+      eyesEl.className = 'ee-watanabe-eyes';
+      eyesEl.setAttribute('aria-hidden', 'true');
+      eyesEl.innerHTML = WATANABE_EYES_SVG;
+      document.body.appendChild(eyesEl);
+    }
+
+    const cleanupTimer = window.setTimeout(function () {
+      cancelEgg('searchWatanabe');
+    }, 2300);
+
+    activeCancels.searchWatanabe = function () {
+      window.clearTimeout(perkTimer);
+      window.clearTimeout(cleanupTimer);
+      if (visibleCat) {
+        visibleCat.classList.remove('ee-cat-perk');
+      }
+      if (catSpeechEl && catSpeechEl.parentNode) {
+        catSpeechEl.parentNode.removeChild(catSpeechEl);
+      }
+      catSpeechEl = null;
+      if (eyesEl && eyesEl.parentNode) {
+        eyesEl.parentNode.removeChild(eyesEl);
+      }
+      eyesEl = null;
+    };
+  }
+
+  // --- 新規検索④: リトル・ピープル（空気さなぎを編む銀白色の細い光の糸） ---
+  function triggerLittlePeople() {
+    cancelEgg('searchLittlePeople');
+    if (isDecorEditing() || document.hidden) return;
+
+    const wrap = document.createElement('div');
+    wrap.className = 'ee-air-chrysalis';
+    wrap.setAttribute('aria-hidden', 'true');
+    wrap.innerHTML = AIR_CHRYSALIS_SVG;
+    document.body.appendChild(wrap);
+
+    const cleanupTimer = window.setTimeout(function () {
+      cancelEgg('searchLittlePeople');
+    }, 3200);
+
+    activeCancels.searchLittlePeople = function () {
+      window.clearTimeout(cleanupTimer);
+      if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
+    };
+  }
+
+  // --- 新規検索⑤: やみくろ（下端の暗い水路・波紋＋澄んだ水滴音） ---
+  function playWaterDroplet(createdNodes) {
+    if (!isSoundEnabled() || document.hidden) return null;
+    const ctx = acquireAudioContext();
+    if (!ctx) return null;
+
+    const now = ctx.currentTime + 0.05;
+    const lpf = ctx.createBiquadFilter();
+    lpf.type = 'lowpass';
+    lpf.frequency.setValueAtTime(3200, now);
+
+    const master = ctx.createGain();
+    master.gain.setValueAtTime(0.085, now);
+    lpf.connect(master);
+    master.connect(ctx.destination);
+    createdNodes.push(lpf, master);
+
+    // 主水滴（高いサイン波の短いピッチ上昇＋澄んだ減衰）
+    const osc1 = ctx.createOscillator();
+    osc1.type = 'sine';
+    osc1.frequency.setValueAtTime(620, now);
+    osc1.frequency.exponentialRampToValueAtTime(1480, now + 0.095);
+
+    const env1 = ctx.createGain();
+    env1.gain.setValueAtTime(0.0001, now);
+    env1.gain.linearRampToValueAtTime(0.85, now + 0.007);
+    env1.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
+
+    osc1.connect(env1);
+    env1.connect(lpf);
+    osc1.start(now);
+    osc1.stop(now + 0.32);
+
+    // 遠い地下空間のかすかな残響エコー（+150ms）
+    const tEcho = now + 0.15;
+    const osc2 = ctx.createOscillator();
+    osc2.type = 'sine';
+    osc2.frequency.setValueAtTime(860, tEcho);
+    osc2.frequency.exponentialRampToValueAtTime(1320, tEcho + 0.085);
+
+    const env2 = ctx.createGain();
+    env2.gain.setValueAtTime(0.0001, tEcho);
+    env2.gain.linearRampToValueAtTime(0.24, tEcho + 0.01);
+    env2.gain.exponentialRampToValueAtTime(0.0001, tEcho + 0.36);
+
+    osc2.connect(env2);
+    env2.connect(lpf);
+    osc2.start(tEcho);
+    osc2.stop(tEcho + 0.4);
+
+    createdNodes.push(osc1, env1, osc2, env2);
+    return trackAudioVoice(820);
+  }
+
+  function triggerInklings() {
+    cancelEgg('searchInklings');
+    if (isDecorEditing() || document.hidden) return;
+
+    const canal = document.createElement('div');
+    canal.className = 'ee-inklings-canal';
+    canal.setAttribute('aria-hidden', 'true');
+    canal.innerHTML =
+      '<span class="ee-inklings-ripple ee-inklings-ripple--1"></span>' +
+      '<span class="ee-inklings-ripple ee-inklings-ripple--2"></span>';
+    document.body.appendChild(canal);
+
+    const createdNodes = [];
+    let releaseVoice = playWaterDroplet(createdNodes);
+
+    const cleanupTimer = window.setTimeout(function () {
+      cancelEgg('searchInklings');
+    }, 2950);
+
+    activeCancels.searchInklings = function () {
+      window.clearTimeout(cleanupTimer);
+      safeDisconnect(createdNodes);
+      if (typeof releaseVoice === 'function') {
+        releaseVoice();
+        releaseVoice = null;
+      }
+      if (canal.parentNode) canal.parentNode.removeChild(canal);
+    };
+  }
+
+  // --- 新規検索⑥: 一角獣（静かに舞い落ちる8〜10粒の雪） ---
+  function triggerUnicornSnow() {
+    cancelEgg('searchUnicorn');
+    if (isDecorEditing() || document.hidden) return;
+
+    const container = document.createElement('div');
+    container.className = 'ee-unicorn-snow';
+    container.setAttribute('aria-hidden', 'true');
+
+    const count = isMobileViewport() ? 8 : 10;
+    let maxEndMs = 0;
+
+    for (let i = 0; i < count; i += 1) {
+      const slotMin = 5 + (i * 88) / count;
+      const slotSpan = 72 / count;
+      const xPct = (slotMin + Math.random() * slotSpan).toFixed(1);
+      const sizePx = (3.2 + (i % 3) * 0.8 + Math.random() * 0.4).toFixed(1);
+      const delayMs = Math.round(i * 110 + Math.random() * 210);
+      const durMs = Math.round(3250 + Math.random() * 900);
+      const swayDurMs = Math.round(1600 + Math.random() * 800);
+      const swayAmp = Math.round(10 + Math.random() * 12);
+      const driftPx = Math.round((Math.random() - 0.5) * 44);
+      const alpha = (0.58 + Math.random() * 0.24).toFixed(2);
+
+      if (delayMs + durMs > maxEndMs) {
+        maxEndMs = delayMs + durMs;
+      }
+
+      const fallEl = document.createElement('span');
+      fallEl.className = 'ee-snow-fall';
+      fallEl.style.setProperty('--ee-snow-x', xPct + '%');
+      fallEl.style.setProperty('--ee-snow-size', sizePx + 'px');
+      fallEl.style.setProperty('--ee-snow-delay', delayMs + 'ms');
+      fallEl.style.setProperty('--ee-snow-dur', durMs + 'ms');
+      fallEl.style.setProperty('--ee-snow-sway-dur', swayDurMs + 'ms');
+      fallEl.style.setProperty('--ee-snow-sway-amp', swayAmp + 'px');
+      fallEl.style.setProperty('--ee-snow-drift', driftPx + 'px');
+      fallEl.style.setProperty('--ee-snow-alpha', alpha);
+
+      const dotEl = document.createElement('span');
+      dotEl.className = 'ee-snow-dot';
+      fallEl.appendChild(dotEl);
+      container.appendChild(fallEl);
+    }
+
+    document.body.appendChild(container);
+
+    const cleanupTimer = window.setTimeout(function () {
+      cancelEgg('searchUnicorn');
+    }, maxEndMs + 240);
+
+    activeCancels.searchUnicorn = function () {
+      window.clearTimeout(cleanupTimer);
+      if (container.parentNode) container.parentNode.removeChild(container);
+    };
+  }
+
+  // --- 新規検索⑦: カラス（画面上部を斜めに横切る黒いカラスのシルエット） ---
+  function triggerCrowFlight() {
+    cancelEgg('searchCrow');
+    if (isDecorEditing() || document.hidden) return;
+
+    const skyEl = document.createElement('div');
+    skyEl.className = 'ee-crow-sky';
+    skyEl.setAttribute('aria-hidden', 'true');
+
+    const viewW = Math.max(320, window.innerWidth || 1024);
+    const durMs = Math.round(3150 + Math.min(420, viewW * 0.25));
+    const startY = isMobileViewport() ? 98 : 122;
+    const endY = isMobileViewport() ? 14 : 18;
+
+    const flightEl = document.createElement('div');
+    flightEl.className = 'ee-crow-flight';
+    flightEl.style.setProperty('--ee-crow-x0', '-96px');
+    flightEl.style.setProperty('--ee-crow-y0', startY + 'px');
+    flightEl.style.setProperty('--ee-crow-x1', Math.round(viewW + 96) + 'px');
+    flightEl.style.setProperty('--ee-crow-y1', endY + 'px');
+    flightEl.style.setProperty('--ee-crow-dur', durMs + 'ms');
+    flightEl.innerHTML = CROW_SVG;
+
+    skyEl.appendChild(flightEl);
+    document.body.appendChild(skyEl);
+
+    const cleanupTimer = window.setTimeout(function () {
+      cancelEgg('searchCrow');
+    }, durMs + 200);
+
+    activeCancels.searchCrow = function () {
+      window.clearTimeout(cleanupTimer);
+      if (skyEl.parentNode) skyEl.parentNode.removeChild(skyEl);
+    };
+  }
+
+  // --- 新規検索⑧: エレベーター（右上のレトロ真鍮階数パネル 1F -> B1..B4 -> ??） ---
+  function triggerElevatorIndicator() {
+    cancelEgg('searchElevator');
+    if (isDecorEditing() || document.hidden) return;
+
+    const panel = document.createElement('div');
+    panel.className = 'ee-elevator-panel';
+    panel.setAttribute('aria-hidden', 'true');
+    panel.innerHTML =
+      '<span class="ee-elevator-arrow">▾</span>' +
+      '<span class="ee-elevator-floor">1F</span>';
+    document.body.appendChild(panel);
+
+    const floorEl = panel.querySelector('.ee-elevator-floor');
+    const floors = ['1F', 'B1', 'B2', 'B3', 'B4', '??'];
+    const timersList = [];
+
+    for (let i = 1; i < floors.length; i += 1) {
+      (function (label, delay) {
+        const id = window.setTimeout(function () {
+          if (!floorEl) return;
+          floorEl.textContent = label;
+          floorEl.classList.toggle('is-unknown', label === '??');
+          panel.classList.remove('is-ticking');
+          void panel.offsetWidth;
+          panel.classList.add('is-ticking');
+        }, delay);
+        timersList.push(id);
+      })(floors[i], i * 550);
+    }
+
+    const fadeId = window.setTimeout(function () {
+      panel.classList.add('is-powering-off');
+    }, 3320);
+    timersList.push(fadeId);
+
+    const cleanupId = window.setTimeout(function () {
+      cancelEgg('searchElevator');
+    }, 3720);
+    timersList.push(cleanupId);
+
+    activeCancels.searchElevator = function () {
+      for (let k = 0; k < timersList.length; k += 1) {
+        window.clearTimeout(timersList[k]);
+      }
+      if (panel.parentNode) panel.parentNode.removeChild(panel);
+    };
+  }
+
+  // --- 新規検索⑨: アイロン（ふわりと昇る白い蒸気＋優しいスチーム音） ---
+  function playIronSteamSound(createdNodes) {
+    if (!isSoundEnabled() || document.hidden) return null;
+    const ctx = acquireAudioContext();
+    if (!ctx) return null;
+
+    const now = ctx.currentTime + 0.02;
+    const dur = 0.96;
+    const sampleRate = ctx.sampleRate || 44100;
+    const frameCount = Math.max(1, Math.floor(sampleRate * (dur + 0.08)));
+    const buf = ctx.createBuffer(1, frameCount, sampleRate);
+    const ch = buf.getChannelData(0);
+    for (let i = 0; i < frameCount; i += 1) {
+      ch[i] = Math.random() * 2 - 1;
+    }
+
+    const noiseSrc = ctx.createBufferSource();
+    noiseSrc.buffer = buf;
+
+    const hpf = ctx.createBiquadFilter();
+    hpf.type = 'highpass';
+    hpf.frequency.setValueAtTime(740, now);
+
+    const bpf = ctx.createBiquadFilter();
+    bpf.type = 'bandpass';
+    bpf.Q.setValueAtTime(1.4, now);
+    bpf.frequency.setValueAtTime(2450, now);
+    bpf.frequency.exponentialRampToValueAtTime(1720, now + dur);
+
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0.0001, now);
+    env.gain.linearRampToValueAtTime(0.04, now + 0.09);
+    env.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+    noiseSrc.connect(hpf);
+    hpf.connect(bpf);
+    bpf.connect(env);
+    env.connect(ctx.destination);
+
+    noiseSrc.start(now);
+    noiseSrc.stop(now + dur + 0.05);
+    createdNodes.push(noiseSrc, hpf, bpf, env);
+
+    return trackAudioVoice(1150);
+  }
+
+  function triggerIroningSteam() {
+    cancelEgg('searchIroning');
+    if (isDecorEditing() || document.hidden) return;
+
+    const steamWrap = document.createElement('div');
+    steamWrap.className = 'ee-iron-steam';
+    steamWrap.setAttribute('aria-hidden', 'true');
+    steamWrap.innerHTML =
+      '<span class="ee-steam-plume ee-steam-plume--1"></span>' +
+      '<span class="ee-steam-plume ee-steam-plume--2"></span>' +
+      '<span class="ee-steam-plume ee-steam-plume--3"></span>';
+    document.body.appendChild(steamWrap);
+
+    const createdNodes = [];
+    let releaseVoice = playIronSteamSound(createdNodes);
+
+    const cleanupTimer = window.setTimeout(function () {
+      cancelEgg('searchIroning');
+    }, 2550);
+
+    activeCancels.searchIroning = function () {
+      window.clearTimeout(cleanupTimer);
+      safeDisconnect(createdNodes);
+      if (typeof releaseVoice === 'function') {
+        releaseVoice();
+        releaseVoice = null;
+      }
+      if (steamWrap.parentNode) steamWrap.parentNode.removeChild(steamWrap);
+    };
+  }
+
+  // --- 新規検索⑩: ドーナツ（クラシック・ドーナツと湯気SVG） ---
+  function triggerDonutDisplay() {
+    cancelEgg('searchDonut');
+    presentSearchMessage(
+      'donut',
+      'ブラックコーヒーの隣に、揚げたてのドーナツ。悪くない午後だ。',
+      CLASSIC_DONUT_SVG,
+      'ee-donut-art'
+    );
+    activeCancels.searchDonut = function () {
+      removeEmptyInlineArt();
+    };
+  }
+
+  function cancelTransientSearchEffects() {
+    cancelEgg('searchCornerSheep');
+    cancelEgg('searchWellShaft');
+    cancelEgg('searchPinball');
+    cancelEgg('searchJsBar');
+    cancelEgg('searchPeterCat');
+    cancelEgg('searchWatanabe');
+    cancelEgg('searchLittlePeople');
+    cancelEgg('searchInklings');
+    cancelEgg('searchUnicorn');
+    cancelEgg('searchCrow');
+    cancelEgg('searchElevator');
+    cancelEgg('searchIroning');
+  }
+
   function clearAllSearchEggs() {
     window.clearTimeout(searchDebounceTimer);
     searchDebounceTimer = null;
     clearEmptyStateOverride();
-    cancelEgg('searchCornerSheep');
-    cancelEgg('searchWellShaft');
-    cancelEgg('searchPinball');
+    cancelTransientSearchEffects();
     lastTriggeredSearchKey = '';
     lastTriggeredRawQuery = '';
   }
@@ -1239,6 +2082,7 @@
     const key = matchSearchWord(trimmed);
     if (!key) {
       clearEmptyStateOverride();
+      cancelTransientSearchEffects();
       lastTriggeredSearchKey = '';
       lastTriggeredRawQuery = '';
       return;
@@ -1246,7 +2090,7 @@
 
     if (isDecorEditing()) return;
 
-    // 0件専用の2ワード（やれやれ / スパゲッティ）は0件でない場合は発動しない
+    // 0件専用の既存2ワード（やれやれ / スパゲッティ）は0件でない場合は発動しない
     if ((key === 'yareyare' || key === 'spaghetti') && !isEmptyStateVisible()) {
       clearEmptyStateOverride();
       lastTriggeredSearchKey = '';
@@ -1257,31 +2101,97 @@
     // 同じ文字列・同じ空状態での多重発火を防止
     if (key === lastTriggeredSearchKey && trimmed === lastTriggeredRawQuery) return;
 
-    // 前回の空状態カスタムがあれば解除してから新ワードを発動
+    // 前回の空状態カスタムや実行中の別検索演出を解除してから新ワードを発動
     clearEmptyStateOverride();
+    cancelTransientSearchEffects();
     lastTriggeredSearchKey = key;
     lastTriggeredRawQuery = trimmed;
 
     if (key === 'yareyare') {
-      applyLiteraryEmptyState('yareyare', 'やれやれ、と僕は言った。');
+      if (applyLiteraryEmptyState('yareyare', 'やれやれ、と僕は言った。')) {
+        emitSecretDiscovered('search-yareyare');
+      }
     } else if (key === 'spaghetti') {
       if (applyLiteraryEmptyState('spaghetti', 'FMラジオをつけ、スパゲッティを茹でているところだ。')) {
         mountSpaghettiTimer();
+        emitSecretDiscovered('search-spaghetti');
       }
     } else if (key === 'dolphin') {
-      if (isEmptyStateVisible()) {
-        applyLiteraryEmptyState('dolphin', 'ここにはもうないようだ。');
-      } else {
-        showSearchWhisper('ここにはもうないようだ。');
-      }
+      presentSearchMessage('dolphin', 'ここにはもうないようだ。');
       triggerCornerSheepPeek();
+      emitSecretDiscovered('search-dolphin-hotel');
     } else if (key === 'well') {
       if (isEmptyStateVisible()) {
         applyLiteraryEmptyState('well', '底のほうは静かで、冷たかった。');
       }
       triggerSearchWellShaft();
+      emitSecretDiscovered('search-well');
     } else if (key === 'pinball') {
       triggerPinballScore();
+      emitSecretDiscovered('search-1973-pinball');
+    } else if (key === 'jsBar') {
+      presentSearchMessage(
+        'jsBar',
+        'カウンターの隅に、冷えたビールとピーナッツの皿が置かれた。'
+      );
+      triggerJsBar();
+      emitSecretDiscovered('search-js-bar');
+    } else if (key === 'peterCat') {
+      presentSearchMessage(
+        'peterCat',
+        '千駄ヶ谷の地下から、古いジャズのベースラインが聴こえてくる。'
+      );
+      triggerPeterCat();
+      emitSecretDiscovered('search-peter-cat');
+    } else if (key === 'watanabeNoboru') {
+      presentSearchMessage(
+        'watanabeNoboru',
+        'それはいなくなった猫の名前でもあり、少し厄介な人物の名前でもある。'
+      );
+      triggerWatanabeNoboru();
+      emitSecretDiscovered('search-watanabe-noboru');
+    } else if (key === 'littlePeople') {
+      presentSearchMessage(
+        'littlePeople',
+        'ホー、ホー、ホー……。暗がりで、誰かが目に見えない糸を編んでいる。'
+      );
+      triggerLittlePeople();
+      emitSecretDiscovered('search-little-people');
+    } else if (key === 'inklings') {
+      presentSearchMessage(
+        'inklings',
+        '地下の暗い水路の奥で、何かが静かに身じろぎした気配がした。'
+      );
+      triggerInklings();
+      emitSecretDiscovered('search-inklings');
+    } else if (key === 'unicorn') {
+      presentSearchMessage(
+        'unicorn',
+        '高い壁に囲まれた街で、金色の獣たちが雪の中を歩いている。'
+      );
+      triggerUnicornSnow();
+      emitSecretDiscovered('search-unicorn');
+    } else if (key === 'crow') {
+      presentSearchMessage('crow', '君は世界でいちばんタフな十五歳になるんだ。');
+      triggerCrowFlight();
+      emitSecretDiscovered('search-crow');
+    } else if (key === 'elevator') {
+      presentSearchMessage(
+        'elevator',
+        '音もなく、果てしなくゆっくりと降り続けている気がする……。'
+      );
+      triggerElevatorIndicator();
+      emitSecretDiscovered('search-elevator');
+    } else if (key === 'ironing') {
+      presentSearchMessage(
+        'ironing',
+        'シャツにアイロンをかけるのは、十二の工程からなる静かな儀式だ。'
+      );
+      triggerIroningSteam();
+      emitSecretDiscovered('search-ironing');
+    } else if (key === 'donut') {
+      triggerDonutDisplay();
+      emitSecretDiscovered('search-donut');
     }
   }
 
@@ -1305,9 +2215,10 @@
       const trimmed = String(inputEl.value || '').trim();
       const currentKey = matchSearchWord(trimmed);
 
-      // 入力消去・別ワードへの変更時はタイマー・空状態差し替えを即座にクリーンアップ
+      // 入力消去・別ワードへの変更時はタイマー・空状態差し替え・実行中の検索演出を即座にクリーンアップ
       if (!currentKey || trimmed !== lastTriggeredRawQuery) {
         clearEmptyStateOverride();
+        cancelTransientSearchEffects();
         if (!currentKey) {
           lastTriggeredSearchKey = '';
           lastTriggeredRawQuery = '';
@@ -1329,14 +2240,371 @@
     }
   }
 
+  // ==================== 追加5作品：作品別イースターエッグ ====================
+
+  // --- 追加①: 『スプートニクの恋人』— 夜空を横切る小さな衛星（夜モード限定） ---
+  function triggerSputnikSatellite() {
+    cancelEgg('sputnik');
+    if (isDecorEditing() || document.hidden || !isNightTheme()) return;
+
+    const headerEl = document.querySelector('.site-header');
+    if (!headerEl) return;
+
+    const headerW = Math.max(280, headerEl.clientWidth || headerEl.getBoundingClientRect().width || 360);
+    const headerH = Math.max(96, headerEl.clientHeight || headerEl.getBoundingClientRect().height || 140);
+    const durMs = Math.round(4300 + Math.random() * 550); // 4.3s〜4.85s
+
+    // 左下暗がり → 右上方向へ斜め直線軌道（ヘッダー文字・ランプの背後に配置）
+    const fromX = Math.round(headerW * 0.06);
+    const fromY = Math.round(headerH * 0.84);
+    const toX = Math.round(headerW * 0.94);
+    const toY = Math.round(headerH * 0.14);
+    const angleDeg = Math.round((Math.atan2(toY - fromY, toX - fromX) * 180) / Math.PI);
+
+    const skyEl = document.createElement('div');
+    skyEl.className = 'ee-sputnik-sky';
+    skyEl.setAttribute('aria-hidden', 'true');
+
+    const dotEl = document.createElement('span');
+    dotEl.className = 'ee-sputnik-dot';
+    dotEl.style.setProperty('--ee-sat-x0', fromX + 'px');
+    dotEl.style.setProperty('--ee-sat-y0', fromY + 'px');
+    dotEl.style.setProperty('--ee-sat-x1', toX + 'px');
+    dotEl.style.setProperty('--ee-sat-y1', toY + 'px');
+    dotEl.style.setProperty('--ee-sat-dur', durMs + 'ms');
+    dotEl.style.setProperty('--ee-sat-angle', angleDeg + 'deg');
+
+    const coreEl = document.createElement('span');
+    coreEl.className = 'ee-sputnik-core';
+    dotEl.appendChild(coreEl);
+    skyEl.appendChild(dotEl);
+
+    headerEl.insertBefore(skyEl, headerEl.firstChild);
+    emitSecretDiscovered('book-sputnik-satellite');
+
+    const cleanupTimer = window.setTimeout(function () {
+      cancelEgg('sputnik');
+    }, durMs + 220);
+
+    activeCancels.sputnik = function () {
+      window.clearTimeout(cleanupTimer);
+      if (skyEl.parentNode) skyEl.parentNode.removeChild(skyEl);
+    };
+  }
+
+  // --- 追加②: 『ダンス・ダンス・ダンス』— リズムに合わせて揺れる本 ---
+  function playDanceSwingRhythm(createdNodes) {
+    if (!isSoundEnabled() || document.hidden) return null;
+    const ctx = acquireAudioContext();
+    if (!ctx) return null;
+
+    const now = ctx.currentTime + 0.02;
+    const lpf = ctx.createBiquadFilter();
+    lpf.type = 'lowpass';
+    lpf.frequency.setValueAtTime(360, now);
+    lpf.connect(ctx.destination);
+    createdNodes.push(lpf);
+
+    // 3拍の控えめなウッドベース風スウィング（トン、トン、トン）
+    const beats = [
+      { offset: 0.0, freq: 98.0, amp: 0.068, dur: 0.24 }, // G2
+      { offset: 0.31, freq: 110.0, amp: 0.062, dur: 0.22 }, // A2
+      { offset: 0.62, freq: 82.4, amp: 0.066, dur: 0.3 }, // E2
+    ];
+
+    for (let i = 0; i < beats.length; i += 1) {
+      const b = beats[i];
+      const t0 = now + b.offset;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(b.freq * 1.04, t0);
+      osc.frequency.exponentialRampToValueAtTime(b.freq, t0 + 0.032);
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.linearRampToValueAtTime(b.amp, t0 + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + b.dur);
+      osc.connect(gain);
+      gain.connect(lpf);
+      osc.start(t0);
+      osc.stop(t0 + b.dur + 0.04);
+      createdNodes.push(osc, gain);
+    }
+
+    return trackAudioVoice(1050);
+  }
+
+  function triggerDanceBooks(book) {
+    cancelEgg('dance');
+    if (isDecorEditing() || document.hidden) return;
+
+    const timersList = [];
+    const touchedSpines = [];
+    const createdNodes = [];
+    let releaseVoice = null;
+
+    const startTimer = window.setTimeout(function () {
+      if (isDecorEditing() || document.hidden) {
+        cancelEgg('dance');
+        return;
+      }
+
+      const rowEl = findBestShelfRowForBook(book && book.id);
+      if (!rowEl) {
+        cancelEgg('dance');
+        return;
+      }
+
+      const rowSpines = Array.from(rowEl.querySelectorAll('.book-spine'));
+      if (rowSpines.length === 0) {
+        cancelEgg('dance');
+        return;
+      }
+
+      let centerIdx = -1;
+      if (book && book.id) {
+        centerIdx = rowSpines.findIndex(function (sp) {
+          return sp.dataset.bookId === book.id;
+        });
+      }
+      if (centerIdx === -1) {
+        centerIdx = Math.floor(rowSpines.length / 2);
+      }
+
+      const maxPick = Math.min(6, rowSpines.length);
+      let startIdx = Math.max(0, centerIdx - Math.floor(maxPick / 2));
+      if (startIdx + maxPick > rowSpines.length) {
+        startIdx = Math.max(0, rowSpines.length - maxPick);
+      }
+      const dancers = rowSpines.slice(startIdx, startIdx + maxPick);
+
+      // ジャズのスウィング感あるシンコペーション時間差
+      const delays = [0, 170, 310, 490, 620, 790, 930];
+      let maxFinishMs = 0;
+
+      releaseVoice = playDanceSwingRhythm(createdNodes);
+      emitSecretDiscovered('book-dance-rhythm');
+
+      for (let i = 0; i < dancers.length; i += 1) {
+        const sp = dancers[i];
+        const delay = delays[i] !== undefined ? delays[i] : i * 155;
+        touchedSpines.push(sp);
+
+        (function (spineRef, d) {
+          const tOn = window.setTimeout(function () {
+            spineRef.classList.remove('ee-dance-hop');
+            void spineRef.offsetWidth;
+            spineRef.classList.add('ee-dance-hop');
+          }, d);
+          const tOff = window.setTimeout(function () {
+            spineRef.classList.remove('ee-dance-hop');
+          }, d + 320);
+          timersList.push(tOn, tOff);
+        })(sp, delay);
+
+        if (delay + 320 > maxFinishMs) maxFinishMs = delay + 320;
+      }
+
+      const doneTimer = window.setTimeout(function () {
+        cancelEgg('dance');
+      }, maxFinishMs + 160);
+      timersList.push(doneTimer);
+    }, 330);
+
+    timersList.push(startTimer);
+
+    activeCancels.dance = function () {
+      for (let i = 0; i < timersList.length; i += 1) {
+        window.clearTimeout(timersList[i]);
+      }
+      for (let j = 0; j < touchedSpines.length; j += 1) {
+        touchedSpines[j].classList.remove('ee-dance-hop');
+      }
+      safeDisconnect(createdNodes);
+      if (typeof releaseVoice === 'function') {
+        releaseVoice();
+        releaseVoice = null;
+      }
+    };
+  }
+
+  // --- 追加③: 『色彩を持たない多崎つくると、彼の巡礼の年』— 色が抜けて戻る瞬間 ---
+  function triggerTsukuruDesaturate() {
+    cancelEgg('tsukuru');
+    if (isDecorEditing() || document.hidden) return;
+
+    const veil = document.createElement('div');
+    veil.className = 'ee-tsukuru-veil';
+    veil.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(veil);
+    emitSecretDiscovered('book-tsukuru-color');
+
+    const cleanupTimer = window.setTimeout(function () {
+      cancelEgg('tsukuru');
+    }, 3200);
+
+    activeCancels.tsukuru = function () {
+      window.clearTimeout(cleanupTimer);
+      if (veil.parentNode) veil.parentNode.removeChild(veil);
+    };
+  }
+
+  // --- 追加④: 『神の子どもたちはみな踊る』（かえるくん）— 微かな揺れと小さな緑のかえる ---
+  const LITTLE_FROG_SVG =
+    '<svg class="ee-frog-svg" viewBox="0 0 34 26" aria-hidden="true">' +
+    '<path class="ee-frog-body" d="M6 21 C4 18, 6 13, 12 11 C15 9.5, 19 9, 23 10.2 C25 7.6, 28.5 8, 29.4 10.5 C31.4 12, 32 14.8, 30 16.5 C28 18, 24.5 18.6, 21.8 18.8 L24 22.8 C24.5 23.6, 23.4 24.2, 22.4 23.8 L18.5 21.4 C15.2 22.2, 11.4 22.6, 7.6 22.4 L4.2 23.8 C3.1 24.1, 2.5 23.1, 3.3 22.3 Z"/>' +
+    '<path class="ee-frog-leg" d="M9.5 18 C7.5 14.5, 11.5 12, 15 14.5 C16.5 15.6, 16 18.8, 13 19.6 Z"/>' +
+    '<circle class="ee-frog-eye" cx="25.6" cy="10.8" r="1.45"/>' +
+    '<circle class="ee-frog-pupil" cx="26" cy="10.8" r="0.65"/>' +
+    '</svg>';
+
+  function prefersReducedMotion() {
+    return Boolean(
+      window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    );
+  }
+
+  function triggerQuakeAndFrog(book) {
+    cancelEgg('quakeFrog');
+    if (isDecorEditing() || document.hidden) return;
+
+    const bookshelfEl = document.getElementById('bookshelf');
+    const reduced = prefersReducedMotion();
+    let frogStageEl = null;
+    let tremorOffTimer = null;
+    let frogSpawnTimer = null;
+    let cleanupTimer = null;
+
+    const startTimer = window.setTimeout(function () {
+      if (isDecorEditing() || document.hidden) {
+        cancelEgg('quakeFrog');
+        return;
+      }
+
+      // 1) 微かな揺れ（#bookshelf のみ・prefers-reduced-motion時は省略）
+      if (bookshelfEl && !bookshelfEl.hidden && !reduced) {
+        bookshelfEl.classList.remove('ee-quake-tremor');
+        void bookshelfEl.offsetWidth;
+        bookshelfEl.classList.add('ee-quake-tremor');
+        tremorOffTimer = window.setTimeout(function () {
+          bookshelfEl.classList.remove('ee-quake-tremor');
+        }, 480);
+      }
+
+      // 2) 揺れが収まる頃に棚の隅から小さな緑のかえるが1回だけ「ピョンッ」と跳ねて消える
+      frogSpawnTimer = window.setTimeout(function () {
+        if (isDecorEditing() || document.hidden) {
+          cancelEgg('quakeFrog');
+          return;
+        }
+        const rowEl = findBestShelfRowForBook(book && book.id);
+        if (!rowEl) {
+          cancelEgg('quakeFrog');
+          return;
+        }
+
+        const fromRight = Math.random() >= 0.4;
+        frogStageEl = document.createElement('div');
+        frogStageEl.className = 'ee-frog-stage' + (fromRight ? ' is-from-right' : ' is-from-left');
+        frogStageEl.setAttribute('aria-hidden', 'true');
+
+        const hopX = document.createElement('span');
+        hopX.className = 'ee-frog-hop-x';
+        const hopY = document.createElement('span');
+        hopY.className = 'ee-frog-hop-y';
+        hopY.innerHTML = LITTLE_FROG_SVG;
+
+        hopX.appendChild(hopY);
+        frogStageEl.appendChild(hopX);
+        rowEl.appendChild(frogStageEl);
+        emitSecretDiscovered('book-frog-quake');
+
+        cleanupTimer = window.setTimeout(function () {
+          cancelEgg('quakeFrog');
+        }, 980);
+      }, reduced ? 80 : 350);
+    }, 260);
+
+    activeCancels.quakeFrog = function () {
+      window.clearTimeout(startTimer);
+      window.clearTimeout(tremorOffTimer);
+      window.clearTimeout(frogSpawnTimer);
+      window.clearTimeout(cleanupTimer);
+      if (bookshelfEl) bookshelfEl.classList.remove('ee-quake-tremor');
+      if (frogStageEl && frogStageEl.parentNode) {
+        frogStageEl.parentNode.removeChild(frogStageEl);
+      }
+      frogStageEl = null;
+    };
+  }
+
+  // --- 追加⑤: 『象の消滅』— 薄れて戻る背表紙 ---
+  function triggerElephantVanish(book) {
+    cancelEgg('elephant');
+    if (isDecorEditing() || document.hidden || !book || !book.id) return;
+
+    let spineEl = null;
+    let cleanupTimer = null;
+    let onTapCancel = null;
+
+    const startTimer = window.setTimeout(function () {
+      if (isDecorEditing() || document.hidden) {
+        cancelEgg('elephant');
+        return;
+      }
+
+      const bookshelfEl = document.getElementById('bookshelf');
+      if (!bookshelfEl || bookshelfEl.hidden) {
+        cancelEgg('elephant');
+        return;
+      }
+
+      spineEl = bookshelfEl.querySelector(
+        '.book-spine[data-book-id="' + escapeAttrSelector(book.id) + '"]'
+      );
+      if (!spineEl) {
+        cancelEgg('elephant');
+        return;
+      }
+
+      spineEl.classList.remove('ee-elephant-fading');
+      void spineEl.offsetWidth;
+      spineEl.classList.add('ee-elephant-fading');
+      emitSecretDiscovered('book-elephant-vanish');
+
+      // 演出途中にユーザーがその本を再タップした場合は即座にクラスを外して通常開閉へ
+      onTapCancel = function () {
+        cancelEgg('elephant');
+      };
+      spineEl.addEventListener('pointerdown', onTapCancel, { passive: true });
+
+      cleanupTimer = window.setTimeout(function () {
+        cancelEgg('elephant');
+      }, 3720);
+    }, 340);
+
+    activeCancels.elephant = function () {
+      window.clearTimeout(startTimer);
+      window.clearTimeout(cleanupTimer);
+      if (spineEl) {
+        spineEl.classList.remove('ee-elephant-fading');
+        if (onTapCancel) spineEl.removeEventListener('pointerdown', onTapCancel);
+      }
+      spineEl = null;
+      onTapCancel = null;
+    };
+  }
+
   // ==================== イベント購読＆初期化 ====================
   function handleBookOpened(event) {
     const detail = event && event.detail ? event.detail : null;
     const book = detail && detail.book ? detail.book : null;
     const title = getTitle(book);
 
-    // 別の本へ移動・引き抜き開始時は待機中の鈴タイマーを必ずキャンセル
+    // 別の本へ移動・引き抜き開始時は待機中の鈴タイマーや薄れ演出をキャンセル
     cancelEgg('bell');
+    if (title.indexOf('象の消滅') !== -1) {
+      cancelEgg('elephant');
+    }
 
     // モーダルが実際に開いたタイミング（fromShelf === false）で判定
     if (detail && detail.fromShelf) return;
@@ -1366,6 +2634,19 @@
       title.indexOf('街とその不確かな壁') !== -1
     ) {
       triggerDetachedShadow(book);
+    } else if (title.indexOf('スプートニクの恋人') !== -1) {
+      triggerSputnikSatellite();
+    } else if (title.indexOf('ダンス・ダンス・ダンス') !== -1) {
+      triggerDanceBooks(book);
+    } else if (title.indexOf('色彩を持たない多崎つくる') !== -1) {
+      triggerTsukuruDesaturate();
+    } else if (
+      title.indexOf('神の子どもたちはみな踊る') !== -1 ||
+      title.indexOf('かえるくん') !== -1
+    ) {
+      triggerQuakeAndFrog(book);
+    } else if (title.indexOf('象の消滅') !== -1) {
+      triggerElephantVanish(book);
     }
   }
 
@@ -1373,6 +2654,7 @@
     const theme = event && event.detail ? event.detail.theme : null;
     if (theme !== 'night') {
       cancelEgg('bell');
+      cancelEgg('sputnik');
     }
   }
 
@@ -1401,22 +2683,36 @@
       const inputEl = document.getElementById('search-input');
       const currentKey = inputEl ? matchSearchWord(inputEl.value) : null;
       if (!currentKey) {
-        if (activeEmptyEggKey || searchWhisperEl) {
+        if (activeEmptyEggKey || activeSearchWordKey || searchWhisperEl || emptyInlineArtEl) {
           clearEmptyStateOverride();
         }
+        cancelTransientSearchEffects();
         lastTriggeredSearchKey = '';
         lastTriggeredRawQuery = '';
-      } else if (activeEmptyEggKey === currentKey && isEmptyStateVisible()) {
-        // フィルター切替等で空状態が再描画された場合、静かな明朝体メッセージを維持する
-        const emptyEl = document.getElementById('empty-state');
-        const titleEl = document.getElementById('empty-state-title');
-        const descEl = document.getElementById('empty-state-desc');
-        if (emptyEl) emptyEl.classList.add('ee-empty-literary');
-        if (titleEl && activeEmptyEggMessage) titleEl.textContent = activeEmptyEggMessage;
-        if (descEl) descEl.hidden = true;
-      } else if (currentKey === 'dolphin' && searchWhisperEl && isEmptyStateVisible()) {
-        removeSearchWhisper();
-        applyLiteraryEmptyState('dolphin', 'ここにはもうないようだ。');
+      } else if (activeSearchWordKey === currentKey && activeSearchWordMessage) {
+        const donutArtHtml = currentKey === 'donut' ? CLASSIC_DONUT_SVG : null;
+        const donutArtClass = currentKey === 'donut' ? 'ee-donut-art' : '';
+        if (isEmptyStateVisible()) {
+          // フィルター切替等で空状態が再描画された場合、静かな明朝体メッセージを維持する
+          removeSearchWhisper();
+          applyLiteraryEmptyState(currentKey, activeSearchWordMessage);
+          if (donutArtHtml && !emptyInlineArtEl) {
+            mountEmptyInlineArt(donutArtHtml, donutArtClass);
+          }
+        } else if (currentKey === 'yareyare' || currentKey === 'spaghetti') {
+          clearEmptyStateOverride();
+        } else {
+          // 0件 → ヒットありへ変わった場合はウィスパー表示へ自然に移行
+          removeEmptyInlineArt();
+          const emptyEl = document.getElementById('empty-state');
+          const descEl = document.getElementById('empty-state-desc');
+          if (emptyEl) emptyEl.classList.remove('ee-empty-literary');
+          if (descEl) descEl.hidden = false;
+          activeEmptyEggKey = '';
+          if (!searchWhisperEl && currentKey !== 'well' && currentKey !== 'pinball') {
+            showSearchWhisper(activeSearchWordMessage, donutArtHtml, donutArtClass);
+          }
+        }
       } else if (activeEmptyEggKey && !isEmptyStateVisible()) {
         clearEmptyStateOverride();
       }
@@ -1447,8 +2743,14 @@
     triggerWindUpWell: triggerWindUpWell,
     triggerStarSheep: triggerStarSheep,
     triggerDetachedShadow: triggerDetachedShadow,
+    triggerSputnikSatellite: triggerSputnikSatellite,
+    triggerDanceBooks: triggerDanceBooks,
+    triggerTsukuruDesaturate: triggerTsukuruDesaturate,
+    triggerQuakeAndFrog: triggerQuakeAndFrog,
+    triggerElephantVanish: triggerElephantVanish,
     evaluateSearchQuery: evaluateSearchQuery,
     clearAllSearchEggs: clearAllSearchEggs,
+    matchSearchWord: matchSearchWord,
   };
 
   if (document.readyState === 'loading') {

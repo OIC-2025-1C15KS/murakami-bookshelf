@@ -498,7 +498,7 @@
   }
 }
 
-/* ヒット本がある場合（いるかホテル等）に書架上へ控えめに添える明朝体の一言 */
+/* ヒット本がある場合に書架上へ控えめに添える明朝体の一言 */
 .ee-search-whisper {
   margin: 0 auto 0.9rem;
   padding: 0.55rem 1rem;
@@ -506,8 +506,30 @@
   font-family: var(--font-serif, "Shippori Mincho", serif);
   font-size: 0.9rem;
   letter-spacing: 0.12em;
+  line-height: 1.8;
   color: #5c4632;
   animation: eeLiteraryFade 0.45s ease both;
+}
+
+.ee-search-whisper-text {
+  margin: 0;
+}
+
+.ee-whisper-art,
+.ee-empty-inline-art {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  pointer-events: none;
+}
+
+.ee-empty-inline-art {
+  margin: 0 auto 0.85rem;
+  animation: eeLiteraryFade 0.48s ease both;
+}
+
+.ee-whisper-art {
+  margin: 0 auto 0.4rem;
 }
 
 [data-theme="night"] .ee-search-whisper {
@@ -750,6 +772,1344 @@
 }
 
 /* ==========================================================================
+   7. 追加5作品：作品別イースターエッグ
+   （スプートニクの恋人／ダンス・ダンス・ダンス／多崎つくる／神の子どもたちはみな踊る／象の消滅）
+   ========================================================================== */
+
+/* 1. 『スプートニクの恋人』— 夜空を横切る小さな衛星（夜モード・ヘッダー背後） */
+.site-header > .ee-sputnik-sky.ee-sputnik-sky {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ee-sputnik-dot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 3px;
+  height: 3px;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: eeSputnikOrbit var(--ee-sat-dur, 4.6s) linear forwards;
+}
+
+.ee-sputnik-core {
+  position: relative;
+  display: block;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #edf6ff;
+  box-shadow: 0 0 6px rgba(206, 228, 255, 0.85);
+  animation: eeSputnikBlink 0.78s ease-in-out infinite;
+}
+
+/* 軌道後方へごく細く淡い光の気配を添える */
+.ee-sputnik-core::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 2px;
+  width: 18px;
+  height: 1px;
+  margin-top: -0.5px;
+  transform-origin: right center;
+  transform: rotate(var(--ee-sat-angle, -12deg));
+  background: linear-gradient(90deg, transparent 0%, rgba(214, 234, 255, 0.55) 100%);
+}
+
+@keyframes eeSputnikOrbit {
+  0% {
+    opacity: 0;
+    transform: translate3d(var(--ee-sat-x0, 20px), var(--ee-sat-y0, 96px), 0);
+  }
+  12% {
+    opacity: 0.94;
+  }
+  86% {
+    opacity: 0.92;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--ee-sat-x1, 340px), var(--ee-sat-y1, 16px), 0);
+  }
+}
+
+@keyframes eeSputnikBlink {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.86);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.16);
+  }
+}
+
+/* 2. 『ダンス・ダンス・ダンス』— リズムに合わせて1〜2mm軽く弾む本 */
+.book-spine.ee-dance-hop {
+  animation: eeDanceHop 0.28s cubic-bezier(0.25, 0.7, 0.35, 1) forwards;
+}
+
+@keyframes eeDanceHop {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  42% {
+    transform: translate3d(0, -2.5px, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* 3. 『色彩を持たない多崎つくると、彼の巡礼の年』— 単一レイヤー彩度抜きベール */
+.ee-tsukuru-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 46;
+  pointer-events: none;
+  opacity: 0;
+  background: #808080;
+  mix-blend-mode: saturation;
+  will-change: opacity;
+  animation: eeTsukuruFade 3.05s ease-in-out forwards;
+}
+
+@supports not (mix-blend-mode: saturation) {
+  .ee-tsukuru-veil {
+    display: none;
+  }
+}
+
+@keyframes eeTsukuruFade {
+  0% {
+    opacity: 0;
+  }
+  23% {
+    opacity: 0.88;
+  }
+  53% {
+    opacity: 0.86;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* 4. 『神の子どもたちはみな踊る』— 本棚のみの微かな揺れ＋小さな緑のかえる */
+#bookshelf.ee-quake-tremor {
+  animation: eeQuakeTremor 0.45s ease-in-out forwards;
+}
+
+@keyframes eeQuakeTremor {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  18% {
+    transform: translate3d(1.6px, 0.5px, 0);
+  }
+  38% {
+    transform: translate3d(-1.8px, -0.5px, 0);
+  }
+  58% {
+    transform: translate3d(1.3px, 0.4px, 0);
+  }
+  78% {
+    transform: translate3d(-0.9px, -0.2px, 0);
+  }
+}
+
+.ee-frog-stage {
+  position: absolute;
+  bottom: 22px;
+  width: 96px;
+  height: 46px;
+  z-index: 12;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.ee-frog-stage.is-from-right {
+  right: 8px;
+}
+
+.ee-frog-stage.is-from-left {
+  left: 8px;
+}
+
+.ee-frog-hop-x {
+  position: absolute;
+  bottom: 2px;
+  width: 28px;
+  height: 22px;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.ee-frog-stage.is-from-right .ee-frog-hop-x {
+  right: 2px;
+  animation: eeFrogArcXLeft 0.88s cubic-bezier(0.28, 0.55, 0.4, 1) forwards;
+}
+
+.ee-frog-stage.is-from-left .ee-frog-hop-x {
+  left: 2px;
+  animation: eeFrogArcXRight 0.88s cubic-bezier(0.28, 0.55, 0.4, 1) forwards;
+}
+
+.ee-frog-hop-y {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: center bottom;
+  animation: eeFrogArcY 0.88s cubic-bezier(0.24, 0.65, 0.35, 1) forwards;
+}
+
+.ee-frog-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.ee-frog-stage.is-from-right .ee-frog-svg {
+  transform: scaleX(-1);
+}
+
+.ee-frog-body {
+  fill: #2e5a3b;
+  stroke: #193522;
+  stroke-width: 0.9;
+}
+
+.ee-frog-leg {
+  fill: #24492f;
+}
+
+.ee-frog-eye {
+  fill: #e8e0c4;
+}
+
+.ee-frog-pupil {
+  fill: #122117;
+}
+
+[data-theme="night"] .ee-frog-body {
+  fill: #417752;
+  stroke: #1e3b28;
+}
+
+[data-theme="night"] .ee-frog-leg {
+  fill: #326041;
+}
+
+@keyframes eeFrogArcXLeft {
+  0% {
+    opacity: 0;
+    transform: translate3d(8px, 0, 0);
+  }
+  16% {
+    opacity: 0.94;
+    transform: translate3d(0, 0, 0);
+  }
+  76% {
+    opacity: 0.92;
+    transform: translate3d(-44px, 0, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-56px, 0, 0);
+  }
+}
+
+@keyframes eeFrogArcXRight {
+  0% {
+    opacity: 0;
+    transform: translate3d(-8px, 0, 0);
+  }
+  16% {
+    opacity: 0.94;
+    transform: translate3d(0, 0, 0);
+  }
+  76% {
+    opacity: 0.92;
+    transform: translate3d(44px, 0, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(56px, 0, 0);
+  }
+}
+
+@keyframes eeFrogArcY {
+  0%,
+  14% {
+    transform: translate3d(0, 0, 0) scale(1.06, 0.92);
+  }
+  44% {
+    transform: translate3d(0, -18px, 0) scale(0.96, 1.08);
+  }
+  78% {
+    transform: translate3d(0, 0, 0) scale(1.05, 0.94);
+  }
+  100% {
+    transform: translate3d(0, 1px, 0) scale(0.96, 0.96);
+  }
+}
+
+/* 5. 『象の消滅』— レイアウト幅を保ったまま背表紙だけが静かに薄れて戻る */
+.book-spine.ee-elephant-fading {
+  animation: eeElephantVanish 3.6s ease-in-out forwards;
+}
+
+@keyframes eeElephantVanish {
+  0% {
+    opacity: 1;
+  }
+  40% {
+    opacity: 0.14;
+  }
+  65% {
+    opacity: 0.14;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+/* ==========================================================================
+   8. 追加10種：検索ワード隠し演出（村上ワード 拡張）
+   - すべて pointer-events: none / transform・opacity中心 / blur・backdrop-filter不使用
+   ========================================================================== */
+
+/* 1. ジェイズ・バー：琥珀色のグラスと炭酸の泡 */
+.ee-jsbar-stage {
+  position: fixed;
+  right: 22px;
+  bottom: calc(68px + env(safe-area-inset-bottom));
+  width: 84px;
+  height: 78px;
+  z-index: 48;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: eeJsBarStageLife 3.05s ease forwards;
+}
+
+.ee-jsbar-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.ee-jsbar-shadow {
+  fill: rgba(24, 15, 8, 0.22);
+}
+
+.ee-jsbar-plate {
+  fill: #e8dec9;
+  stroke: #8e7652;
+  stroke-width: 1.1;
+}
+
+.ee-jsbar-peanut {
+  fill: #c69a5c;
+  stroke: #7a582c;
+  stroke-width: 0.7;
+}
+
+.ee-jsbar-beer {
+  fill: #c6862c;
+}
+
+.ee-jsbar-foam {
+  fill: #f7f0df;
+  stroke: #d7c7a5;
+  stroke-width: 0.9;
+}
+
+.ee-jsbar-glass {
+  stroke: #6f5a3e;
+}
+
+.ee-jsbar-glint {
+  stroke: rgba(255, 248, 228, 0.56);
+}
+
+[data-theme="night"] .ee-jsbar-shadow {
+  fill: rgba(0, 0, 0, 0.45);
+}
+
+[data-theme="night"] .ee-jsbar-plate {
+  fill: #3d3228;
+  stroke: rgba(224, 194, 140, 0.55);
+}
+
+[data-theme="night"] .ee-jsbar-beer {
+  fill: #d89634;
+}
+
+[data-theme="night"] .ee-jsbar-foam {
+  fill: #f3e7ce;
+  stroke: rgba(235, 214, 174, 0.72);
+}
+
+[data-theme="night"] .ee-jsbar-glass {
+  stroke: rgba(234, 210, 166, 0.68);
+}
+
+.ee-jsbar-bubble {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: rgba(255, 250, 236, 0.88);
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.ee-jsbar-bubble--1 {
+  left: 30px;
+  bottom: 12px;
+  animation: eeJsBarBubble 1.9s ease-out 0.18s forwards;
+}
+
+.ee-jsbar-bubble--2 {
+  left: 37px;
+  bottom: 10px;
+  animation: eeJsBarBubble 2.1s ease-out 0.45s forwards;
+}
+
+.ee-jsbar-bubble--3 {
+  left: 42px;
+  bottom: 14px;
+  animation: eeJsBarBubble 1.85s ease-out 0.78s forwards;
+}
+
+.ee-jsbar-bubble--4 {
+  left: 33px;
+  bottom: 11px;
+  animation: eeJsBarBubble 1.95s ease-out 1.12s forwards;
+}
+
+.ee-jsbar-bubble--5 {
+  left: 39px;
+  bottom: 13px;
+  animation: eeJsBarBubble 1.7s ease-out 1.38s forwards;
+}
+
+@keyframes eeJsBarStageLife {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  12% {
+    opacity: 0.96;
+    transform: translate3d(0, 0, 0);
+  }
+  82% {
+    opacity: 0.96;
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -3px, 0);
+  }
+}
+
+@keyframes eeJsBarBubble {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.75);
+  }
+  20% {
+    opacity: 0.9;
+  }
+  80% {
+    opacity: 0.75;
+    transform: translate3d(2px, -31px, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-1px, -39px, 0) scale(0.6);
+  }
+}
+
+/* 2. ピーター・キャット：控えめな音符＆猫連動吹き出し */
+.ee-jazz-notes {
+  position: fixed;
+  right: 24px;
+  bottom: calc(70px + env(safe-area-inset-bottom));
+  width: 74px;
+  height: 98px;
+  z-index: 48;
+  pointer-events: none;
+}
+
+.ee-jazz-note {
+  position: absolute;
+  bottom: 6px;
+  font-family: var(--font-serif, "Shippori Mincho", serif);
+  font-size: 0.98rem;
+  line-height: 1;
+  color: #6b4e2e;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+[data-theme="night"] .ee-jazz-note {
+  color: #e6c788;
+}
+
+.ee-jazz-note--1 {
+  left: 16px;
+  animation: eeJazzNoteFloat 2.45s ease-out 0.08s forwards;
+}
+
+.ee-jazz-note--2 {
+  left: 38px;
+  font-size: 1.06rem;
+  animation: eeJazzNoteFloatAlt 2.55s ease-out 0.36s forwards;
+}
+
+.ee-jazz-note--3 {
+  left: 26px;
+  font-size: 0.88rem;
+  animation: eeJazzNoteFloat 2.25s ease-out 0.68s forwards;
+}
+
+@keyframes eeJazzNoteFloat {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0) rotate(-6deg);
+  }
+  20% {
+    opacity: 0.86;
+  }
+  65% {
+    opacity: 0.72;
+    transform: translate3d(-7px, -42px, 0) rotate(5deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(4px, -74px, 0) rotate(-4deg);
+  }
+}
+
+@keyframes eeJazzNoteFloatAlt {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) rotate(5deg);
+  }
+  20% {
+    opacity: 0.84;
+  }
+  65% {
+    opacity: 0.7;
+    transform: translate3d(8px, -46px, 0) rotate(-6deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-3px, -78px, 0) rotate(4deg);
+  }
+}
+
+/* 書斎の猫連動ミニ吹き出し（ピーター・キャット♪ / ワタナベノボル「にゃ？」） */
+.ee-cat-speech {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 6px);
+  transform: translate3d(-50%, 4px, 0);
+  padding: 0.16rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid rgba(154, 114, 52, 0.45);
+  background: rgba(252, 246, 234, 0.96);
+  color: #3a2614;
+  font-family: var(--font-serif, "Shippori Mincho", serif);
+  font-size: 0.72rem;
+  line-height: 1.3;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 4px 12px rgba(24, 14, 6, 0.18);
+  opacity: 0;
+  animation: eeCatSpeechLife 2.15s ease forwards;
+}
+
+.ee-cat-speech--note {
+  font-size: 0.84rem;
+  padding: 0.12rem 0.44rem;
+  animation-duration: 2s;
+}
+
+[data-theme="night"] .ee-cat-speech {
+  background: rgba(28, 22, 17, 0.95);
+  border-color: rgba(224, 192, 128, 0.5);
+  color: #f3e4c6;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+}
+
+@keyframes eeCatSpeechLife {
+  0% {
+    opacity: 0;
+    transform: translate3d(-50%, 6px, 0);
+  }
+  16% {
+    opacity: 1;
+    transform: translate3d(-50%, 0, 0);
+  }
+  80% {
+    opacity: 1;
+    transform: translate3d(-50%, -2px, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-50%, -6px, 0);
+  }
+}
+
+.study-cat.ee-cat-perk .study-cat-btn {
+  animation: eeCatPerk 0.62s ease;
+}
+
+@keyframes eeCatPerk {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  32% {
+    transform: translate3d(0, -5px, 0);
+  }
+  65% {
+    transform: translate3d(0, -1px, 0);
+  }
+}
+
+/* 3. ワタナベノボル：猫不在時に暗がりへ浮かぶ琥珀色の猫の瞳（1回まばたき） */
+.ee-watanabe-eyes {
+  position: fixed;
+  right: 22px;
+  bottom: calc(70px + env(safe-area-inset-bottom));
+  width: 92px;
+  height: 44px;
+  z-index: 48;
+  pointer-events: none;
+  border-radius: 999px;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(16, 12, 10, 0.72) 0%,
+    rgba(16, 12, 10, 0.32) 56%,
+    transparent 78%
+  );
+  opacity: 0;
+  will-change: opacity;
+  animation: eeWatanabeEyesFade 2.25s ease-in-out forwards;
+}
+
+[data-theme="night"] .ee-watanabe-eyes {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(6, 4, 3, 0.45) 0%,
+    transparent 74%
+  );
+}
+
+.ee-watanabe-eyes-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.ee-cat-eye-pair {
+  transform-box: fill-box;
+  transform-origin: center center;
+  animation: eeWatanabeBlink 2.25s ease-in-out forwards;
+}
+
+.ee-cat-eye-amber {
+  fill: #e5a93c;
+  stroke: rgba(255, 224, 146, 0.45);
+  stroke-width: 0.75;
+}
+
+[data-theme="night"] .ee-cat-eye-amber {
+  fill: #f0bc4f;
+  stroke: rgba(255, 232, 166, 0.65);
+}
+
+.ee-cat-eye-slit {
+  fill: #14100d;
+}
+
+.ee-cat-eye-spark {
+  fill: rgba(255, 248, 224, 0.85);
+}
+
+@keyframes eeWatanabeEyesFade {
+  0% {
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.96;
+  }
+  80% {
+    opacity: 0.96;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes eeWatanabeBlink {
+  0%,
+  44%,
+  58%,
+  100% {
+    transform: scaleY(1);
+  }
+  51% {
+    transform: scaleY(0.08);
+  }
+}
+
+/* 4. リトル・ピープル：空気さなぎを編む銀白色の細い光の糸 */
+.ee-air-chrysalis {
+  position: fixed;
+  top: 17vh;
+  left: 50%;
+  width: min(440px, 90vw);
+  height: 185px;
+  z-index: 47;
+  pointer-events: none;
+  transform: translate3d(-50%, 0, 0);
+  will-change: transform, opacity;
+  animation: eeChrysalisFloat 3.1s ease-in-out forwards;
+}
+
+.ee-chrysalis-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.ee-chrysalis-thread {
+  stroke: rgba(140, 128, 114, 0.62);
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  opacity: 0;
+}
+
+[data-theme="night"] .ee-chrysalis-thread {
+  stroke: rgba(232, 240, 250, 0.72);
+}
+
+.ee-chrysalis-thread--1 {
+  animation: eeThreadWeave 3.05s ease-in-out 0s forwards;
+}
+
+.ee-chrysalis-thread--2 {
+  stroke-width: 1.1;
+  animation: eeThreadWeave 2.95s ease-in-out 0.16s forwards;
+}
+
+.ee-chrysalis-thread--3 {
+  stroke-width: 1.35;
+  animation: eeThreadWeave 2.85s ease-in-out 0.28s forwards;
+}
+
+.ee-chrysalis-thread--4 {
+  stroke-width: 1;
+  animation: eeThreadWeave 2.75s ease-in-out 0.4s forwards;
+}
+
+@keyframes eeChrysalisFloat {
+  0% {
+    transform: translate3d(-50%, 6px, 0);
+  }
+  50% {
+    transform: translate3d(-50%, -4px, 0);
+  }
+  100% {
+    transform: translate3d(-50%, -10px, 0);
+  }
+}
+
+@keyframes eeThreadWeave {
+  0% {
+    stroke-dashoffset: 100;
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.78;
+  }
+  48% {
+    stroke-dashoffset: 0;
+    opacity: 0.85;
+  }
+  76% {
+    stroke-dashoffset: 0;
+    opacity: 0.62;
+  }
+  100% {
+    stroke-dashoffset: -36;
+    opacity: 0;
+  }
+}
+
+/* 5. やみくろ：画面下端の暗い水路と静かな水面の波紋 */
+.ee-inklings-canal {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 35vh;
+  z-index: 46;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 0;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(10, 14, 20, 0.34) 38%,
+    rgba(5, 8, 13, 0.82) 78%,
+    rgba(3, 5, 9, 0.92) 100%
+  );
+  will-change: opacity;
+  animation: eeInklingsFade 2.85s ease-in-out forwards;
+}
+
+[data-theme="night"] .ee-inklings-canal {
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(4, 7, 12, 0.42) 36%,
+    rgba(2, 4, 8, 0.88) 76%,
+    rgba(1, 2, 5, 0.96) 100%
+  );
+}
+
+.ee-inklings-ripple {
+  position: absolute;
+  left: 50%;
+  bottom: 18%;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  border: 1px solid rgba(196, 218, 238, 0.52);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.ee-inklings-ripple--1 {
+  animation: eeWaterRipple 2.2s ease-out 0.16s forwards;
+}
+
+.ee-inklings-ripple--2 {
+  border-color: rgba(178, 204, 228, 0.38);
+  animation: eeWaterRipple 2.1s ease-out 0.62s forwards;
+}
+
+@keyframes eeInklingsFade {
+  0% {
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  74% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes eeWaterRipple {
+  0% {
+    opacity: 0;
+    transform: translate3d(-50%, 50%, 0) scale(0.32, 0.1);
+  }
+  18% {
+    opacity: 0.68;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-50%, 50%, 0) scale(3.4, 0.88);
+  }
+}
+
+/* 6. 一角獣：書斎に静かに舞い落ちる小さな雪粒 */
+.ee-unicorn-snow {
+  position: fixed;
+  inset: 0;
+  z-index: 46;
+  pointer-events: none;
+  overflow: hidden;
+  contain: layout style paint;
+}
+
+.ee-snow-fall {
+  position: absolute;
+  top: -14px;
+  left: var(--ee-snow-x, 50%);
+  width: var(--ee-snow-size, 4px);
+  height: var(--ee-snow-size, 4px);
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: eeSnowFall var(--ee-snow-dur, 3.6s) linear var(--ee-snow-delay, 0ms) forwards;
+}
+
+.ee-snow-dot {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: #fffdf8;
+  box-shadow: 0 0 0 0.6px rgba(138, 124, 102, 0.28);
+  animation: eeSnowSway var(--ee-snow-sway-dur, 2s) ease-in-out var(--ee-snow-delay, 0ms) infinite alternate;
+}
+
+[data-theme="night"] .ee-snow-dot {
+  background: #f5efe2;
+  box-shadow: 0 0 5px rgba(244, 236, 214, 0.45);
+}
+
+@keyframes eeSnowFall {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0);
+  }
+  12% {
+    opacity: var(--ee-snow-alpha, 0.72);
+  }
+  78% {
+    opacity: var(--ee-snow-alpha, 0.72);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--ee-snow-drift, 18px), calc(100vh + 28px), 0);
+  }
+}
+
+@keyframes eeSnowSway {
+  0% {
+    transform: translate3d(calc(var(--ee-snow-sway-amp, 14px) * -1), 0, 0);
+  }
+  100% {
+    transform: translate3d(var(--ee-snow-sway-amp, 14px), 0, 0);
+  }
+}
+
+/* 7. カラス：画面上部を斜めに横切る黒いシルエット */
+.ee-crow-sky {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 220px;
+  z-index: 48;
+  pointer-events: none;
+  overflow: hidden;
+  contain: layout style paint;
+}
+
+.ee-crow-flight {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 78px;
+  height: 48px;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: eeCrowGlide var(--ee-crow-dur, 3.35s) linear forwards;
+}
+
+.ee-crow-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.ee-crow-shape {
+  fill: #1b181b;
+}
+
+[data-theme="night"] .ee-crow-shape {
+  fill: #111014;
+  stroke: rgba(214, 222, 236, 0.34);
+  stroke-width: 0.9;
+  stroke-linejoin: round;
+}
+
+.ee-crow-wing-front,
+.ee-crow-wing-back {
+  transform-box: fill-box;
+  transform-origin: 85% 90%;
+}
+
+.ee-crow-wing-front {
+  animation: eeCrowFlapFront 0.68s ease-in-out infinite;
+}
+
+.ee-crow-wing-back {
+  animation: eeCrowFlapBack 0.68s ease-in-out infinite;
+}
+
+@keyframes eeCrowGlide {
+  0% {
+    opacity: 0;
+    transform: translate3d(var(--ee-crow-x0, -96px), var(--ee-crow-y0, 122px), 0) rotate(-6deg);
+  }
+  12% {
+    opacity: 0.92;
+  }
+  84% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--ee-crow-x1, 1120px), var(--ee-crow-y1, 18px), 0) rotate(-9deg);
+  }
+}
+
+@keyframes eeCrowFlapFront {
+  0%,
+  100% {
+    transform: rotate(-10deg) scaleY(1);
+  }
+  50% {
+    transform: rotate(22deg) scaleY(0.55);
+  }
+}
+
+@keyframes eeCrowFlapBack {
+  0%,
+  100% {
+    transform: rotate(-6deg) scaleY(0.95);
+  }
+  50% {
+    transform: rotate(18deg) scaleY(0.52);
+  }
+}
+
+/* 8. エレベーター：右上のレトロ真鍮階数表示パネル */
+.ee-elevator-panel {
+  position: fixed;
+  top: 72px;
+  right: 18px;
+  width: 82px;
+  z-index: 95;
+  pointer-events: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  padding: 0.42rem 0.58rem;
+  border-radius: 6px;
+  border: 2px solid #9e7c44;
+  background: linear-gradient(180deg, #1b1510 0%, #100c09 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(235, 200, 134, 0.25),
+    0 10px 22px rgba(10, 6, 3, 0.42);
+  font-family: var(--font-en, "Cormorant Garamond", Georgia, serif);
+  opacity: 0;
+  transform: translate3d(0, -6px, 0);
+  animation: eeElevatorAppear 0.28s ease forwards;
+  transition: opacity 0.36s ease, transform 0.36s ease;
+}
+
+.ee-elevator-panel.is-powering-off {
+  opacity: 0 !important;
+  transform: translate3d(0, -4px, 0);
+}
+
+.ee-elevator-arrow {
+  font-size: 0.78rem;
+  line-height: 1;
+  color: #d9aa56;
+  opacity: 0.88;
+}
+
+.ee-elevator-floor {
+  min-width: 2.1ch;
+  text-align: center;
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: #f4cb77;
+  text-shadow: 0 0 7px rgba(244, 198, 98, 0.55);
+}
+
+.ee-elevator-floor.is-unknown {
+  color: #e4ba6a;
+  letter-spacing: 0.14em;
+}
+
+.ee-elevator-panel.is-ticking .ee-elevator-floor {
+  animation: eeElevatorTick 0.24s ease;
+}
+
+@keyframes eeElevatorAppear {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -6px, 0);
+  }
+  100% {
+    opacity: 0.96;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes eeElevatorTick {
+  0% {
+    opacity: 0.42;
+    transform: translate3d(0, -2px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* 9. アイロン：下端からふわりと昇る柔らかな白い蒸気 */
+.ee-iron-steam {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 42vh;
+  z-index: 46;
+  pointer-events: none;
+  overflow: hidden;
+  contain: layout style paint;
+}
+
+.ee-steam-plume {
+  position: absolute;
+  bottom: -24px;
+  border-radius: 50%;
+  opacity: 0;
+  background: radial-gradient(
+    ellipse at 50% 62%,
+    rgba(255, 253, 248, 0.62) 0%,
+    rgba(235, 232, 224, 0.26) 44%,
+    transparent 74%
+  );
+  will-change: transform, opacity;
+}
+
+[data-theme="night"] .ee-steam-plume {
+  background: radial-gradient(
+    ellipse at 50% 62%,
+    rgba(244, 246, 250, 0.3) 0%,
+    rgba(222, 228, 238, 0.12) 45%,
+    transparent 74%
+  );
+}
+
+.ee-steam-plume--1 {
+  left: 26%;
+  width: 140px;
+  height: 220px;
+  animation: eeSteamRise 2.35s ease-out 0s forwards;
+}
+
+.ee-steam-plume--2 {
+  left: 48%;
+  width: 170px;
+  height: 250px;
+  animation: eeSteamRiseAlt 2.45s ease-out 0.12s forwards;
+}
+
+.ee-steam-plume--3 {
+  left: 66%;
+  width: 130px;
+  height: 210px;
+  animation: eeSteamRise 2.25s ease-out 0.22s forwards;
+}
+
+@keyframes eeSteamRise {
+  0% {
+    opacity: 0;
+    transform: translate3d(-50%, 34px, 0) scale(0.84, 0.72);
+  }
+  24% {
+    opacity: 0.92;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-44%, -138px, 0) scale(1.22, 1.18);
+  }
+}
+
+@keyframes eeSteamRiseAlt {
+  0% {
+    opacity: 0;
+    transform: translate3d(-50%, 40px, 0) scale(0.82, 0.74);
+  }
+  24% {
+    opacity: 0.88;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-56%, -152px, 0) scale(1.26, 1.2);
+  }
+}
+
+/* 10. ドーナツ：0件メッセージ上／ウィスパー上のクラシック・ドーナツと湯気 */
+.ee-donut-art {
+  width: 82px;
+  height: 58px;
+}
+
+.ee-donut-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.ee-donut-plate-shadow {
+  fill: rgba(18, 11, 6, 0.2);
+}
+
+.ee-donut-plate {
+  fill: #eee4d2;
+  stroke: #9c825f;
+  stroke-width: 1.15;
+}
+
+.ee-donut-plate-inner {
+  fill: none;
+  stroke: rgba(140, 112, 74, 0.42);
+  stroke-width: 0.9;
+}
+
+.ee-donut-body {
+  fill: #b87a3d;
+  stroke: #6f4219;
+  stroke-width: 1.25;
+}
+
+.ee-donut-highlight {
+  stroke: rgba(247, 224, 184, 0.68);
+}
+
+.ee-donut-crumb {
+  stroke: rgba(94, 52, 18, 0.44);
+}
+
+.ee-donut-steam {
+  stroke: rgba(235, 222, 198, 0.72);
+  animation: eeDonutSteamDrift 2.8s ease-in-out infinite;
+}
+
+.ee-donut-steam--2 {
+  animation-delay: -1.35s;
+}
+
+.ee-whisper-art .ee-donut-steam {
+  stroke: rgba(132, 108, 82, 0.56);
+}
+
+[data-theme="night"] .ee-donut-plate {
+  fill: #352b22;
+  stroke: rgba(224, 194, 138, 0.52);
+}
+
+[data-theme="night"] .ee-donut-plate-inner {
+  stroke: rgba(224, 194, 138, 0.28);
+}
+
+[data-theme="night"] .ee-donut-body {
+  fill: #c48442;
+  stroke: #4d2c10;
+}
+
+[data-theme="night"] .ee-donut-steam,
+[data-theme="night"] .ee-whisper-art .ee-donut-steam {
+  stroke: rgba(242, 232, 212, 0.65);
+}
+
+@keyframes eeDonutSteamDrift {
+  0%,
+  100% {
+    opacity: 0.22;
+    transform: translate3d(0, 2px, 0);
+  }
+  50% {
+    opacity: 0.72;
+    transform: translate3d(0, -3px, 0);
+  }
+}
+
+/* ==========================================================================
+   アクセシビリティ設定連動（拡大・高コントラスト・UDゴシック）
+   ========================================================================== */
+[data-font-scale="large"] .empty-state.ee-empty-literary .empty-state-title {
+  font-size: 1.24rem;
+}
+
+[data-font-scale="large"] .ee-search-whisper {
+  font-size: 1.04rem;
+}
+
+[data-font-scale="large"] .ee-elevator-panel {
+  width: 92px;
+}
+
+[data-font-scale="large"] .ee-elevator-floor {
+  font-size: 1.18rem;
+}
+
+[data-font-scale="xlarge"] .empty-state.ee-empty-literary .empty-state-title {
+  font-size: 1.4rem;
+}
+
+[data-font-scale="xlarge"] .ee-search-whisper {
+  font-size: 1.16rem;
+}
+
+[data-font-scale="xlarge"] .ee-elevator-panel {
+  width: 102px;
+}
+
+[data-font-scale="xlarge"] .ee-elevator-floor {
+  font-size: 1.32rem;
+}
+
+[data-high-contrast="true"] .ee-search-whisper {
+  color: #241509;
+  font-weight: 600;
+}
+
+[data-theme="night"][data-high-contrast="true"] .ee-search-whisper {
+  color: #fff6e4;
+}
+
+[data-high-contrast="true"] .ee-elevator-panel {
+  border-color: #d8af60;
+}
+
+[data-readable-font="true"] .empty-state.ee-empty-literary .empty-state-title,
+[data-readable-font="true"] .ee-search-whisper,
+[data-readable-font="true"] .ee-bell-toast,
+[data-readable-font="true"] .ee-cat-speech {
+  font-family: "BIZ UDPGothic", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif !important;
+}
+
+/* ==========================================================================
    モバイル調整・モーション軽減設定
    ========================================================================== */
 @media (max-width: 768px) {
@@ -761,6 +2121,16 @@
   .ee-sheep-walker {
     width: 44px;
     height: 32px;
+  }
+
+  .ee-frog-stage {
+    bottom: 19px;
+    height: 42px;
+  }
+
+  .ee-frog-hop-x {
+    width: 24px;
+    height: 19px;
   }
 
   .ee-corner-sheep {
@@ -775,32 +2145,76 @@
     text-align: center;
     font-size: 0.74rem;
   }
+
+  .ee-jsbar-stage {
+    right: 12px;
+    bottom: calc(68px + env(safe-area-inset-bottom));
+    width: 74px;
+    height: 68px;
+  }
+
+  .ee-jazz-notes {
+    right: 14px;
+    bottom: calc(68px + env(safe-area-inset-bottom));
+  }
+
+  .ee-watanabe-eyes {
+    right: 14px;
+    bottom: calc(68px + env(safe-area-inset-bottom));
+    width: 82px;
+    height: 38px;
+  }
+
+  .ee-crow-flight {
+    width: 64px;
+    height: 40px;
+  }
+
+  .ee-elevator-panel {
+    top: 64px;
+    right: 12px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .ee-kafka-fish-sway,
   .ee-sheep-bob,
   .ee-sheep-leg--a,
-  .ee-sheep-leg--b {
+  .ee-sheep-leg--b,
+  .ee-sputnik-core,
+  .ee-snow-dot,
+  .ee-crow-wing-front,
+  .ee-crow-wing-back,
+  .ee-donut-steam,
+  #bookshelf.ee-quake-tremor {
     animation: none !important;
   }
 
-  .ee-kafka-fish-fall {
+  .ee-kafka-fish-fall,
+  .ee-snow-fall {
     animation-duration: 1.4s !important;
   }
 
   .ee-well-overlay,
-  .ee-search-well-shaft {
+  .ee-search-well-shaft,
+  .ee-tsukuru-veil,
+  .ee-inklings-canal,
+  .ee-iron-steam .ee-steam-plume {
     animation-duration: 1.8s !important;
   }
 
   .ee-sheep-walker,
-  .ee-corner-sheep {
+  .ee-corner-sheep,
+  .ee-sputnik-dot,
+  .ee-crow-flight,
+  .ee-jsbar-stage,
+  .ee-air-chrysalis {
     animation-duration: 1.8s !important;
   }
 
   .ee-detached-book-shadow,
-  .ee-detached-cat-shadow {
+  .ee-detached-cat-shadow,
+  .book-spine.ee-elephant-fading {
     animation-duration: 2.2s !important;
   }
 }
