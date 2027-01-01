@@ -7,6 +7,7 @@
 
   const STORAGE_KEYS = {
     readingStatus: 'murakami_bookshelf_reading_status_v1',
+    notes: 'murakami_bookshelf_notes',
     soundEnabled: 'murakami_bookshelf_sound_v1',
     wantLayout: 'murakami_bookshelf_want_layout_v1',
     theme: 'murakami_bookshelf_theme_v1',
@@ -76,13 +77,13 @@
   const randomBookLabelEl = document.getElementById('random-book-label');
   const soundToggleBtn = document.getElementById('sound-toggle-btn');
   const soundToggleLabelEl = document.getElementById('sound-toggle-label');
+  const backupOpenBtn = document.getElementById('backup-open-btn');
   const themeToggleBtn = document.getElementById('theme-toggle-btn');
   const themeToggleIconEl = document.getElementById('theme-toggle-icon');
   const themeToggleLabelEl = document.getElementById('theme-toggle-label');
   const mobileThemeBtn = document.getElementById('mobile-theme-btn');
   const mobileThemeIconEl = document.getElementById('mobile-theme-icon');
   const mobileDrawerToggleBtn = document.getElementById('mobile-drawer-toggle');
-  const mobileFilterBadgeEl = document.getElementById('mobile-filter-badge');
   const controlDrawerEl = document.getElementById('control-drawer');
   const mobileFabWrapEl = document.getElementById('mobile-fab-wrap');
   const fabEraBtn = document.getElementById('fab-era-btn');
@@ -113,6 +114,9 @@
   const stampReadBtn = document.getElementById('stamp-read-btn');
   const stampWantBtn = document.getElementById('stamp-want-btn');
   const stampHintEl = document.getElementById('stamp-hint');
+  const modalNoteInputEl = document.getElementById('modal-note-input');
+  const noteSaveStatusEl = document.getElementById('note-save-status');
+  const noteClearBtn = document.getElementById('note-clear-btn');
   const modalPrevBtn = document.getElementById('modal-prev');
   const modalNextBtn = document.getElementById('modal-next');
   const modalPrevTitleEl = document.getElementById('modal-prev-title');
@@ -127,6 +131,14 @@
   const lookupPublisherTextEl = document.getElementById('lookup-publisher-text');
   const lookupNdlEl = document.getElementById('lookup-ndl');
 
+  // JSONバックアップ（記録の保存・復元）モーダル要素
+  const backupModalEl = document.getElementById('backup-modal');
+  const backupCloseBtn = document.getElementById('backup-close-btn');
+  const backupSummaryEl = document.getElementById('backup-summary');
+  const backupExportBtn = document.getElementById('backup-export-btn');
+  const backupFileInputEl = document.getElementById('backup-file-input');
+  const backupFeedbackEl = document.getElementById('backup-feedback');
+
   // ==================== データ初期化 ====================
   window.MURAKAMI_BOOKS = window.MURAKAMI_BOOKS || [];
   const allBooks = window.MURAKAMI_BOOKS.map(function (book, idx) {
@@ -138,6 +150,12 @@
     .map(function (entry) {
       return entry.book;
     });
+
+  const validBookIds = new Set(
+    allBooks.map(function (book) {
+      return book.id;
+    })
+  );
 
   // 各年代内の「全○冊中 ○冊目」表示用インデックス
   const eraMetaMap = new Map();
@@ -168,6 +186,32 @@
   function saveReadingStatus(statusMap) {
     try {
       window.localStorage.setItem(STORAGE_KEYS.readingStatus, JSON.stringify(statusMap));
+    } catch (_err) {
+      // ストレージ制限環境では黙って続行
+    }
+  }
+
+  function loadNotes() {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEYS.notes);
+      const parsed = raw ? JSON.parse(raw) : {};
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
+      const cleaned = {};
+      Object.keys(parsed).forEach(function (id) {
+        const val = parsed[id];
+        if (typeof val === 'string' && val.trim() !== '') {
+          cleaned[id] = val;
+        }
+      });
+      return cleaned;
+    } catch (_err) {
+      return {};
+    }
+  }
+
+  function saveNotes(notesMap) {
+    try {
+      window.localStorage.setItem(STORAGE_KEYS.notes, JSON.stringify(notesMap));
     } catch (_err) {
       // ストレージ制限環境では黙って続行
     }
@@ -420,6 +464,9 @@
     filteredBooks: allBooks.slice(),
     modalBooks: [],
     readingStatus: loadReadingStatus(),
+    notes: loadNotes(),
+    noteSaveTimer: null,
+    notePendingBookId: null,
     soundEnabled: loadSoundPreference(),
     theme: loadThemePreference(), // 'day' | 'night'
     currentModalIndex: -1,
@@ -491,7 +538,8 @@
   function updateMobileFabVisibility() {
     if (!mobileFabWrapEl) return;
     const scrollY = window.scrollY || window.pageYOffset || 0;
-    const shouldShow = isMobileViewport() && scrollY > 260 && modalEl.hidden;
+    const backupClosed = !backupModalEl || backupModalEl.hidden;
+    const shouldShow = isMobileViewport() && scrollY > 260 && modalEl.hidden && backupClosed;
     mobileFabWrapEl.classList.toggle('is-visible', shouldShow);
     mobileFabWrapEl.setAttribute('aria-hidden', String(!shouldShow));
     if (!shouldShow && state.fabMenuOpen) {
@@ -737,6 +785,20 @@
   }
 
   // ==================== 統計カウント・UI同期 ====================
+  function hasNote(bookId) {
+    if (!bookId) return false;
+    const val = state.notes[bookId];
+    return typeof val === 'string' && val.trim() !== '';
+  }
+
+  function getNoteCount() {
+    let count = 0;
+    allBooks.forEach(function (b) {
+      if (hasNote(b.id)) count += 1;
+    });
+    return count;
+  }
+
   function getReadingCounts() {
     let readCount = 0;
     let wantCount = 0;
@@ -745,7 +807,7 @@
       if (st === 'read') readCount += 1;
       else if (st === 'want') wantCount += 1;
     });
-    return { readCount: readCount, wantCount: wantCount };
+    return { readCount: readCount, wantCount: wantCount, noteCount: getNoteCount() };
   }
 
   function syncReadingCountsAndButtons() {
@@ -766,14 +828,10 @@
       btn.setAttribute('aria-pressed', String(state.status === 'want'));
     });
 
-    // スマホのフィルター開閉ボタンに適用中バッジを表示
-    if (mobileFilterBadgeEl) {
-      let activeDrawerFilters = 0;
-      if (state.status !== 'all') activeDrawerFilters += 1;
-      if (state.subGenre !== 'all') activeDrawerFilters += 1;
-      if (state.viewMode !== 'shelf') activeDrawerFilters += 1;
-      mobileFilterBadgeEl.textContent = String(activeDrawerFilters);
-      mobileFilterBadgeEl.hidden = activeDrawerFilters === 0;
+    // スマホの「絞り込み」ボタンは数字を出さず、適用中のみ枠線・背景を控えめにハイライト
+    if (mobileDrawerToggleBtn) {
+      const hasActiveDrawerFilter = state.status !== 'all' || state.subGenre !== 'all';
+      mobileDrawerToggleBtn.classList.toggle('has-active-filters', hasActiveDrawerFilter);
     }
 
     // 読書ステータスフィルターボタンの件数・アクティブ状態を更新
@@ -919,6 +977,7 @@
           book.category,
           book.year,
           book.desc,
+          state.notes[book.id] || '',
         ].join(' ')
       );
       return haystack.indexOf(normalizedQuery) !== -1;
@@ -979,6 +1038,7 @@
     const st = state.readingStatus[book.id] || '';
     const isRead = st === 'read';
     const isWant = st === 'want';
+    const isNoted = hasNote(book.id);
     const isPulled = state.pulledBookId === book.id;
 
     btn.type = 'button';
@@ -992,6 +1052,7 @@
       (visuals.isSlim ? ' is-slim' : '') +
       (isRead ? ' is-read' : '') +
       (isWant ? ' is-want' : '') +
+      (isNoted ? ' is-noted' : '') +
       (isPulled ? ' is-pulled' : '');
     btn.dataset.bookId = book.id;
     btn.setAttribute(
@@ -1002,6 +1063,7 @@
         '年 / ' +
         book.category +
         (isRead ? ' / 読了' : isWant ? ' / 読みたい' : '') +
+        (isNoted ? ' / メモあり' : '') +
         '）の本を棚から引き抜いて開く'
     );
 
@@ -1046,10 +1108,15 @@
     yearEl.className = 'spine-year';
     yearEl.textContent = String(book.year);
 
+    const noteMark = document.createElement('span');
+    noteMark.className = 'spine-note-mark';
+    noteMark.setAttribute('aria-hidden', 'true');
+
     btn.appendChild(ribbon);
     btn.appendChild(wantTab);
     btn.appendChild(topBand);
     btn.appendChild(titleWrap);
+    btn.appendChild(noteMark);
     btn.appendChild(yearEl);
 
     // ホバー演出・吹き出しは精密ポインタ端末（マウス）のみに限定しスマホの1タップ開閉を保証
@@ -1249,6 +1316,12 @@
       const st = state.readingStatus[book.id] || '';
       updateTimelineStatusPill(statusPill, st);
       statusSlot.appendChild(statusPill);
+
+      const notePill = document.createElement('span');
+      notePill.className = 'timeline-note-pill';
+      notePill.textContent = 'メモあり';
+      notePill.hidden = !hasNote(book.id);
+      statusSlot.appendChild(notePill);
 
       btn.appendChild(swatch);
       btn.appendChild(yearEl);
@@ -1638,6 +1711,316 @@
     updateReadingStampUI(book);
   }
 
+  // ==================== 一言読書メモ（自動保存・即時フラッシュ・UI同期） ====================
+  function syncNoteIndicators(bookId) {
+    const noted = hasNote(bookId);
+
+    const spineEl = findSpineByBookId(bookId);
+    if (spineEl) {
+      spineEl.classList.toggle('is-noted', noted);
+    }
+
+    const listBtn = findTimelineBtnByBookId(bookId);
+    if (listBtn) {
+      const notePill = listBtn.querySelector('.timeline-note-pill');
+      if (notePill) notePill.hidden = !noted;
+    }
+
+    // 検索キーワードが入力されている場合は、メモ更新後の検索結果を閉じる際に反映する
+    if (state.query.trim() !== '') {
+      state.needsRerenderOnClose = true;
+    }
+  }
+
+  function saveNoteForBook(bookId, rawValue) {
+    if (!bookId) return;
+    const text = typeof rawValue === 'string' ? rawValue : '';
+    const prev = state.notes[bookId] || '';
+
+    if (text.trim() === '') {
+      if (Object.prototype.hasOwnProperty.call(state.notes, bookId)) {
+        delete state.notes[bookId];
+        saveNotes(state.notes);
+      }
+    } else if (text !== prev) {
+      state.notes[bookId] = text;
+      saveNotes(state.notes);
+    }
+
+    syncNoteIndicators(bookId);
+  }
+
+  function updateNoteEditorUI(book) {
+    if (!modalNoteInputEl) return;
+    const saved = (book && state.notes[book.id]) || '';
+    modalNoteInputEl.value = saved;
+    if (noteClearBtn) {
+      noteClearBtn.hidden = saved.length === 0;
+    }
+    if (noteSaveStatusEl) {
+      noteSaveStatusEl.textContent = hasNote(book && book.id) ? '保存済み' : '';
+    }
+  }
+
+  function flushPendingNoteSave() {
+    if (state.noteSaveTimer) {
+      window.clearTimeout(state.noteSaveTimer);
+      state.noteSaveTimer = null;
+    }
+
+    const currentBook =
+      state.currentModalIndex >= 0 ? state.modalBooks[state.currentModalIndex] : null;
+    const targetBookId = state.notePendingBookId || (currentBook ? currentBook.id : null);
+    state.notePendingBookId = null;
+
+    if (!targetBookId || !modalNoteInputEl || modalEl.hidden) return;
+
+    saveNoteForBook(targetBookId, modalNoteInputEl.value);
+    if (noteSaveStatusEl) {
+      noteSaveStatusEl.textContent = hasNote(targetBookId) ? '保存済み' : '';
+    }
+  }
+
+  // ==================== JSONバックアップ（エクスポート／インポート） ====================
+  function updateBackupSummary() {
+    if (!backupSummaryEl) return;
+    const counts = getReadingCounts();
+    backupSummaryEl.textContent =
+      '読了：' +
+      counts.readCount +
+      '冊 ／ 読みたい：' +
+      counts.wantCount +
+      '冊 ／ メモ：' +
+      counts.noteCount +
+      '件';
+  }
+
+  function showBackupFeedback(message, isError) {
+    if (!backupFeedbackEl) return;
+    backupFeedbackEl.textContent = message;
+    backupFeedbackEl.classList.toggle('is-error', Boolean(isError));
+    backupFeedbackEl.classList.toggle('is-success', !isError);
+    backupFeedbackEl.hidden = false;
+  }
+
+  function clearBackupFeedback() {
+    if (!backupFeedbackEl) return;
+    backupFeedbackEl.textContent = '';
+    backupFeedbackEl.classList.remove('is-error', 'is-success');
+    backupFeedbackEl.hidden = true;
+  }
+
+  function openBackupModal() {
+    if (!backupModalEl) return;
+    flushPendingNoteSave();
+    if (isMobileViewport() && state.drawerOpen) setDrawerOpen(false);
+    setFabMenuOpen(false);
+    hideTooltip();
+
+    updateBackupSummary();
+    clearBackupFeedback();
+    lockBodyScroll();
+
+    backupModalEl.hidden = false;
+    backupModalEl.setAttribute('aria-hidden', 'false');
+    updateMobileFabVisibility();
+
+    window.requestAnimationFrame(function () {
+      backupModalEl.classList.add('is-visible');
+      if (backupCloseBtn) backupCloseBtn.focus({ preventScroll: true });
+    });
+  }
+
+  function closeBackupModal() {
+    if (!backupModalEl || backupModalEl.hidden) return;
+    backupModalEl.classList.remove('is-visible');
+    backupModalEl.setAttribute('aria-hidden', 'true');
+
+    const savedY = state.lockedScrollY;
+    const delay = prefersReducedMotion() ? 0 : 220;
+    unlockBodyScroll();
+
+    window.setTimeout(function () {
+      backupModalEl.hidden = true;
+      updateMobileFabVisibility();
+      if (backupOpenBtn && document.body.contains(backupOpenBtn)) {
+        backupOpenBtn.focus({ preventScroll: true });
+      }
+      restoreScrollInstant(savedY);
+    }, delay);
+  }
+
+  function formatDateStamp(dateObj) {
+    const y = dateObj.getFullYear();
+    const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+    const d = String(dateObj.getDate()).padStart(2, '0');
+    return y + '-' + m + '-' + d;
+  }
+
+  function exportBackupJson() {
+    flushPendingNoteSave();
+
+    const now = new Date();
+    const payload = {
+      app: 'murakami-bookshelf',
+      version: 1,
+      exportedAt: now.toISOString(),
+      statuses: Object.assign({}, state.readingStatus),
+      notes: Object.assign({}, state.notes),
+    };
+
+    try {
+      const jsonText = JSON.stringify(payload, null, 2);
+      const blob = new Blob([jsonText], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const filename = 'murakami-bookshelf-backup-' + formatDateStamp(now) + '.json';
+
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      window.setTimeout(function () {
+        URL.revokeObjectURL(url);
+      }, 1000);
+
+      showBackupFeedback('バックアップファイル（' + filename + '）を保存しました。', false);
+    } catch (_err) {
+      showBackupFeedback('バックアップファイルの作成に失敗しました。', true);
+    }
+  }
+
+  function isPlainObject(val) {
+    return Boolean(val) && typeof val === 'object' && !Array.isArray(val);
+  }
+
+  function parseAndValidateBackup(rawText) {
+    let parsed;
+    try {
+      parsed = JSON.parse(rawText);
+    } catch (_err) {
+      return {
+        ok: false,
+        error: 'JSONファイルの形式が正しくありません。ファイル内容をご確認ください。',
+      };
+    }
+
+    if (!isPlainObject(parsed)) {
+      return {
+        ok: false,
+        error: 'バックアップデータの形式が不正です（オブジェクト形式が必要です）。',
+      };
+    }
+
+    if (parsed.app !== undefined && parsed.app !== 'murakami-bookshelf') {
+      return {
+        ok: false,
+        error: 'このファイルは「村上春樹 全著作年表」のバックアップファイルではありません。',
+      };
+    }
+
+    const hasStatusesField = Object.prototype.hasOwnProperty.call(parsed, 'statuses');
+    const hasNotesField = Object.prototype.hasOwnProperty.call(parsed, 'notes');
+    if (!hasStatusesField && !hasNotesField) {
+      return {
+        ok: false,
+        error: '読書ステータスまたはメモのデータが見つかりませんでした。',
+      };
+    }
+
+    if (hasStatusesField && !isPlainObject(parsed.statuses)) {
+      return { ok: false, error: 'ステータスデータ（statuses）の形式が不正です。' };
+    }
+    if (hasNotesField && !isPlainObject(parsed.notes)) {
+      return { ok: false, error: 'メモデータ（notes）の形式が不正です。' };
+    }
+
+    const cleanStatuses = {};
+    if (hasStatusesField) {
+      Object.keys(parsed.statuses).forEach(function (id) {
+        const st = parsed.statuses[id];
+        if (validBookIds.has(id) && (st === 'read' || st === 'want')) {
+          cleanStatuses[id] = st;
+        }
+      });
+    }
+
+    const cleanNotes = {};
+    if (hasNotesField) {
+      Object.keys(parsed.notes).forEach(function (id) {
+        const noteVal = parsed.notes[id];
+        if (validBookIds.has(id) && typeof noteVal === 'string' && noteVal.trim() !== '') {
+          cleanNotes[id] = noteVal;
+        }
+      });
+    }
+
+    return {
+      ok: true,
+      statuses: cleanStatuses,
+      notes: cleanNotes,
+      statusCount: Object.keys(cleanStatuses).length,
+      noteCount: Object.keys(cleanNotes).length,
+    };
+  }
+
+  function getSelectedImportMode() {
+    const checked = document.querySelector('input[name="backup-import-mode"]:checked');
+    return checked && checked.value === 'overwrite' ? 'overwrite' : 'merge';
+  }
+
+  function applyImportedBackup(validated, mode) {
+    if (mode === 'overwrite') {
+      state.readingStatus = Object.assign({}, validated.statuses);
+      state.notes = Object.assign({}, validated.notes);
+    } else {
+      state.readingStatus = Object.assign({}, state.readingStatus, validated.statuses);
+      state.notes = Object.assign({}, state.notes, validated.notes);
+    }
+
+    saveReadingStatus(state.readingStatus);
+    saveNotes(state.notes);
+    renderCurrentView();
+    updateBackupSummary();
+
+    const modeLabel = mode === 'overwrite' ? 'すべて上書き' : '統合（マージ）';
+    showBackupFeedback(
+      '「' +
+        modeLabel +
+        '」で復元しました（読み込み：ステータス ' +
+        validated.statusCount +
+        '件・メモ ' +
+        validated.noteCount +
+        '件）。',
+      false
+    );
+  }
+
+  function handleBackupFileSelect(event) {
+    const input = event.target;
+    const file = input && input.files && input.files[0];
+    if (!file) return;
+
+    const mode = getSelectedImportMode();
+    const reader = new FileReader();
+    reader.onload = function () {
+      const result = parseAndValidateBackup(String(reader.result || ''));
+      if (!result.ok) {
+        showBackupFeedback(result.error, true);
+        return;
+      }
+      applyImportedBackup(result, mode);
+    };
+    reader.onerror = function () {
+      showBackupFeedback('ファイルの読み込みに失敗しました。', true);
+    };
+    reader.readAsText(file, 'utf-8');
+
+    // 同じファイルを連続選択しても change イベントが発火するようクリア
+    input.value = '';
+  }
+
   /**
    * 外部検索用にタイトルの補助表記を軽く整形
    */
@@ -1737,6 +2120,7 @@
     modalCounterEl.textContent = index + 1 + ' / ' + total;
     modalDescEl.textContent = book.desc || '';
     updateReadingStampUI(book);
+    updateNoteEditorUI(book);
     updateExternalLookupLinks(book);
 
     const prevBook = index > 0 ? state.modalBooks[index - 1] : null;
@@ -1783,6 +2167,7 @@
 
   function closeModal() {
     if (modalEl.hidden) return;
+    flushPendingNoteSave();
     modalEl.classList.remove('is-visible');
     modalEl.setAttribute('aria-hidden', 'true');
 
@@ -1843,6 +2228,7 @@
     const nextIndex = state.currentModalIndex + delta;
     if (nextIndex < 0 || nextIndex >= state.modalBooks.length) return;
 
+    flushPendingNoteSave();
     const turnClass = delta > 0 ? 'is-turn-next' : 'is-turn-prev';
     SoundFX.playPageTurn();
 
@@ -2049,6 +2435,93 @@
     if (state.soundEnabled) SoundFX.playHover();
   });
 
+  // JSONバックアップモーダル操作
+  if (backupOpenBtn) {
+    backupOpenBtn.addEventListener('click', openBackupModal);
+  }
+  if (backupCloseBtn) {
+    backupCloseBtn.addEventListener('click', closeBackupModal);
+  }
+  if (backupModalEl) {
+    backupModalEl.addEventListener('click', function (event) {
+      if (event.target && event.target.dataset && event.target.dataset.closeBackup === 'true') {
+        closeBackupModal();
+      }
+    });
+    backupModalEl.addEventListener(
+      'touchmove',
+      function (event) {
+        if (backupModalEl.hidden) return;
+        const target = event.target;
+        if (target && typeof target.closest === 'function' && target.closest('.backup-dialog')) {
+          return;
+        }
+        if (
+          target === backupModalEl ||
+          (target && target.dataset && target.dataset.closeBackup === 'true')
+        ) {
+          event.preventDefault();
+        }
+      },
+      { passive: false }
+    );
+  }
+  if (backupExportBtn) {
+    backupExportBtn.addEventListener('click', exportBackupJson);
+  }
+  if (backupFileInputEl) {
+    backupFileInputEl.addEventListener('change', handleBackupFileSelect);
+  }
+
+  // 一言読書メモ（400msデバウンス自動保存・blur時即時フラッシュ・クリア）
+  if (modalNoteInputEl) {
+    modalNoteInputEl.addEventListener('input', function () {
+      const book =
+        state.currentModalIndex >= 0 ? state.modalBooks[state.currentModalIndex] : null;
+      if (!book) return;
+
+      const val = modalNoteInputEl.value;
+      if (noteClearBtn) noteClearBtn.hidden = val.length === 0;
+      if (noteSaveStatusEl) noteSaveStatusEl.textContent = '保存中…';
+
+      state.notePendingBookId = book.id;
+      window.clearTimeout(state.noteSaveTimer);
+      state.noteSaveTimer = window.setTimeout(function () {
+        state.noteSaveTimer = null;
+        state.notePendingBookId = null;
+        saveNoteForBook(book.id, modalNoteInputEl.value);
+        if (noteSaveStatusEl) {
+          noteSaveStatusEl.textContent = hasNote(book.id) ? '保存済み' : '';
+        }
+      }, 400);
+    });
+
+    modalNoteInputEl.addEventListener('blur', function () {
+      flushPendingNoteSave();
+    });
+  }
+
+  if (noteClearBtn) {
+    noteClearBtn.addEventListener('click', function () {
+      const book =
+        state.currentModalIndex >= 0 ? state.modalBooks[state.currentModalIndex] : null;
+      if (!book || !modalNoteInputEl) return;
+
+      if (state.noteSaveTimer) {
+        window.clearTimeout(state.noteSaveTimer);
+        state.noteSaveTimer = null;
+      }
+      state.notePendingBookId = null;
+      modalNoteInputEl.value = '';
+      noteClearBtn.hidden = true;
+      saveNoteForBook(book.id, '');
+      if (noteSaveStatusEl) noteSaveStatusEl.textContent = '削除しました';
+      modalNoteInputEl.focus({ preventScroll: true });
+    });
+  }
+
+  window.addEventListener('pagehide', flushPendingNoteSave);
+
   // テーマ切替（PCヘッダー＆スマホ常時バー共通）
   [themeToggleBtn, mobileThemeBtn].forEach(function (btn) {
     if (!btn) return;
@@ -2069,18 +2542,19 @@
     }
   });
 
-  // モーダル暗い背景上でのタッチスクロール伝播を防止（モーダル内部の縦スクロールは妨げない）
+  // モーダル暗い背景を直接触ったときだけ背面スクロールを抑止（本文スクロール領域には一切 preventDefault しない）
   modalEl.addEventListener(
     'touchmove',
     function (event) {
       if (modalEl.hidden) return;
       const target = event.target;
-      const scrollable =
-        target && typeof target.closest === 'function'
-          ? target.closest('.open-book-spread, .spread-page')
-          : null;
-      const canScrollInside = scrollable && scrollable.scrollHeight > scrollable.clientHeight + 1;
-      if (!canScrollInside) {
+      if (target && typeof target.closest === 'function' && target.closest('.open-book-spread')) {
+        return;
+      }
+      if (
+        target === modalEl ||
+        (target && target.dataset && target.dataset.closeModal === 'true')
+      ) {
         event.preventDefault();
       }
     },
@@ -2114,6 +2588,11 @@
       'touchstart',
       function (event) {
         if (modalEl.hidden || !event.touches || event.touches.length !== 1) return;
+        const target = event.target;
+        if (target && typeof target.closest === 'function' && target.closest('textarea, input')) {
+          tracking = false;
+          return;
+        }
         touchStartX = event.touches[0].clientX;
         touchStartY = event.touches[0].clientY;
         tracking = true;
@@ -2138,6 +2617,14 @@
             navigateModal(-1); // 右スワイプ：前の本
           }
         }
+      },
+      { passive: true }
+    );
+
+    openBookShellEl.addEventListener(
+      'touchcancel',
+      function () {
+        tracking = false;
       },
       { passive: true }
     );
@@ -2176,14 +2663,41 @@
 
   // キーボード操作
   document.addEventListener('keydown', function (event) {
+    if (backupModalEl && !backupModalEl.hidden) {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeBackupModal();
+      }
+      return;
+    }
+
     if (modalEl.hidden) return;
+
+    const targetTag = event.target && event.target.tagName ? event.target.tagName.toUpperCase() : '';
+    const activeTag =
+      document.activeElement && document.activeElement.tagName
+        ? document.activeElement.tagName.toUpperCase()
+        : '';
+    const isEditingField =
+      targetTag === 'TEXTAREA' ||
+      targetTag === 'INPUT' ||
+      activeTag === 'TEXTAREA' ||
+      activeTag === 'INPUT';
+
     if (event.key === 'Escape') {
       event.preventDefault();
-      closeModal();
+      flushPendingNoteSave();
+      if (isEditingField && document.activeElement && typeof document.activeElement.blur === 'function') {
+        document.activeElement.blur();
+      } else {
+        closeModal();
+      }
     } else if (event.key === 'ArrowLeft') {
+      if (isEditingField) return;
       event.preventDefault();
       navigateModal(-1);
     } else if (event.key === 'ArrowRight') {
+      if (isEditingField) return;
       event.preventDefault();
       navigateModal(1);
     }

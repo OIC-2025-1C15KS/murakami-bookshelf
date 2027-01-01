@@ -872,6 +872,49 @@ body.modal-open {
   opacity: 1;
 }
 
+.action-btn--backup {
+  color: var(--ink-secondary);
+  background: rgba(255, 251, 243, 0.85);
+  border: 1px solid rgba(120, 90, 56, 0.34);
+}
+
+.action-btn--backup:hover {
+  border-color: var(--brass-dark);
+  color: var(--ink-primary);
+  background: #fffcf5;
+}
+
+/* 純CSSの小さな保存箱／アーカイブアイコン */
+.action-icon-backup {
+  position: relative;
+  width: 13px;
+  height: 12px;
+  border: 1.5px solid currentColor;
+  border-radius: 2px;
+  display: inline-block;
+}
+
+.action-icon-backup::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  right: 2px;
+  height: 1.5px;
+  background: currentColor;
+}
+
+.action-icon-backup::after {
+  content: "";
+  position: absolute;
+  bottom: 2px;
+  left: 3px;
+  right: 3px;
+  height: 1.5px;
+  background: currentColor;
+  opacity: 0.72;
+}
+
 /* 年代ジャンプナビ */
 .era-jump-nav {
   display: flex;
@@ -1432,6 +1475,40 @@ body.modal-open {
   transform: translateY(0);
 }
 
+/* メモ保存済み本の控えめな小さなノートマーク（スピン・付箋と重ならない右下配置） */
+.spine-note-mark {
+  position: absolute;
+  bottom: 23px;
+  right: 3px;
+  z-index: 4;
+  width: 7px;
+  height: 8px;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.7);
+  transition: opacity 0.2s ease, transform 0.22s var(--ease-smooth);
+  background: linear-gradient(135deg, #fbf3df 0%, #e4cf9c 100%);
+  border-radius: 1px;
+  clip-path: polygon(0 0, 62% 0, 100% 34%, 100% 100%, 0 100%);
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.55));
+}
+
+.book-spine.is-light-cover .spine-note-mark {
+  background: linear-gradient(135deg, #73502b 0%, #4b3118 100%);
+}
+
+.book-spine.is-slim .spine-note-mark {
+  bottom: 20px;
+  right: 2px;
+  width: 6px;
+  height: 7px;
+}
+
+.book-spine.is-noted .spine-note-mark {
+  opacity: 0.92;
+  transform: scale(1);
+}
+
 /* 上部装飾バンド */
 .spine-band {
   position: relative;
@@ -1655,7 +1732,8 @@ body.modal-open {
 .book-spine.is-pulled .spine-title-wrap,
 .book-spine.is-pulled .spine-year,
 .book-spine.is-pulled .spine-ribbon,
-.book-spine.is-pulled .spine-want-tab {
+.book-spine.is-pulled .spine-want-tab,
+.book-spine.is-pulled .spine-note-mark {
   opacity: 0;
 }
 
@@ -1894,6 +1972,24 @@ body.modal-open {
   display: flex;
   align-items: center;
   justify-content: flex-end;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+
+.timeline-note-pill {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  padding: 0.14rem 0.48rem;
+  border-radius: 4px;
+  color: #6b4e24;
+  background: rgba(183, 141, 75, 0.16);
+  border: 1px solid rgba(133, 97, 44, 0.34);
+  white-space: nowrap;
+}
+
+.timeline-note-pill[hidden] {
+  display: none;
 }
 
 .timeline-status-pill {
@@ -2022,7 +2118,7 @@ body.modal-open {
   z-index: 1;
   width: 100%;
   max-width: 890px;
-  max-height: min(90vh, 690px);
+  max-height: min(92vh, 750px);
   padding: 9px 11px 11px;
   border-radius: 10px;
   background-color: var(--cover-bg, #3b4d61);
@@ -2123,8 +2219,8 @@ body.modal-open {
   position: relative;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  min-height: 520px;
-  max-height: calc(min(90vh, 690px) - 20px);
+  min-height: 540px;
+  max-height: calc(min(92vh, 750px) - 20px);
   border-radius: 5px;
   background: var(--paper-page);
   box-shadow:
@@ -2535,6 +2631,100 @@ body.modal-open {
   color: var(--ink-muted);
 }
 
+/* 便箋・罫線ノート風の一言読書メモ */
+.reading-note-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.38rem;
+}
+
+.reading-note-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.reading-note-label {
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--ink-secondary);
+}
+
+.reading-note-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.note-save-status {
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+  min-height: 1em;
+}
+
+.note-clear-btn {
+  appearance: none;
+  font-family: var(--font-serif);
+  font-size: 0.7rem;
+  color: var(--ink-muted);
+  background: transparent;
+  border: 1px solid rgba(133, 97, 44, 0.28);
+  border-radius: 4px;
+  padding: 0.06rem 0.44rem;
+  cursor: pointer;
+  transition: color 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.note-clear-btn:hover {
+  color: #8f222a;
+  border-color: rgba(143, 34, 42, 0.5);
+  background: rgba(143, 34, 42, 0.06);
+}
+
+.note-clear-btn[hidden] {
+  display: none;
+}
+
+.reading-note-textarea {
+  width: 100%;
+  min-height: 82px;
+  resize: vertical;
+  font-family: var(--font-serif);
+  font-size: 0.875rem;
+  line-height: 26px;
+  color: var(--ink-primary);
+  padding: 0.22rem 0.65rem;
+  border-radius: 5px;
+  border: 1px solid rgba(133, 97, 44, 0.3);
+  background-color: rgba(255, 252, 245, 0.76);
+  /* 便箋・罫線ノート風の繊細な横罫線 */
+  background-image: repeating-linear-gradient(
+    180deg,
+    transparent 0px,
+    transparent 25px,
+    rgba(133, 97, 44, 0.15) 25px,
+    rgba(133, 97, 44, 0.15) 26px
+  );
+  background-position: 0 3px;
+  background-attachment: local;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.reading-note-textarea::placeholder {
+  color: var(--ink-muted);
+  opacity: 0.78;
+}
+
+.reading-note-textarea:focus {
+  outline: none;
+  border-color: var(--brass-dark);
+  background-color: rgba(255, 253, 248, 0.94);
+  box-shadow: 0 0 0 3px rgba(183, 141, 75, 0.18);
+}
+
 /* ページめくりナビゲーション */
 .spread-nav {
   display: grid;
@@ -2707,6 +2897,229 @@ body.modal-open {
 }
 
 /* =========================================================
+   記録の保存・復元（JSONバックアップ）ダイアログ
+   ========================================================= */
+.backup-modal-overlay {
+  z-index: 110;
+}
+
+.backup-dialog {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 520px;
+  max-height: 90dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 10px;
+  padding: 1.65rem 1.75rem 1.55rem;
+  background-color: var(--paper-page);
+  background-image:
+    radial-gradient(ellipse at top right, rgba(217, 184, 124, 0.16), transparent 55%),
+    repeating-linear-gradient(0deg, rgba(95, 70, 45, 0.014) 0 1px, transparent 1px 4px);
+  border: 1px solid rgba(133, 97, 44, 0.45);
+  box-shadow:
+    0 28px 60px rgba(10, 5, 2, 0.52),
+    inset 0 0 0 4px rgba(248, 243, 232, 0.85),
+    inset 0 0 0 5px rgba(183, 141, 75, 0.22);
+  transform: translateY(14px) scale(0.97);
+  transition: transform 0.26s var(--ease-smooth);
+}
+
+.backup-modal-overlay.is-visible .backup-dialog {
+  transform: translateY(0) scale(1);
+}
+
+.backup-close-btn {
+  position: absolute;
+  top: 0.85rem;
+  right: 0.9rem;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(133, 97, 44, 0.34);
+  background: rgba(255, 251, 244, 0.9);
+  color: var(--ink-secondary);
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.backup-close-btn:hover {
+  background: var(--wood-mid);
+  color: #f8f1e4;
+  transform: rotate(90deg);
+}
+
+.backup-header {
+  padding-bottom: 0.9rem;
+  margin-bottom: 1.1rem;
+  border-bottom: 1px solid rgba(133, 97, 44, 0.24);
+}
+
+.backup-eyebrow {
+  margin: 0 0 0.2rem;
+  font-family: var(--font-display);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  color: var(--brass-dark);
+}
+
+.backup-title {
+  margin: 0 0 0.55rem;
+  font-size: 1.28rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--ink-primary);
+}
+
+.backup-summary {
+  margin: 0;
+  display: inline-block;
+  padding: 0.24rem 0.75rem;
+  border-radius: 999px;
+  background: rgba(183, 141, 75, 0.14);
+  border: 1px solid rgba(133, 97, 44, 0.28);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.backup-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.backup-block {
+  padding: 0.95rem 1.05rem;
+  border-radius: 7px;
+  background: rgba(255, 252, 245, 0.68);
+  border: 1px solid rgba(133, 97, 44, 0.22);
+}
+
+.backup-block-title {
+  margin: 0 0 0.35rem;
+  font-size: 0.86rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--ink-primary);
+}
+
+.backup-block-desc {
+  margin: 0 0 0.75rem;
+  font-size: 0.8rem;
+  line-height: 1.6;
+  color: var(--ink-muted);
+}
+
+.backup-primary-btn {
+  appearance: none;
+  width: 100%;
+  min-height: 42px;
+  font-family: var(--font-serif);
+  font-size: 0.86rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: #f9f2e4;
+  background: linear-gradient(180deg, #5c3921, #3b2212);
+  border: 1px solid #2b170b;
+  border-radius: 6px;
+  padding: 0.52rem 1rem;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(34, 18, 9, 0.22), inset 0 1px 0 rgba(232, 198, 136, 0.32);
+  transition: filter 0.18s ease, transform 0.18s ease;
+}
+
+.backup-primary-btn:hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+
+.backup-mode-group {
+  border: none;
+  margin: 0 0 0.85rem;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.backup-radio-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--ink-primary);
+  cursor: pointer;
+}
+
+.backup-radio-label input {
+  margin-top: 0.2rem;
+  accent-color: #5c3921;
+}
+
+.backup-radio-label small {
+  display: block;
+  margin-top: 0.1rem;
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+}
+
+.backup-file-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 42px;
+  padding: 0.48rem 1rem;
+  border-radius: 6px;
+  border: 1.5px dashed rgba(133, 97, 44, 0.52);
+  background: rgba(255, 253, 248, 0.84);
+  color: var(--ink-primary);
+  font-family: var(--font-serif);
+  font-size: 0.84rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.backup-file-btn:hover {
+  border-color: var(--brass-dark);
+  background: #fffdf8;
+}
+
+.backup-feedback {
+  margin: 0;
+  padding: 0.6rem 0.85rem;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  line-height: 1.55;
+}
+
+.backup-feedback[hidden] {
+  display: none;
+}
+
+.backup-feedback.is-success {
+  color: #1f4d36;
+  background: rgba(38, 108, 72, 0.12);
+  border: 1px solid rgba(38, 108, 72, 0.34);
+}
+
+.backup-feedback.is-error {
+  color: #8c1f29;
+  background: rgba(158, 34, 46, 0.11);
+  border: 1px solid rgba(158, 34, 46, 0.34);
+}
+
+/* =========================================================
    レスポンシブ対応（タブレット・スマートフォン）
    ========================================================= */
 @media (max-width: 900px) {
@@ -2843,6 +3256,12 @@ body.modal-open {
     white-space: nowrap;
   }
 
+  .mobile-drawer-toggle.has-active-filters {
+    border-color: rgba(139, 86, 40, 0.72);
+    background: rgba(244, 232, 208, 0.96);
+    color: #3f2414;
+  }
+
   .mobile-drawer-toggle[aria-expanded="true"] {
     color: #f9f2e4;
     background: linear-gradient(180deg, #4b2d1b, #311c10);
@@ -2857,24 +3276,6 @@ body.modal-open {
     display: inline-block;
     font-size: 0.74rem;
     transition: transform 0.2s ease;
-  }
-
-  .mobile-filter-badge {
-    display: inline-grid;
-    place-items: center;
-    min-width: 17px;
-    height: 17px;
-    padding: 0 4px;
-    border-radius: 999px;
-    background: #8f232d;
-    color: #fff6f6;
-    font-size: 0.65rem;
-    font-weight: 700;
-    line-height: 1;
-  }
-
-  .mobile-filter-badge[hidden] {
-    display: none;
   }
 
   /* カテゴリ絞り込み：1行の横スクロール可能チップバー（スクロールバー非表示） */
@@ -2974,6 +3375,10 @@ body.modal-open {
     display: grid;
     grid-template-columns: 1fr auto;
     gap: 0.45rem;
+  }
+
+  .action-btn--backup {
+    grid-column: 1 / -1;
   }
 
   .action-btn {
@@ -3119,6 +3524,7 @@ body.modal-open {
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
     overscroll-behavior: contain;
+    touch-action: pan-y;
     background: var(--paper-page);
     border-radius: 0;
     box-shadow: none;
@@ -3215,6 +3621,20 @@ body.modal-open {
     align-items: center;
     justify-content: center;
     font-size: 0.92rem;
+  }
+
+  /* iOS自動ズーム防止のためモバイルでは16pxに設定 */
+  .reading-note-textarea {
+    font-size: 16px;
+    line-height: 26px;
+    min-height: 86px;
+  }
+
+  .backup-dialog {
+    padding: 1.3rem 1.15rem 1.25rem;
+    border-radius: 12px;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
   }
 
   /* スマホ時はPC用のページ内ナビを隠し、最下部固定アクションバーを使う */
@@ -3611,10 +4031,17 @@ body.modal-open {
   box-shadow: 0 3px 12px rgba(0, 0, 0, 0.45), 0 0 12px rgba(255, 196, 110, 0.14);
 }
 
-[data-theme="night"] .action-btn--sound {
+[data-theme="night"] .action-btn--sound,
+[data-theme="night"] .action-btn--backup {
   color: #d6c5ac;
   background: rgba(45, 34, 25, 0.85);
   border-color: rgba(214, 177, 112, 0.32);
+}
+
+[data-theme="night"] .action-btn--backup:hover {
+  color: #f8ecd8;
+  border-color: rgba(226, 193, 130, 0.56);
+  background: rgba(64, 47, 34, 0.92);
 }
 
 [data-theme="night"] .action-btn--sound.is-sound-on {
@@ -3880,8 +4307,40 @@ body.modal-open {
   color: #5c4939;
 }
 
-[data-theme="night"] .stamp-panel-label {
+[data-theme="night"] .stamp-panel-label,
+[data-theme="night"] .reading-note-label {
   color: #4a3829;
+}
+
+[data-theme="night"] .note-save-status {
+  color: #6b5540;
+}
+
+[data-theme="night"] .note-clear-btn {
+  color: #5c4939;
+  border-color: rgba(124, 88, 36, 0.34);
+}
+
+[data-theme="night"] .reading-note-textarea {
+  color: #231810;
+  background-color: rgba(246, 238, 223, 0.72);
+  border-color: rgba(124, 88, 36, 0.34);
+  background-image: repeating-linear-gradient(
+    180deg,
+    transparent 0px,
+    transparent 25px,
+    rgba(124, 88, 36, 0.16) 25px,
+    rgba(124, 88, 36, 0.16) 26px
+  );
+}
+
+[data-theme="night"] .reading-note-textarea::placeholder {
+  color: #6f5b47;
+}
+
+[data-theme="night"] .reading-note-textarea:focus {
+  background-color: rgba(250, 243, 229, 0.92);
+  border-color: #7c5824;
 }
 
 [data-theme="night"] .reading-stamp-panel {
@@ -3995,6 +4454,86 @@ body.modal-open {
   color: #8b7964;
 }
 
+[data-theme="night"] .timeline-note-pill {
+  color: #e4c58a;
+  background: rgba(214, 177, 112, 0.18);
+  border-color: rgba(214, 177, 112, 0.38);
+}
+
+/* 夜モードの記録保存・復元ダイアログ */
+[data-theme="night"] .backup-dialog {
+  background-color: #231a14;
+  background-image:
+    radial-gradient(ellipse at top center, rgba(255, 206, 132, 0.14), transparent 58%),
+    linear-gradient(180deg, #271d16 0%, #1d1510 100%);
+  border-color: rgba(214, 177, 112, 0.42);
+  box-shadow:
+    0 32px 72px rgba(0, 0, 0, 0.78),
+    inset 0 0 0 4px rgba(32, 23, 17, 0.92),
+    inset 0 0 0 5px rgba(214, 177, 112, 0.18);
+}
+
+[data-theme="night"] .backup-close-btn {
+  background: rgba(45, 34, 25, 0.92);
+  border-color: rgba(214, 177, 112, 0.4);
+  color: #e6c688;
+}
+
+[data-theme="night"] .backup-header {
+  border-bottom-color: rgba(214, 177, 112, 0.22);
+}
+
+[data-theme="night"] .backup-title,
+[data-theme="night"] .backup-block-title,
+[data-theme="night"] .backup-radio-label {
+  color: #f2e7d3;
+}
+
+[data-theme="night"] .backup-summary {
+  color: #e8cfa0;
+  background: rgba(214, 177, 112, 0.16);
+  border-color: rgba(214, 177, 112, 0.34);
+}
+
+[data-theme="night"] .backup-block {
+  background: rgba(18, 13, 9, 0.52);
+  border-color: rgba(214, 177, 112, 0.22);
+}
+
+[data-theme="night"] .backup-block-desc,
+[data-theme="night"] .backup-radio-label small {
+  color: #b4a189;
+}
+
+[data-theme="night"] .backup-primary-btn {
+  color: #1f140b;
+  background: linear-gradient(180deg, #dfc084, #ba914e);
+  border-color: #e8cd96;
+}
+
+[data-theme="night"] .backup-file-btn {
+  background: rgba(38, 28, 21, 0.85);
+  border-color: rgba(214, 177, 112, 0.48);
+  color: #f2e7d3;
+}
+
+[data-theme="night"] .backup-file-btn:hover {
+  background: rgba(54, 40, 29, 0.94);
+  border-color: #e6c688;
+}
+
+[data-theme="night"] .backup-feedback.is-success {
+  color: #a9e4c3;
+  background: rgba(46, 134, 88, 0.22);
+  border-color: rgba(110, 198, 148, 0.44);
+}
+
+[data-theme="night"] .backup-feedback.is-error {
+  color: #f4b2b8;
+  background: rgba(176, 46, 58, 0.24);
+  border-color: rgba(220, 102, 114, 0.48);
+}
+
 @media (max-width: 768px) {
   [data-theme="night"] .site-header {
     padding-top: 2.05rem;
@@ -4036,6 +4575,12 @@ body.modal-open {
     background: rgba(45, 34, 25, 0.92);
     border-color: rgba(214, 177, 112, 0.36);
     color: #f0e3cc;
+  }
+
+  [data-theme="night"] .mobile-drawer-toggle.has-active-filters {
+    border-color: rgba(232, 200, 134, 0.78);
+    background: rgba(68, 50, 32, 0.96);
+    color: #f8e9c9;
   }
 
   [data-theme="night"] .mobile-drawer-toggle[aria-expanded="true"] {

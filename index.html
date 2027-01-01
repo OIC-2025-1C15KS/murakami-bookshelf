@@ -93,7 +93,6 @@
           aria-controls="control-drawer"
         >
           <span>絞り込み</span>
-          <span id="mobile-filter-badge" class="mobile-filter-badge" hidden></span>
           <span class="drawer-caret" aria-hidden="true">▾</span>
         </button>
       </div>
@@ -181,6 +180,17 @@
             >
               <span class="action-icon-sound" aria-hidden="true"></span>
               <span id="sound-toggle-label">音 OFF</span>
+            </button>
+
+            <button
+              type="button"
+              id="backup-open-btn"
+              class="action-btn action-btn--backup"
+              aria-haspopup="dialog"
+              aria-controls="backup-modal"
+            >
+              <span class="action-icon-backup" aria-hidden="true"></span>
+              <span>記録の保存・復元</span>
             </button>
           </div>
         </div>
@@ -368,6 +378,23 @@
                 </div>
                 <p id="stamp-hint" class="stamp-hint">「読了」で紐しおり、「読みたい」で青い付箋タグが背表紙に付きます。</p>
               </div>
+
+              <!-- 便箋・罫線ノート風の一言読書メモ -->
+              <div class="reading-note-section">
+                <div class="reading-note-header">
+                  <label for="modal-note-input" class="reading-note-label">ひとこと読書メモ</label>
+                  <div class="reading-note-tools">
+                    <span id="note-save-status" class="note-save-status" aria-live="polite"></span>
+                    <button type="button" id="note-clear-btn" class="note-clear-btn" hidden>削除</button>
+                  </div>
+                </div>
+                <textarea
+                  id="modal-note-input"
+                  class="reading-note-textarea"
+                  rows="3"
+                  placeholder="印象に残った一節や感想をメモ…"
+                ></textarea>
+              </div>
             </div>
 
             <!-- PC用：見開き内ページめくりナビゲーション -->
@@ -431,6 +458,68 @@
           次の本 <span aria-hidden="true">▶</span>
         </button>
       </nav>
+    </div>
+  </div>
+
+  <!-- 記録の保存・復元（JSONバックアップ）ダイアログ -->
+  <div
+    id="backup-modal"
+    class="modal-overlay backup-modal-overlay"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="backup-modal-title"
+    aria-hidden="true"
+    hidden
+  >
+    <div class="modal-backdrop" data-close-backup="true"></div>
+
+    <div class="backup-dialog" role="document">
+      <button type="button" id="backup-close-btn" class="backup-close-btn" aria-label="記録の保存・復元ダイアログを閉じる">×</button>
+
+      <header class="backup-header">
+        <p class="backup-eyebrow">READING RECORDS BACKUP</p>
+        <h2 id="backup-modal-title" class="backup-title">記録の保存・復元</h2>
+        <p id="backup-summary" class="backup-summary" aria-live="polite"></p>
+      </header>
+
+      <div class="backup-body">
+        <section class="backup-block">
+          <h3 class="backup-block-title">バックアップを保存（エクスポート）</h3>
+          <p class="backup-block-desc">現在の「読了」「読みたい」ステータスと「ひとこと読書メモ」を1つのJSONファイルに書き出します。</p>
+          <button type="button" id="backup-export-btn" class="backup-primary-btn">
+            バックアップを保存（JSONダウンロード）
+          </button>
+        </section>
+
+        <section class="backup-block backup-block--import">
+          <h3 class="backup-block-title">バックアップから復元（インポート）</h3>
+          <fieldset class="backup-mode-group">
+            <legend class="visually-hidden">復元モードを選択</legend>
+            <label class="backup-radio-label">
+              <input type="radio" name="backup-import-mode" value="merge" checked>
+              <span>現在の記録と統合する（マージ）<small>重複する本は読み込んだファイル側を優先し、それ以外は残します</small></span>
+            </label>
+            <label class="backup-radio-label">
+              <input type="radio" name="backup-import-mode" value="overwrite">
+              <span>現在の記録をすべて上書きする<small>現在のステータスとメモをファイルの内容に完全に置き換えます</small></span>
+            </label>
+          </fieldset>
+
+          <div class="backup-file-area">
+            <input
+              type="file"
+              id="backup-file-input"
+              class="visually-hidden"
+              accept=".json,application/json"
+            >
+            <label for="backup-file-input" class="backup-file-btn">
+              JSONファイルを選択して復元…
+            </label>
+          </div>
+        </section>
+
+        <p id="backup-feedback" class="backup-feedback" role="status" aria-live="polite" hidden></p>
+      </div>
     </div>
   </div>
 
