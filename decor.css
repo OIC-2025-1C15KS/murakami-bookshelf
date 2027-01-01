@@ -1,0 +1,1213 @@
+/* ==========================================================================
+   書斎の小物（Decor）専用スタイルシート
+   - 棚板に接地するインラインSVG小物の質感・接地影・アニメーション・タップ演出
+   - Pointer Events ホールド＆ドラッグ（ゴースト／隙間インジケーター／右側ゴミ箱）
+   - コンパクトなボトムトレイ（PC／スマホ両対応・safe-area対応）
+   - 昼の書斎／夜の書斎（[data-theme="night"]）ライティング統合
+   ========================================================================== */
+
+/* ---------- コントロールバー「🪴 模様替え」ボタン ---------- */
+.action-btn--decor {
+  background: rgba(246, 238, 222, 0.88);
+  color: #462b19;
+  border-color: rgba(133, 97, 44, 0.42);
+}
+
+.action-btn--decor:hover {
+  background: #ede0c8;
+  border-color: rgba(133, 97, 44, 0.68);
+}
+
+.action-btn--decor.is-decor-active {
+  color: #fdf6e8;
+  background: linear-gradient(180deg, #5c3a22, #3c2313);
+  border-color: #2b170b;
+  box-shadow: 0 2px 10px rgba(45, 24, 11, 0.34);
+}
+
+.action-icon-decor-emoji {
+  font-size: 0.92rem;
+  line-height: 1;
+  display: inline-block;
+}
+
+/* ---------- ドラッグ中のグローバル抑止 ---------- */
+body.is-decor-dragging {
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  cursor: grabbing !important;
+}
+
+body.is-decor-dragging * {
+  cursor: grabbing !important;
+}
+
+/* ---------- 棚板上の小物本体＆接地影 ---------- */
+.shelf-decor {
+  position: relative;
+  flex: 0 0 auto;
+  align-self: flex-end;
+  width: var(--decor-w, 72px);
+  height: var(--decor-h, 80px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 2;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, filter 0.28s ease;
+}
+
+/* 棚板に落ちる柔らかな接地影 */
+.shelf-decor::after {
+  content: "";
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  bottom: -2px;
+  height: 6px;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(14, 7, 2, 0.56) 0%,
+    rgba(14, 7, 2, 0.18) 62%,
+    transparent 100%
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+
+.shelf-decor.is-just-placed {
+  animation: decorPopIn 0.44s cubic-bezier(0.24, 1.38, 0.48, 1);
+}
+
+@keyframes decorPopIn {
+  0% {
+    opacity: 0;
+    transform: translateY(-16px) scale(0.76);
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(2px) scale(1.05);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.shelf-decor-body {
+  position: relative;
+  z-index: 1;
+  appearance: none;
+  border: none;
+  background: transparent;
+  padding: 0;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  cursor: pointer;
+  color: #e6dac3;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+  filter: drop-shadow(2px 4px 5px rgba(15, 8, 3, 0.44));
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), filter 0.24s ease;
+}
+
+.shelf-decor.is-editing .shelf-decor-body {
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.shelf-decor-body:focus-visible {
+  outline: 2px solid #d7b678;
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.shelf-decor:not(.is-editing) .shelf-decor-body:active {
+  transform: scale(0.96);
+}
+
+.decor-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+  pointer-events: none;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.shelf-decor.is-flipped .decor-svg {
+  transform: scaleX(-1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .shelf-decor:not(.is-editing):hover {
+    transform: translateY(-4px);
+    z-index: 5;
+  }
+
+  .shelf-decor:not(.is-editing):hover .shelf-decor-body {
+    filter: drop-shadow(3px 8px 9px rgba(15, 8, 3, 0.54));
+  }
+}
+
+/* ---------- 控えめな常時アンビエントアニメーション ---------- */
+.decor-steam {
+  transform-origin: center bottom;
+  animation: decorSteamFloat 3.6s ease-in-out infinite;
+}
+
+.decor-steam-2 {
+  animation-delay: -1.1s;
+  animation-duration: 4.1s;
+}
+
+.decor-steam-3 {
+  animation-delay: -2.2s;
+  animation-duration: 3.3s;
+}
+
+.decor-cat-tail {
+  transform-box: fill-box;
+  transform-origin: right bottom;
+  animation: decorTailSway 4.8s ease-in-out infinite;
+}
+
+.decor-hg-stream {
+  animation: decorSandTrickle 1.8s linear infinite;
+}
+
+@keyframes decorSteamFloat {
+  0%,
+  100% {
+    transform: translateY(0) scaleY(1);
+    opacity: 0.35;
+  }
+  50% {
+    transform: translateY(-3px) scaleY(1.1);
+    opacity: 0.72;
+  }
+}
+
+@keyframes decorTailSway {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(4.5deg);
+  }
+}
+
+@keyframes decorSandTrickle {
+  from {
+    stroke-dashoffset: 8;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* ---------- タップ／クリック時の小物ごとのアクション演出（1〜1.3秒） ---------- */
+.shelf-decor.decor-action--steam.is-acting .decor-steam {
+  animation: decorSteamPuff 1.15s ease-out forwards;
+}
+
+@keyframes decorSteamPuff {
+  0% {
+    transform: translateY(0) scale(1);
+    opacity: 0.75;
+  }
+  45% {
+    transform: translateY(-8px) scale(1.26);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-14px) scale(1.36);
+    opacity: 0.35;
+  }
+}
+
+.shelf-decor.decor-action--purr.is-acting .decor-cat-head {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: decorCatNod 0.95s ease-in-out;
+}
+
+.shelf-decor.decor-action--purr.is-acting .decor-cat-eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: decorCatBlink 0.8s ease-in-out;
+}
+
+.shelf-decor.decor-action--purr.is-acting .decor-cat-tail {
+  animation: decorTailWag 0.95s ease-in-out;
+}
+
+@keyframes decorCatNod {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  35% {
+    transform: rotate(-5deg) translateY(1px);
+  }
+  70% {
+    transform: rotate(3deg);
+  }
+}
+
+@keyframes decorCatBlink {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  40%,
+  65% {
+    transform: scaleY(0.14);
+  }
+}
+
+@keyframes decorTailWag {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(13deg);
+  }
+  60% {
+    transform: rotate(-8deg);
+  }
+}
+
+.shelf-decor.decor-action--spin.is-acting .decor-lp-disc {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: decorLpPeekSpin 1.15s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.shelf-decor.decor-action--spin.is-acting .decor-lp-note {
+  animation: decorMusicFloat 1.2s ease-out forwards;
+}
+
+@keyframes decorLpPeekSpin {
+  0% {
+    transform: translateX(0) rotate(0deg);
+  }
+  45% {
+    transform: translateX(7px) rotate(180deg);
+  }
+  100% {
+    transform: translateX(0) rotate(360deg);
+  }
+}
+
+.shelf-decor.decor-action--clink.is-acting .decor-whiskey-glass {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: decorGlassTilt 0.78s ease-in-out;
+}
+
+.shelf-decor.decor-action--clink.is-acting .decor-ice-cube {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: decorIceBob 0.9s ease-in-out;
+}
+
+.shelf-decor.decor-action--clink.is-acting .decor-ice-sparkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: decorSparkleFlash 1s ease-in-out;
+}
+
+@keyframes decorGlassTilt {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-4.5deg);
+  }
+  55% {
+    transform: rotate(3.2deg);
+  }
+}
+
+@keyframes decorIceBob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  35% {
+    transform: translateY(-3.5px) rotate(-10deg);
+  }
+  70% {
+    transform: translateY(1.5px) rotate(6deg);
+  }
+}
+
+@keyframes decorSparkleFlash {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.5) rotate(0deg);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(1.25) rotate(22deg);
+    filter: drop-shadow(0 0 5px #fff5d0);
+  }
+}
+
+.shelf-decor.decor-action--glow.is-acting .decor-sheep-body {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: decorGentleHop 0.7s ease-in-out;
+}
+
+.shelf-decor.decor-action--glow.is-acting .decor-sheep-star {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: decorStarGlow 1.15s ease-in-out;
+}
+
+@keyframes decorGentleHop {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  40% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes decorStarGlow {
+  0%,
+  100% {
+    fill: #9c6a28;
+    filter: none;
+    transform: scale(1);
+  }
+  45% {
+    fill: #ffe38f;
+    filter: drop-shadow(0 0 6px rgba(255, 224, 130, 0.95));
+    transform: scale(1.26);
+  }
+}
+
+.shelf-decor.decor-action--sway.is-acting .decor-plant-leaves {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: decorPlantSway 1.05s ease-in-out;
+}
+
+@keyframes decorPlantSway {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(6.5deg);
+  }
+  55% {
+    transform: rotate(-5.2deg);
+  }
+  80% {
+    transform: rotate(2.5deg);
+  }
+}
+
+.shelf-decor.decor-action--type.is-acting .decor-tw-carriage {
+  animation: decorTwCarriage 0.9s ease-in-out;
+}
+
+.shelf-decor.decor-action--type.is-acting .decor-tw-paper {
+  animation: decorTwPaper 0.9s ease-out;
+}
+
+@keyframes decorTwCarriage {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-4px);
+  }
+  55% {
+    transform: translateX(-7px);
+  }
+  75% {
+    transform: translateX(2px);
+  }
+}
+
+@keyframes decorTwPaper {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  45% {
+    transform: translateY(-4px);
+  }
+}
+
+.decor-hg-body {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.65s cubic-bezier(0.34, 1.32, 0.64, 1);
+}
+
+.shelf-decor.is-hourglass-inverted .decor-hg-body {
+  transform: rotate(180deg);
+}
+
+.shelf-decor.decor-action--glint.is-acting .decor-glasses {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: decorGlassesBounce 0.78s ease-in-out;
+}
+
+.shelf-decor.decor-action--glint.is-acting .decor-glasses-glint {
+  animation: decorGlintFlash 0.9s ease-in-out;
+}
+
+@keyframes decorGlassesBounce {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  40% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes decorGlintFlash {
+  0%,
+  100% {
+    opacity: 0.65;
+    stroke-width: 1.6;
+  }
+  45% {
+    opacity: 1;
+    stroke-width: 2.8;
+    filter: drop-shadow(0 0 4px #ffffff);
+  }
+}
+
+.shelf-decor.decor-action--play.is-acting .decor-gramo-horn {
+  transform-box: fill-box;
+  transform-origin: left bottom;
+  animation: decorHornVibe 0.95s ease-in-out;
+}
+
+.shelf-decor.decor-action--play.is-acting .decor-gramo-notes {
+  animation: decorMusicFloat 1.2s ease-out forwards;
+}
+
+@keyframes decorHornVibe {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-3.8deg) scale(1.03);
+  }
+  60% {
+    transform: rotate(2.6deg) scale(1.02);
+  }
+}
+
+@keyframes decorMusicFloat {
+  0% {
+    opacity: 0;
+    transform: translate(0, 5px) scale(0.8);
+  }
+  30% {
+    opacity: 1;
+    transform: translate(4px, -4px) scale(1.06);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(11px, -18px) scale(1.1);
+  }
+}
+
+/* ---------- 模様替えモード時の本棚・配置済み小物 ---------- */
+body.is-decor-mode .page-wrapper {
+  padding-bottom: 12.5rem;
+}
+
+body.is-decor-mode .mobile-fab-wrap {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* 模様替えモード中は本を落ち着かせて誤操作防止＆小物に集中 */
+body.is-decor-mode .book-spine {
+  opacity: 0.8;
+  cursor: default;
+}
+
+.shelf-decor.is-editing {
+  border-radius: 6px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .shelf-decor.is-editing:hover {
+    outline: 1.5px dashed rgba(232, 198, 128, 0.72);
+    outline-offset: 2px;
+    background: rgba(232, 198, 128, 0.08);
+  }
+}
+
+/* ドラッグ中の元位置プレースホルダー */
+.shelf-decor.is-drag-origin {
+  opacity: 0.3;
+  outline: 1.5px dashed rgba(236, 200, 126, 0.78);
+  outline-offset: 2px;
+  background: rgba(236, 200, 126, 0.1);
+}
+
+/* ドラッグ先の段をほんのり強調 */
+.shelf-row.is-drop-row .shelf-books {
+  background-color: rgba(236, 198, 122, 0.06);
+  border-radius: 4px 4px 0 0;
+}
+
+/* ---------- 浮遊プレビュー（ゴースト要素） ---------- */
+.decor-drag-ghost {
+  position: fixed;
+  z-index: 120;
+  pointer-events: none;
+  transform: translate(-50%, -86%) scale(1.08);
+  opacity: 0.9;
+  filter: drop-shadow(0 14px 20px rgba(0, 0, 0, 0.52));
+  transition: transform 0.14s ease, opacity 0.14s ease, filter 0.14s ease;
+  color: #f3e6cc;
+}
+
+.decor-drag-ghost[hidden] {
+  display: none;
+}
+
+.decor-drag-ghost.is-flipped .decor-svg {
+  transform: scaleX(-1);
+}
+
+.decor-drag-ghost.is-over-trash {
+  transform: translate(-50%, -80%) scale(0.74);
+  opacity: 0.72;
+  filter: sepia(0.45) hue-rotate(-38deg) saturate(1.9) drop-shadow(0 6px 14px rgba(170, 26, 36, 0.55));
+}
+
+/* ---------- ドラッグ中の光る縦ライン（隙間ドロップインジケーター） ---------- */
+.decor-drop-indicator {
+  position: fixed;
+  z-index: 110;
+  width: 4px;
+  margin-left: -2px;
+  border-radius: 999px;
+  pointer-events: none;
+  background: linear-gradient(180deg, #fff1c6 0%, #e7bd67 50%, #fff1c6 100%);
+  box-shadow:
+    0 0 12px rgba(255, 214, 120, 0.95),
+    0 0 24px rgba(232, 178, 72, 0.6);
+  animation: decorIndicatorPulse 0.9s ease-in-out infinite;
+}
+
+.decor-drop-indicator[hidden] {
+  display: none;
+}
+
+.decor-drop-indicator::before,
+.decor-drop-indicator::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #fff3cf;
+  border: 2px solid #b8842b;
+  box-shadow: 0 0 10px rgba(255, 214, 120, 0.95);
+  transform: translateX(-50%);
+}
+
+.decor-drop-indicator::before {
+  top: -5px;
+}
+
+.decor-drop-indicator::after {
+  bottom: -5px;
+}
+
+@keyframes decorIndicatorPulse {
+  0%,
+  100% {
+    opacity: 0.88;
+    transform: scaleX(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scaleX(1.32);
+  }
+}
+
+/* ---------- 画面右側のゴミ箱ドロップゾーン ---------- */
+.decor-trash-zone {
+  position: fixed;
+  right: 12px;
+  top: 46%;
+  transform: translateY(-50%);
+  z-index: 105;
+  width: 58px;
+  min-height: 76px;
+  padding: 0.55rem 0.35rem;
+  border-radius: 16px;
+  border: 1.5px dashed rgba(133, 97, 44, 0.55);
+  background: rgba(248, 240, 226, 0.88);
+  backdrop-filter: blur(8px);
+  color: #5b3a24;
+  box-shadow: 0 8px 22px rgba(24, 13, 5, 0.24);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.22rem;
+  pointer-events: none;
+  opacity: 0.42;
+  transition:
+    opacity 0.22s ease,
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.decor-trash-zone[hidden] {
+  display: none;
+}
+
+/* 本棚上の小物をドラッグ開始した瞬間にクッキリ浮かび上がる */
+body.is-decor-dragging-from-shelf .decor-trash-zone {
+  opacity: 0.96;
+  border-style: solid;
+  border-color: rgba(154, 64, 58, 0.65);
+  box-shadow: 0 12px 28px rgba(24, 12, 6, 0.36);
+}
+
+body.is-decor-dragging-from-tray .decor-trash-zone {
+  opacity: 0.58;
+}
+
+/* ゴミ箱へ重ねた瞬間：赤ハイライト＋拡大＋蓋が開くアニメーション */
+.decor-trash-zone.is-over-trash {
+  opacity: 1 !important;
+  transform: translateY(-50%) scale(1.14);
+  background: linear-gradient(180deg, #b8323b, #8b1e26);
+  border-style: solid;
+  border-color: #f9c8cb;
+  color: #fff5f5;
+  box-shadow:
+    0 14px 32px rgba(150, 22, 32, 0.52),
+    0 0 20px rgba(226, 78, 88, 0.42);
+}
+
+.decor-trash-zone.is-trashed {
+  animation: decorTrashPop 0.38s ease;
+}
+
+@keyframes decorTrashPop {
+  0% {
+    transform: translateY(-50%) scale(1.15);
+  }
+  50% {
+    transform: translateY(-50%) scale(0.92);
+  }
+  100% {
+    transform: translateY(-50%) scale(1);
+  }
+}
+
+.decor-trash-icon {
+  width: 28px;
+  height: 31px;
+  display: block;
+}
+
+.decor-trash-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.decor-trash-lid {
+  transform-box: fill-box;
+  transform-origin: left bottom;
+  transition: transform 0.22s cubic-bezier(0.22, 1.32, 0.45, 1);
+}
+
+.decor-trash-zone.is-over-trash .decor-trash-lid {
+  transform: rotate(-30deg) translate(-2px, -3px);
+}
+
+.decor-trash-label {
+  font-family: var(--font-serif, serif);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1;
+}
+
+/* ---------- コンパクトなボトムトレイ（年代ボタン廃止） ---------- */
+.decor-tray {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 65;
+  padding: 0 1rem calc(0.75rem + env(safe-area-inset-bottom));
+  pointer-events: none;
+}
+
+.decor-tray[hidden] {
+  display: none;
+}
+
+.decor-tray-inner {
+  pointer-events: auto;
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 0.7rem 0.95rem 0.75rem;
+  border-radius: 14px;
+  border: 1px solid rgba(133, 97, 44, 0.48);
+  background: rgba(248, 242, 230, 0.96);
+  backdrop-filter: blur(10px);
+  color: #2b1d12;
+  box-shadow:
+    0 18px 42px rgba(24, 13, 5, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+}
+
+.decor-tray-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.decor-tray-title-wrap {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+}
+
+.decor-tray-title {
+  font-family: var(--font-serif, serif);
+  font-size: 0.92rem;
+  letter-spacing: 0.06em;
+  color: #362011;
+}
+
+.decor-tray-count {
+  font-size: 0.72rem;
+  color: #775a3e;
+  letter-spacing: 0.04em;
+}
+
+.decor-tray-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.38rem;
+  flex-wrap: wrap;
+}
+
+.decor-tray-btn {
+  appearance: none;
+  padding: 0.28rem 0.68rem;
+  border-radius: 999px;
+  border: 1px solid rgba(133, 97, 44, 0.42);
+  background: rgba(255, 252, 245, 0.9);
+  color: #3d2515;
+  font-family: var(--font-serif, serif);
+  font-size: 0.73rem;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+
+.decor-tray-btn:hover {
+  background: #ede0c8;
+  border-color: rgba(133, 97, 44, 0.72);
+}
+
+.decor-tray-btn--done {
+  color: #fcf5e8;
+  background: linear-gradient(180deg, #52321d, #351f10);
+  border-color: #29160b;
+  font-weight: 600;
+}
+
+.decor-tray-btn--done:hover {
+  background: linear-gradient(180deg, #633d24, #422714);
+}
+
+.decor-tray-guide {
+  margin: 0;
+  font-size: 0.72rem;
+  line-height: 1.45;
+  color: #6b5038;
+}
+
+/* 10種類の小物パレット（横スクロール＋長押しホールド） */
+.decor-palette {
+  display: flex;
+  align-items: stretch;
+  gap: 0.42rem;
+  overflow-x: auto;
+  padding: 2px 2px 3px;
+  touch-action: pan-x;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(133, 97, 44, 0.35) transparent;
+}
+
+.decor-palette-item {
+  appearance: none;
+  flex: 0 0 auto;
+  width: 82px;
+  padding: 0.38rem 0.32rem 0.34rem;
+  border-radius: 8px;
+  border: 1px solid rgba(133, 97, 44, 0.28);
+  background: rgba(255, 252, 245, 0.9);
+  color: #362214;
+  font-family: var(--font-serif, serif);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.22rem;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: pan-x;
+  transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease, opacity 0.16s ease;
+}
+
+.decor-palette-item:hover {
+  border-color: rgba(133, 97, 44, 0.68);
+  background: #fffdf7;
+  transform: translateY(-2px);
+}
+
+.decor-palette-item.is-hold-pop {
+  border-color: #9e6b2d;
+  background: #f5e6cc;
+  animation: decorHoldBounce 0.24s ease;
+}
+
+@keyframes decorHoldBounce {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(0.91);
+  }
+  100% {
+    transform: scale(1.03);
+  }
+}
+
+.decor-palette-thumb {
+  width: 46px;
+  height: 46px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  color: #8b745a;
+  pointer-events: none;
+}
+
+.decor-palette-thumb .decor-svg {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: 100%;
+}
+
+.decor-palette-name {
+  font-size: 0.63rem;
+  line-height: 1.25;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  pointer-events: none;
+}
+
+/* ---------- タップ時の吹き出しツールチップ／トースト ---------- */
+.decor-toast {
+  position: fixed;
+  z-index: 115;
+  max-width: min(330px, calc(100vw - 24px));
+  padding: 0.44rem 0.85rem;
+  border-radius: 8px;
+  border: 1px solid rgba(214, 177, 112, 0.52);
+  background: rgba(33, 21, 13, 0.94);
+  color: #f7edda;
+  font-family: var(--font-serif, serif);
+  font-size: 0.76rem;
+  line-height: 1.5;
+  letter-spacing: 0.03em;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.44);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+.decor-toast.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.decor-toast.is-fixed-bottom {
+  left: 50%;
+  bottom: calc(1rem + env(safe-area-inset-bottom));
+  transform: translate(-50%, 6px);
+}
+
+.decor-toast.is-fixed-bottom.is-visible {
+  transform: translate(-50%, 0);
+}
+
+body.is-decor-mode .decor-toast.is-fixed-bottom {
+  bottom: 10.8rem;
+}
+
+/* ---------- 夜の書斎（[data-theme="night"]）ライティング統合 ---------- */
+[data-theme="night"] .action-btn--decor {
+  background: rgba(45, 34, 25, 0.92);
+  color: #f0e1c4;
+  border-color: rgba(214, 177, 112, 0.36);
+}
+
+[data-theme="night"] .action-btn--decor:hover {
+  background: rgba(65, 48, 34, 0.96);
+  border-color: rgba(232, 200, 134, 0.62);
+}
+
+[data-theme="night"] .action-btn--decor.is-decor-active {
+  color: #1f140b;
+  background: linear-gradient(180deg, #dfc084, #ba914e);
+  border-color: #ebd09b;
+  box-shadow: 0 0 18px rgba(255, 200, 112, 0.28);
+}
+
+[data-theme="night"] .shelf-decor::after {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(0, 0, 0, 0.78) 0%,
+    rgba(0, 0, 0, 0.32) 64%,
+    transparent 100%
+  );
+}
+
+[data-theme="night"] .shelf-decor-body {
+  filter: brightness(0.84) contrast(1.04) saturate(0.92)
+    drop-shadow(0 -1px 2px rgba(255, 214, 146, 0.24))
+    drop-shadow(2px 6px 9px rgba(0, 0, 0, 0.78));
+}
+
+[data-theme="night"] .shelf-decor:hover .shelf-decor-body,
+[data-theme="night"] .shelf-decor.is-acting .shelf-decor-body {
+  filter: brightness(1.16) saturate(1.08)
+    drop-shadow(0 0 11px rgba(255, 208, 132, 0.3))
+    drop-shadow(2px 8px 12px rgba(0, 0, 0, 0.82));
+}
+
+[data-theme="night"] .decor-whiskey-amber {
+  fill: #d47b24;
+  filter: drop-shadow(0 0 5px rgba(255, 168, 62, 0.48));
+}
+
+[data-theme="night"] .decor-brass-part {
+  filter: drop-shadow(0 0 3px rgba(255, 212, 130, 0.38));
+}
+
+[data-theme="night"] .decor-sheep-star {
+  fill: #e8be63;
+  filter: drop-shadow(0 0 4px rgba(255, 216, 122, 0.62));
+}
+
+[data-theme="night"] .decor-cat-eyes {
+  filter: drop-shadow(0 0 3px rgba(248, 200, 96, 0.62));
+}
+
+[data-theme="night"] .decor-trash-zone {
+  background: rgba(34, 25, 18, 0.9);
+  border-color: rgba(214, 177, 112, 0.46);
+  color: #e9d7b8;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.64);
+}
+
+[data-theme="night"] body.is-decor-dragging-from-shelf .decor-trash-zone {
+  border-color: rgba(226, 114, 114, 0.72);
+}
+
+[data-theme="night"] .decor-trash-zone.is-over-trash {
+  background: linear-gradient(180deg, #b8323b, #821b22);
+  border-color: #f8bfc3;
+  color: #fff4f4;
+}
+
+[data-theme="night"] .decor-tray-inner {
+  background: rgba(31, 24, 19, 0.96);
+  border-color: rgba(214, 177, 112, 0.42);
+  color: #efe2ca;
+  box-shadow:
+    0 20px 46px rgba(0, 0, 0, 0.72),
+    0 0 24px rgba(255, 196, 108, 0.1),
+    inset 0 1px 0 rgba(255, 224, 168, 0.14);
+}
+
+[data-theme="night"] .decor-tray-title {
+  color: #f4e6ca;
+}
+
+[data-theme="night"] .decor-tray-count,
+[data-theme="night"] .decor-tray-guide {
+  color: #c5b190;
+}
+
+[data-theme="night"] .decor-tray-btn {
+  background: rgba(48, 37, 28, 0.92);
+  border-color: rgba(214, 177, 112, 0.36);
+  color: #efe0c4;
+}
+
+[data-theme="night"] .decor-tray-btn:hover {
+  background: rgba(70, 53, 38, 0.96);
+  border-color: rgba(235, 200, 134, 0.68);
+}
+
+[data-theme="night"] .decor-tray-btn--done {
+  color: #1f140b;
+  background: linear-gradient(180deg, #dfc084, #b98f4d);
+  border-color: #ebd09b;
+}
+
+[data-theme="night"] .decor-palette-item {
+  background: rgba(44, 34, 26, 0.92);
+  border-color: rgba(214, 177, 112, 0.28);
+  color: #ebd9ba;
+}
+
+[data-theme="night"] .decor-palette-item:hover {
+  background: rgba(62, 47, 35, 0.96);
+  border-color: rgba(232, 198, 134, 0.62);
+}
+
+[data-theme="night"] .decor-palette-item.is-hold-pop {
+  background: rgba(88, 64, 40, 0.96);
+  border-color: #e4c180;
+}
+
+[data-theme="night"] .decor-palette-thumb {
+  color: #d8c3a0;
+}
+
+[data-theme="night"] .decor-toast {
+  background: rgba(24, 18, 13, 0.96);
+  border-color: rgba(226, 188, 120, 0.56);
+  color: #f7ead1;
+  box-shadow:
+    0 12px 30px rgba(0, 0, 0, 0.72),
+    0 0 18px rgba(255, 202, 118, 0.14);
+}
+
+/* ---------- モバイル幅最適化（max-width: 768px） ---------- */
+@media (max-width: 768px) {
+  body.is-decor-mode .page-wrapper {
+    padding-bottom: 11.8rem;
+  }
+
+  .decor-trash-zone {
+    right: 8px;
+    top: 44%;
+    width: 52px;
+    min-height: 68px;
+    padding: 0.45rem 0.28rem;
+    border-radius: 14px;
+  }
+
+  .decor-trash-icon {
+    width: 24px;
+    height: 27px;
+  }
+
+  .decor-trash-label {
+    font-size: 0.6rem;
+  }
+
+  .decor-tray {
+    padding: 0 0.5rem calc(0.48rem + env(safe-area-inset-bottom));
+  }
+
+  .decor-tray-inner {
+    padding: 0.6rem 0.72rem 0.62rem;
+    border-radius: 12px;
+    gap: 0.35rem;
+  }
+
+  .decor-tray-guide {
+    font-size: 0.67rem;
+  }
+
+  .decor-palette {
+    scrollbar-width: none;
+  }
+
+  .decor-palette::-webkit-scrollbar {
+    display: none;
+  }
+
+  .decor-palette-item {
+    width: 72px;
+    padding: 0.34rem 0.26rem 0.3rem;
+  }
+
+  .decor-palette-thumb {
+    width: 40px;
+    height: 40px;
+  }
+
+  body.is-decor-mode .decor-toast.is-fixed-bottom {
+    bottom: 10.6rem;
+  }
+}
+
+/* ---------- 視差・モーション低減設定 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .decor-steam,
+  .decor-cat-tail,
+  .decor-hg-stream,
+  .decor-drop-indicator,
+  .shelf-decor.is-just-placed,
+  .shelf-decor.is-acting * {
+    animation: none !important;
+  }
+}

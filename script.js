@@ -902,6 +902,10 @@
     if (mobileThemeIconEl) {
       mobileThemeIconEl.textContent = isNight ? '🕯' : '☀';
     }
+
+    window.dispatchEvent(
+      new CustomEvent('bookshelf:themeChanged', { detail: { theme: state.theme } })
+    );
   }
 
   function syncViewModeUI() {
@@ -997,15 +1001,14 @@
     return { innerWidth: innerWidth, gap: gap, isMobile: isMobile };
   }
 
-  function packBooksIntoRows(books, innerWidth, gap, isMobile) {
+  function packShelfEntriesIntoRows(entries, innerWidth, gap) {
     const rows = [];
     let currentRow = [];
     let usedWidth = 0;
 
-    books.forEach(function (book) {
-      const visuals = resolveBookVisuals(book, isMobile);
-      const bookWidth = visuals.width;
-      const nextWidth = currentRow.length === 0 ? bookWidth : usedWidth + gap + bookWidth;
+    entries.forEach(function (entry) {
+      const entryWidth = entry.width;
+      const nextWidth = currentRow.length === 0 ? entryWidth : usedWidth + gap + entryWidth;
 
       if (currentRow.length > 0 && nextWidth > innerWidth) {
         rows.push({
@@ -1013,10 +1016,10 @@
           usedWidth: usedWidth,
           remainingWidth: Math.max(0, innerWidth - usedWidth),
         });
-        currentRow = [{ book: book, visuals: visuals }];
-        usedWidth = bookWidth;
+        currentRow = [entry];
+        usedWidth = entryWidth;
       } else {
-        currentRow.push({ book: book, visuals: visuals });
+        currentRow.push(entry);
         usedWidth = nextWidth;
       }
     });
@@ -1140,11 +1143,27 @@
   }
 
   function buildBookcaseElement(config, books, indexMap, metrics) {
-    const rows = packBooksIntoRows(books, metrics.innerWidth, metrics.gap, metrics.isMobile);
+    const bookEntries = books.map(function (book) {
+      const visuals = resolveBookVisuals(book, metrics.isMobile);
+      return {
+        type: 'book',
+        book: book,
+        visuals: visuals,
+        width: visuals.width,
+      };
+    });
+
+    const shelfEntries =
+      window.MURAKAMI_DECOR && config.eraId
+        ? window.MURAKAMI_DECOR.buildShelfEntriesForEra(config.eraId, bookEntries, metrics.isMobile)
+        : bookEntries;
+
+    const rows = packShelfEntriesIntoRows(shelfEntries, metrics.innerWidth, metrics.gap);
 
     const bookcase = document.createElement('section');
     bookcase.className = 'bookcase' + (config.extraClass ? ' ' + config.extraClass : '');
     if (config.id) bookcase.id = config.id;
+    if (config.eraId) bookcase.dataset.era = config.eraId;
     bookcase.setAttribute(
       'aria-label',
       config.jpLabel + 'の書架（' + books.length + '冊・' + rows.length + '段）'
@@ -1184,19 +1203,35 @@
     rows.forEach(function (row, rowIndex) {
       const shelfRow = document.createElement('div');
       shelfRow.className = 'shelf-row';
+      shelfRow.dataset.rowIndex = String(rowIndex);
+      shelfRow.dataset.totalRows = String(rows.length);
 
       const booksRow = document.createElement('div');
       booksRow.className = 'shelf-books';
 
       row.items.forEach(function (item) {
-        booksRow.appendChild(
-          createBookSpineElement(item.book, item.visuals, indexMap.get(item.book.id))
-        );
+        if (item.type === 'decor' && window.MURAKAMI_DECOR) {
+          booksRow.appendChild(window.MURAKAMI_DECOR.createDecorElement(item));
+        } else if (item.book) {
+          booksRow.appendChild(
+            createBookSpineElement(item.book, item.visuals, indexMap.get(item.book.id))
+          );
+        }
       });
 
       const isLastRow = rowIndex === rows.length - 1;
+      const lastItem = row.items[row.items.length - 1];
       const bookendMinSpace = metrics.isMobile ? 48 : 42;
-      if (isLastRow && row.remainingWidth >= bookendMinSpace) {
+      const rowBooks = row.items.filter(function (entry) {
+        return entry.type === 'book' && entry.book;
+      });
+
+      if (
+        isLastRow &&
+        lastItem &&
+        lastItem.type === 'book' &&
+        row.remainingWidth >= bookendMinSpace
+      ) {
         const bookend = document.createElement('span');
         bookend.className = 'shelf-bookend';
         bookend.setAttribute('aria-hidden', 'true');
@@ -1206,12 +1241,16 @@
       const plank = document.createElement('div');
       plank.className = 'shelf-plank';
 
-      const firstYear = row.items[0].book.year;
-      const lastYear = row.items[row.items.length - 1].book.year;
       const yearPlate = document.createElement('span');
       yearPlate.className = 'shelf-year-plate';
-      yearPlate.textContent =
-        firstYear === lastYear ? String(firstYear) : firstYear + ' — ' + lastYear;
+      if (rowBooks.length > 0) {
+        const firstYear = rowBooks[0].book.year;
+        const lastYear = rowBooks[rowBooks.length - 1].book.year;
+        yearPlate.textContent =
+          firstYear === lastYear ? String(firstYear) : firstYear + ' — ' + lastYear;
+      } else {
+        yearPlate.textContent = config.codeLabel || 'STUDY';
+      }
       plank.appendChild(yearPlate);
 
       shelfRow.appendChild(booksRow);
@@ -1491,6 +1530,11 @@
       timelineListEl.hidden = true;
       updateEmptyStateMessage(counts);
       emptyStateEl.hidden = false;
+      window.dispatchEvent(
+        new CustomEvent('bookshelf:rendered', {
+          detail: { viewMode: state.viewMode, count: 0 },
+        })
+      );
       return;
     }
 
@@ -1526,6 +1570,7 @@
             buildBookcaseElement(
               {
                 id: 'bookcase-' + era.id,
+                eraId: era.id,
                 codeLabel: era.label,
                 jpLabel: era.jpLabel,
               },
@@ -1575,6 +1620,12 @@
 
       timelineListEl.appendChild(fragment);
     }
+
+    window.dispatchEvent(
+      new CustomEvent('bookshelf:rendered', {
+        detail: { viewMode: state.viewMode, count: shownCount },
+      })
+    );
   }
 
   // ==================== 棚の「抜けた隙間（.is-pulled）」管理 ====================
@@ -1617,6 +1668,12 @@
     if (state.isBusy) return;
     const book = state.filteredBooks[indexInFiltered];
     if (!book) return;
+
+    // 模様替えモード中は本をタップしても詳細モーダルを開かない（誤操作防止）
+    if (window.MURAKAMI_DECOR && window.MURAKAMI_DECOR.isEditMode()) {
+      hideTooltip();
+      return;
+    }
 
     state.isBusy = true;
     state.lastTriggerEl = bookBtn;
@@ -1785,6 +1842,7 @@
   function updateBackupSummary() {
     if (!backupSummaryEl) return;
     const counts = getReadingCounts();
+    const decorCount = window.MURAKAMI_DECOR ? window.MURAKAMI_DECOR.getPlacements().length : 0;
     backupSummaryEl.textContent =
       '読了：' +
       counts.readCount +
@@ -1792,7 +1850,8 @@
       counts.wantCount +
       '冊 ／ メモ：' +
       counts.noteCount +
-      '件';
+      '件' +
+      (window.MURAKAMI_DECOR ? ' ／ 小物：' + decorCount + '個' : '');
   }
 
   function showBackupFeedback(message, isError) {
@@ -1867,6 +1926,7 @@
       exportedAt: now.toISOString(),
       statuses: Object.assign({}, state.readingStatus),
       notes: Object.assign({}, state.notes),
+      decor: window.MURAKAMI_DECOR ? window.MURAKAMI_DECOR.getPlacements() : [],
     };
 
     try {
@@ -1922,10 +1982,11 @@
 
     const hasStatusesField = Object.prototype.hasOwnProperty.call(parsed, 'statuses');
     const hasNotesField = Object.prototype.hasOwnProperty.call(parsed, 'notes');
-    if (!hasStatusesField && !hasNotesField) {
+    const hasDecorField = Object.prototype.hasOwnProperty.call(parsed, 'decor');
+    if (!hasStatusesField && !hasNotesField && !hasDecorField) {
       return {
         ok: false,
-        error: '読書ステータスまたはメモのデータが見つかりませんでした。',
+        error: '読書ステータス・メモ・小物のデータが見つかりませんでした。',
       };
     }
 
@@ -1934,6 +1995,9 @@
     }
     if (hasNotesField && !isPlainObject(parsed.notes)) {
       return { ok: false, error: 'メモデータ（notes）の形式が不正です。' };
+    }
+    if (hasDecorField && !Array.isArray(parsed.decor)) {
+      return { ok: false, error: '小物データ（decor）の形式が不正です。' };
     }
 
     const cleanStatuses = {};
@@ -1956,12 +2020,20 @@
       });
     }
 
+    const cleanDecor =
+      hasDecorField && window.MURAKAMI_DECOR
+        ? window.MURAKAMI_DECOR.sanitizePlacements(parsed.decor)
+        : null;
+
     return {
       ok: true,
       statuses: cleanStatuses,
       notes: cleanNotes,
+      decor: cleanDecor,
+      hasDecor: hasDecorField,
       statusCount: Object.keys(cleanStatuses).length,
       noteCount: Object.keys(cleanNotes).length,
+      decorCount: cleanDecor ? cleanDecor.length : 0,
     };
   }
 
@@ -1974,9 +2046,15 @@
     if (mode === 'overwrite') {
       state.readingStatus = Object.assign({}, validated.statuses);
       state.notes = Object.assign({}, validated.notes);
+      if (validated.hasDecor && window.MURAKAMI_DECOR) {
+        window.MURAKAMI_DECOR.replacePlacements(validated.decor);
+      }
     } else {
       state.readingStatus = Object.assign({}, state.readingStatus, validated.statuses);
       state.notes = Object.assign({}, state.notes, validated.notes);
+      if (validated.hasDecor && window.MURAKAMI_DECOR) {
+        window.MURAKAMI_DECOR.mergePlacements(validated.decor);
+      }
     }
 
     saveReadingStatus(state.readingStatus);
@@ -1985,6 +2063,7 @@
     updateBackupSummary();
 
     const modeLabel = mode === 'overwrite' ? 'すべて上書き' : '統合（マージ）';
+    const decorSummary = validated.hasDecor ? '・小物 ' + validated.decorCount + '個' : '';
     showBackupFeedback(
       '「' +
         modeLabel +
@@ -1992,7 +2071,9 @@
         validated.statusCount +
         '件・メモ ' +
         validated.noteCount +
-        '件）。',
+        '件' +
+        decorSummary +
+        '）。',
       false
     );
   }
@@ -2167,6 +2248,8 @@
 
   function closeModal() {
     if (modalEl.hidden) return;
+    const closedBook =
+      state.currentModalIndex >= 0 ? state.modalBooks[state.currentModalIndex] : null;
     flushPendingNoteSave();
     modalEl.classList.remove('is-visible');
     modalEl.setAttribute('aria-hidden', 'true');
@@ -2185,6 +2268,9 @@
       state.pulledBookId = null;
       state.needsRerenderOnClose = false;
       updateMobileFabVisibility();
+      window.dispatchEvent(
+        new CustomEvent('bookshelf:modalClosed', { detail: { book: closedBook } })
+      );
 
       if (shouldRerender) {
         // ステータス絞り込み中のステータス変更時のみ棚・段数・リストを再計算し、位置を瞬間復元
@@ -2546,7 +2632,13 @@
   modalEl.addEventListener(
     'touchmove',
     function (event) {
-      if (modalEl.hidden) return;
+      if (modalEl.hidden) {
+      if (event.key === 'Escape' && window.MURAKAMI_DECOR && window.MURAKAMI_DECOR.isEditMode()) {
+        event.preventDefault();
+        window.MURAKAMI_DECOR.setEditMode(false);
+      }
+      return;
+    }
       const target = event.target;
       if (target && typeof target.closest === 'function' && target.closest('.open-book-spread')) {
         return;
@@ -2671,7 +2763,13 @@
       return;
     }
 
-    if (modalEl.hidden) return;
+    if (modalEl.hidden) {
+      if (event.key === 'Escape' && window.MURAKAMI_DECOR && window.MURAKAMI_DECOR.isEditMode()) {
+        event.preventDefault();
+        window.MURAKAMI_DECOR.setEditMode(false);
+      }
+      return;
+    }
 
     const targetTag = event.target && event.target.tagName ? event.target.tagName.toUpperCase() : '';
     const activeTag =
@@ -2734,6 +2832,30 @@
   );
 
   // ==================== 初期描画 ====================
+  if (window.MURAKAMI_DECOR) {
+    window.MURAKAMI_DECOR.init({
+      eras: BOOKSHELF_ERAS,
+      rerender: function () {
+        const savedY = window.scrollY || window.pageYOffset || 0;
+        renderCurrentView();
+        restoreScrollInstant(savedY);
+      },
+      ensureShelfView: function () {
+        if (state.viewMode !== 'shelf') {
+          state.viewMode = 'shelf';
+        }
+      },
+      isSoundEnabled: function () {
+        return state.soundEnabled;
+      },
+      closeMobileDrawer: function () {
+        if (isMobileViewport() && state.drawerOpen) {
+          setDrawerOpen(false);
+        }
+      },
+    });
+  }
+
   syncSearchBoxPlacement();
   applyTheme(state.theme);
   syncSoundToggleUI();

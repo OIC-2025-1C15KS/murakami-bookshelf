@@ -1,0 +1,806 @@
+/* ==========================================================================
+   書斎の隠しギミック＆環境音スタイルシート
+   1. 本棚に住み着く「書斎の猫」（3ポーズアニメ・吹き出し・夜モードの瞳光）
+   2. 夜の書斎だけのシークレット演出「大小ふたつの月」＆ランプ隠しタップ領域
+   3. ジャズ喫茶の環境音ジェネレーター＆「書斎の音・雰囲気」パネル
+   ========================================================================== */
+
+/* ==========================================================================
+   1. 本棚に住み着く「書斎の猫」
+   ========================================================================== */
+.study-cat {
+  position: absolute;
+  z-index: 6;
+  width: 60px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  transition: opacity 0.32s ease, transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 棚板の右端の空きスペースに座る */
+.study-cat--perch-plank {
+  right: 16px;
+  bottom: 29px;
+}
+
+/* 書架ヘッダーの上端（棚の上の縁）に座る */
+.study-cat--perch-crown {
+  right: 22%;
+  bottom: calc(100% - 3px);
+}
+
+.study-cat--sleep {
+  width: 64px;
+  height: 42px;
+}
+
+.study-cat--sit {
+  width: 54px;
+  height: 58px;
+}
+
+.study-cat--alert {
+  width: 58px;
+  height: 52px;
+}
+
+/* 模様替えモード中は完全に非表示＆操作非干渉 */
+.study-cat.is-cat-suppressed,
+body.is-decor-mode .study-cat {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+.study-cat.is-cat-vanishing {
+  opacity: 0;
+  transform: translateY(-4px) scale(0.9);
+  pointer-events: none;
+}
+
+.study-cat.is-cat-appearing {
+  animation: studyCatAppear 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes studyCatAppear {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.88);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.study-cat.is-cat-stretching .study-cat-btn {
+  animation: studyCatStretch 0.62s ease-in-out;
+}
+
+@keyframes studyCatStretch {
+  0%,
+  100% {
+    transform: scale(1, 1);
+  }
+  38% {
+    transform: scale(1.09, 0.91) translateY(1px);
+  }
+  70% {
+    transform: scale(0.96, 1.06) translateY(-2px);
+  }
+}
+
+.study-cat-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  padding: 0;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  color: #dfd0b4;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  touch-action: manipulation;
+  filter: drop-shadow(1px 3px 4px rgba(10, 5, 2, 0.46));
+  transition: transform 0.2s ease, filter 0.24s ease;
+}
+
+.study-cat-btn:focus-visible {
+  outline: 2px solid #d8b572;
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.study-cat-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* ポーズ1：居眠りの穏やかな呼吸＆浮遊する極小の z */
+.cat-sleep-body {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: catSleepBreath 4.2s ease-in-out infinite;
+}
+
+.cat-zzz {
+  opacity: 0;
+  animation: catZzzDrift 4.4s ease-in-out infinite;
+}
+
+.cat-zzz-2 {
+  animation-delay: -2.1s;
+}
+
+@keyframes catSleepBreath {
+  0%,
+  100% {
+    transform: scale(1, 1);
+  }
+  50% {
+    transform: scale(1.025, 1.045);
+  }
+}
+
+@keyframes catZzzDrift {
+  0% {
+    opacity: 0;
+    transform: translate(0, 3px) scale(0.85);
+  }
+  28% {
+    opacity: 0.65;
+  }
+  75% {
+    opacity: 0.45;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(4px, -9px) scale(1.08);
+  }
+}
+
+/* ポーズ2：尻尾のゆるやかな揺れ＆瞬き */
+.cat-sit-tail {
+  transform-box: fill-box;
+  transform-origin: left top;
+  animation: catHangTailSway 4.6s ease-in-out infinite;
+}
+
+.cat-blink-eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: catIdleBlink 6.4s ease-in-out infinite;
+}
+
+@keyframes catHangTailSway {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(9deg);
+  }
+}
+
+@keyframes catIdleBlink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  96% {
+    transform: scaleY(0.12);
+  }
+}
+
+/* ポーズ3：耳ピク＆控えめな首かしげ */
+.cat-ear-left {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: catEarTwitch 5.8s ease-in-out infinite;
+}
+
+.cat-ear-right {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: catEarTwitch 5.8s ease-in-out -2.9s infinite;
+}
+
+.cat-alert-head {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: catLookAround 7.5s ease-in-out infinite;
+}
+
+@keyframes catEarTwitch {
+  0%,
+  88%,
+  100% {
+    transform: rotate(0deg);
+  }
+  91% {
+    transform: rotate(-10deg);
+  }
+  94% {
+    transform: rotate(3deg);
+  }
+}
+
+@keyframes catLookAround {
+  0%,
+  42%,
+  100% {
+    transform: rotate(0deg);
+  }
+  52%,
+  66% {
+    transform: rotate(-4.5deg);
+  }
+  76%,
+  86% {
+    transform: rotate(3.5deg);
+  }
+}
+
+/* 猫の控えめな吹き出し（1.5秒） */
+.study-cat-bubble {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 6px);
+  transform: translate(-50%, 4px);
+  padding: 0.2rem 0.56rem;
+  border-radius: 999px;
+  border: 1px solid rgba(214, 177, 112, 0.45);
+  background: rgba(31, 20, 12, 0.92);
+  color: #f6ead4;
+  font-family: var(--font-serif, serif);
+  font-size: 0.68rem;
+  line-height: 1.3;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.34);
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+.study-cat-bubble.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* 夜モードの書斎の猫：暗がりに馴染み、瞳だけがうっすら琥珀色に光る */
+[data-theme="night"] .study-cat-btn {
+  filter: brightness(0.86) drop-shadow(0 -1px 2px rgba(255, 212, 142, 0.16))
+    drop-shadow(1px 5px 8px rgba(0, 0, 0, 0.78));
+}
+
+[data-theme="night"] .study-cat .cat-blink-eyes {
+  filter: drop-shadow(0 0 3.5px rgba(248, 202, 92, 0.76));
+}
+
+[data-theme="night"] .study-cat-bubble {
+  background: rgba(22, 16, 11, 0.95);
+  border-color: rgba(226, 188, 120, 0.55);
+}
+
+/* ==========================================================================
+   2. 夜の書斎だけのシークレット演出「大小ふたつの月」
+   ========================================================================== */
+/* ランプの傘・電球周辺だけの隠しクリック領域（夜モード時のみ有効・カーソル控えめ） */
+.lamp-secret-trigger {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 96px;
+  height: 56px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  pointer-events: none;
+  cursor: default;
+  z-index: 6;
+  -webkit-tap-highlight-color: transparent;
+}
+
+[data-theme="night"] .night-pendant-lamp {
+  z-index: 6;
+}
+
+[data-theme="night"] .lamp-secret-trigger {
+  pointer-events: auto;
+}
+
+/* ヘッダーの暗がりに浮かぶ大小ふたつの月（文字より背面 z-index: 0） */
+.site-header > :not(.secret-twin-moons):not(.header-theme-slot) {
+  position: relative;
+  z-index: 1;
+}
+
+.secret-twin-moons {
+  position: absolute;
+  top: 4px;
+  left: 5%;
+  width: 156px;
+  height: 108px;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  transform: translateY(6px) scale(0.95);
+  transition: opacity 2.5s ease, transform 2.5s ease;
+}
+
+[data-theme="night"] .secret-twin-moons.is-moons-visible {
+  opacity: 0.9;
+  transform: translateY(0) scale(1);
+}
+
+.twin-moons-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+.moon-star {
+  animation: moonStarTwinkle 4.8s ease-in-out infinite;
+}
+
+.moon-star-2 {
+  animation-delay: -1.7s;
+  animation-duration: 5.6s;
+}
+
+.moon-star-3 {
+  animation-delay: -3.2s;
+  animation-duration: 4.1s;
+}
+
+@keyframes moonStarTwinkle {
+  0%,
+  100% {
+    opacity: 0.22;
+  }
+  50% {
+    opacity: 0.78;
+  }
+}
+
+/* 発動時のみ画面隅にそっと浮かぶ明朝体トースト（3秒でフェードアウト） */
+.gimmick-moon-toast {
+  position: fixed;
+  right: 18px;
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  z-index: 90;
+  padding: 0.55rem 1.05rem;
+  border-radius: 6px;
+  border: 1px solid rgba(164, 194, 156, 0.34);
+  background: rgba(19, 17, 15, 0.88);
+  backdrop-filter: blur(8px);
+  color: #e9e4d2;
+  font-family: var(--font-serif, serif);
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+  line-height: 1.5;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.85s ease, transform 0.85s ease;
+}
+
+.gimmick-moon-toast.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ==========================================================================
+   3. ジャズ喫茶の環境音ジェネレーター＆「書斎の音・雰囲気」パネル
+   ========================================================================== */
+.action-btn--ambient {
+  color: var(--ink-secondary);
+  background: rgba(255, 251, 243, 0.85);
+  border: 1px solid rgba(120, 90, 56, 0.34);
+}
+
+.action-btn--ambient:hover {
+  border-color: var(--brass-dark);
+  color: var(--ink-primary);
+  background: #fffcf5;
+}
+
+.action-btn--ambient.is-ambient-playing {
+  color: #f9f2e4;
+  background: linear-gradient(180deg, #3c5446, #25382e);
+  border-color: #1f3027;
+  box-shadow: 0 2px 12px rgba(42, 74, 58, 0.35);
+}
+
+.action-icon-ambient {
+  font-size: 0.9rem;
+  line-height: 1;
+  display: inline-block;
+}
+
+.mobile-ambient-btn.is-ambient-playing {
+  color: #f9f2e4 !important;
+  background: linear-gradient(180deg, #3c5446, #25382e) !important;
+  border-color: #2c4a3a !important;
+  box-shadow: 0 0 12px rgba(96, 152, 122, 0.35);
+}
+
+/* ポップオーバーパネル */
+.ambient-panel {
+  position: fixed;
+  z-index: 85;
+  width: 310px;
+  max-width: calc(100vw - 24px);
+  border-radius: 12px;
+  border: 1px solid rgba(133, 97, 44, 0.44);
+  background: rgba(249, 244, 234, 0.97);
+  backdrop-filter: blur(12px);
+  color: #2a1c12;
+  box-shadow:
+    0 20px 44px rgba(24, 13, 5, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.78);
+  padding: 0.9rem 1rem 1rem;
+  font-family: var(--font-serif, serif);
+}
+
+.ambient-panel[hidden] {
+  display: none;
+}
+
+.ambient-panel-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid rgba(133, 97, 44, 0.22);
+}
+
+.ambient-panel-eyebrow {
+  margin: 0 0 0.1rem;
+  font-family: var(--font-display, serif);
+  font-size: 0.64rem;
+  letter-spacing: 0.16em;
+  color: #8b693c;
+}
+
+.ambient-panel-title {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: #321f12;
+}
+
+.ambient-close-btn {
+  appearance: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid rgba(133, 97, 44, 0.32);
+  background: transparent;
+  color: #6b5038;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-grid;
+  place-items: center;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.ambient-close-btn:hover {
+  background: rgba(133, 97, 44, 0.14);
+  color: #2b1a0e;
+}
+
+.ambient-panel-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.78rem;
+}
+
+.ambient-track {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.ambient-track-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.ambient-track-name {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #342114;
+}
+
+.ambient-track-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.ambient-vol-val {
+  font-size: 0.72rem;
+  color: #7c6044;
+  min-width: 30px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.ambient-switch {
+  appearance: none;
+  min-width: 44px;
+  padding: 0.2rem 0.52rem;
+  border-radius: 999px;
+  border: 1px solid rgba(133, 97, 44, 0.42);
+  background: rgba(255, 252, 246, 0.88);
+  color: #6c5038;
+  font-family: var(--font-display, serif);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.ambient-switch.is-on {
+  color: #f8f2e6;
+  background: linear-gradient(180deg, #42614f, #2b4235);
+  border-color: #213429;
+}
+
+/* クラシック調レンジスライダー */
+.ambient-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(133, 97, 44, 0.24);
+  outline: none;
+  cursor: pointer;
+}
+
+.ambient-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #c9a15a, #8d6328);
+  border: 1.5px solid #fdf7ea;
+  box-shadow: 0 2px 5px rgba(24, 12, 4, 0.35);
+  cursor: pointer;
+}
+
+.ambient-slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #c9a15a, #8d6328);
+  border: 1.5px solid #fdf7ea;
+  box-shadow: 0 2px 5px rgba(24, 12, 4, 0.35);
+  cursor: pointer;
+}
+
+.ambient-checkbox-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.48rem;
+  font-size: 0.74rem;
+  line-height: 1.45;
+  color: #614832;
+  cursor: pointer;
+}
+
+.ambient-checkbox-row input[type="checkbox"] {
+  margin-top: 0.16rem;
+  accent-color: #5b3b20;
+  cursor: pointer;
+}
+
+.ambient-divider {
+  height: 1px;
+  background: rgba(133, 97, 44, 0.2);
+}
+
+.ambient-cat-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.ambient-cat-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.08rem;
+}
+
+.ambient-cat-sub {
+  font-size: 0.7rem;
+  color: #7c6044;
+}
+
+/* ---------- 夜の書斎（[data-theme="night"]）環境音UI ---------- */
+[data-theme="night"] .action-btn--ambient {
+  color: #d6c5ac;
+  background: rgba(45, 34, 25, 0.85);
+  border-color: rgba(214, 177, 112, 0.32);
+}
+
+[data-theme="night"] .action-btn--ambient:hover {
+  color: #f8ecd8;
+  background: rgba(64, 47, 34, 0.92);
+  border-color: rgba(226, 193, 130, 0.56);
+}
+
+[data-theme="night"] .action-btn--ambient.is-ambient-playing,
+[data-theme="night"] .mobile-ambient-btn.is-ambient-playing {
+  color: #eef8f2 !important;
+  background: linear-gradient(180deg, #3b6350, #233f32) !important;
+  border-color: rgba(154, 208, 178, 0.55) !important;
+  box-shadow: 0 0 16px rgba(102, 176, 138, 0.32);
+}
+
+[data-theme="night"] .ambient-panel {
+  background: rgba(31, 24, 19, 0.97);
+  border-color: rgba(214, 177, 112, 0.42);
+  color: #efe2ca;
+  box-shadow:
+    0 22px 48px rgba(0, 0, 0, 0.74),
+    0 0 24px rgba(255, 196, 108, 0.1),
+    inset 0 1px 0 rgba(255, 224, 168, 0.14);
+}
+
+[data-theme="night"] .ambient-panel-header {
+  border-bottom-color: rgba(214, 177, 112, 0.22);
+}
+
+[data-theme="night"] .ambient-panel-eyebrow {
+  color: #d6b170;
+}
+
+[data-theme="night"] .ambient-panel-title,
+[data-theme="night"] .ambient-track-name {
+  color: #f4e6ca;
+}
+
+[data-theme="night"] .ambient-vol-val,
+[data-theme="night"] .ambient-checkbox-row,
+[data-theme="night"] .ambient-cat-sub {
+  color: #c5b190;
+}
+
+[data-theme="night"] .ambient-close-btn {
+  border-color: rgba(214, 177, 112, 0.32);
+  color: #d4c09e;
+}
+
+[data-theme="night"] .ambient-close-btn:hover {
+  background: rgba(214, 177, 112, 0.16);
+  color: #f8ecd4;
+}
+
+[data-theme="night"] .ambient-switch {
+  background: rgba(48, 37, 28, 0.92);
+  border-color: rgba(214, 177, 112, 0.36);
+  color: #d5c1a0;
+}
+
+[data-theme="night"] .ambient-switch.is-on {
+  color: #eef9f2;
+  background: linear-gradient(180deg, #43705a, #284939);
+  border-color: rgba(154, 212, 180, 0.56);
+}
+
+[data-theme="night"] .ambient-slider {
+  background: rgba(214, 177, 112, 0.25);
+}
+
+[data-theme="night"] .ambient-slider::-webkit-slider-thumb {
+  background: linear-gradient(180deg, #e2c07c, #b58943);
+  border-color: #281e15;
+}
+
+[data-theme="night"] .ambient-slider::-moz-range-thumb {
+  background: linear-gradient(180deg, #e2c07c, #b58943);
+  border-color: #281e15;
+}
+
+[data-theme="night"] .ambient-checkbox-row input[type="checkbox"] {
+  accent-color: #d8b26a;
+}
+
+[data-theme="night"] .ambient-divider {
+  background: rgba(214, 177, 112, 0.2);
+}
+
+/* ==========================================================================
+   モバイル幅最適化（max-width: 768px）
+   ========================================================================== */
+@media (max-width: 768px) {
+  .study-cat--perch-plank {
+    right: 10px;
+    bottom: 26px;
+  }
+
+  .study-cat--perch-crown {
+    right: 16%;
+    bottom: calc(100% - 2px);
+  }
+
+  .study-cat--sleep {
+    width: 54px;
+    height: 36px;
+  }
+
+  .study-cat--sit {
+    width: 46px;
+    height: 50px;
+  }
+
+  .study-cat--alert {
+    width: 48px;
+    height: 44px;
+  }
+
+  .secret-twin-moons {
+    top: 2px;
+    left: 2%;
+    width: 112px;
+    height: 78px;
+  }
+
+  .gimmick-moon-toast {
+    left: 12px;
+    right: 12px;
+    text-align: center;
+    font-size: 0.74rem;
+    padding: 0.5rem 0.8rem;
+  }
+
+  .ambient-panel {
+    left: 12px;
+    right: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    top: auto;
+    width: auto;
+    max-width: none;
+  }
+}
+
+/* ---------- 視差・モーション低減設定 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .cat-sleep-body,
+  .cat-zzz,
+  .cat-sit-tail,
+  .cat-blink-eyes,
+  .cat-ear-left,
+  .cat-ear-right,
+  .cat-alert-head,
+  .moon-star {
+    animation: none !important;
+  }
+
+  .secret-twin-moons {
+    transition: opacity 0.6s ease;
+  }
+}

@@ -9,6 +9,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Shippori+Mincho:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="decor.css">
+  <link rel="stylesheet" href="gimmicks.css">
   <script>
     (function () {
       try {
@@ -74,6 +76,17 @@
           >
           <button type="button" id="search-clear" class="search-clear" aria-label="検索をクリア" hidden>×</button>
         </div>
+
+        <button
+          type="button"
+          id="mobile-ambient-btn"
+          class="mobile-icon-btn mobile-ambient-btn"
+          aria-expanded="false"
+          aria-controls="ambient-panel"
+          aria-label="書斎の音・雰囲気パネルを開く"
+        >
+          <span class="action-icon-ambient" aria-hidden="true">♪</span>
+        </button>
 
         <button
           type="button"
@@ -180,6 +193,29 @@
             >
               <span class="action-icon-sound" aria-hidden="true"></span>
               <span id="sound-toggle-label">音 OFF</span>
+            </button>
+
+            <button
+              type="button"
+              id="ambient-toggle-btn"
+              class="action-btn action-btn--ambient"
+              aria-expanded="false"
+              aria-controls="ambient-panel"
+              aria-label="書斎の音・雰囲気パネルを開く"
+            >
+              <span class="action-icon-ambient" aria-hidden="true">♪</span>
+              <span>書斎の音</span>
+            </button>
+
+            <button
+              type="button"
+              id="decor-toggle-btn"
+              class="action-btn action-btn--decor"
+              aria-pressed="false"
+              aria-controls="decor-tray"
+            >
+              <span class="action-icon-decor-emoji" aria-hidden="true">🪴</span>
+              <span>模様替え</span>
             </button>
 
             <button
@@ -485,7 +521,7 @@
       <div class="backup-body">
         <section class="backup-block">
           <h3 class="backup-block-title">バックアップを保存（エクスポート）</h3>
-          <p class="backup-block-desc">現在の「読了」「読みたい」ステータスと「ひとこと読書メモ」を1つのJSONファイルに書き出します。</p>
+          <p class="backup-block-desc">現在の「読了」「読みたい」ステータス・「ひとこと読書メモ」・書斎の小物の配置を1つのJSONファイルに書き出します。</p>
           <button type="button" id="backup-export-btn" class="backup-primary-btn">
             バックアップを保存（JSONダウンロード）
           </button>
@@ -527,6 +563,9 @@
   <script src="data/novels.js"></script>
   <script src="data/nonfiction.js"></script>
   <script src="data/translations.js"></script>
+  <script src="decor.js"></script>
   <script src="script.js"></script>
+  <script src="ambient.js"></script>
+  <script src="gimmicks.js"></script>
 </body>
 </html>
