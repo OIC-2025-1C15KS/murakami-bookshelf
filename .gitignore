@@ -1,0 +1,12 @@
+# OS metadata
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Local backup exports
+murakami-bookshelf-backup-*.json
+
+# Editor local settings
+.vscode/
