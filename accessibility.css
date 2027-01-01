@@ -549,6 +549,43 @@
   font-size: 1.06rem;
 }
 
+[data-font-scale="large"] .sound-panel-trigger {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  font-size: 1.12rem;
+}
+
+[data-font-scale="large"] #ambient-panel .ambient-panel-title {
+  font-size: 1.14rem;
+}
+
+[data-font-scale="large"] #ambient-panel .sound-section-heading {
+  font-size: 0.84rem;
+}
+
+[data-font-scale="large"] #ambient-panel .ambient-track-name,
+[data-font-scale="large"] #ambient-panel .ambient-checkbox-row {
+  font-size: 0.96rem;
+}
+
+[data-font-scale="large"] #ambient-panel .ambient-cat-sub,
+[data-font-scale="large"] #ambient-panel .ambient-vol-val {
+  font-size: 0.84rem;
+}
+
+[data-font-scale="large"] #ambient-panel .ambient-mute-all-btn {
+  font-size: 0.84rem;
+  min-height: 38px;
+}
+
+[data-font-scale="large"] #ambient-panel .ambient-switch,
+[data-font-scale="large"] #ambient-panel .ambient-close-btn {
+  font-size: 0.9rem;
+  min-height: 44px;
+  min-width: 44px;
+}
+
 [data-font-scale="large"] .empty-state-title {
   font-size: 1.26rem;
 }
@@ -734,6 +771,65 @@
   font-size: 1.14rem;
 }
 
+[data-font-scale="xlarge"] .sound-panel-trigger {
+  flex: 0 0 46px;
+  width: 46px;
+  height: 46px;
+  font-size: 1.2rem;
+}
+
+[data-font-scale="xlarge"] #ambient-panel.ambient-panel {
+  width: min(376px, calc(100vw - 20px));
+}
+
+[data-font-scale="xlarge"] #ambient-panel .ambient-panel-title {
+  font-size: 1.28rem;
+}
+
+[data-font-scale="xlarge"] #ambient-panel .sound-section-heading {
+  font-size: 0.92rem;
+}
+
+[data-font-scale="xlarge"] #ambient-panel .ambient-track-name,
+[data-font-scale="xlarge"] #ambient-panel .ambient-checkbox-row {
+  font-size: 1.06rem;
+}
+
+[data-font-scale="xlarge"] #ambient-panel .ambient-cat-sub,
+[data-font-scale="xlarge"] #ambient-panel .ambient-vol-val {
+  font-size: 0.92rem;
+}
+
+[data-font-scale="xlarge"] #ambient-panel .ambient-mute-all-btn {
+  font-size: 0.9rem;
+  min-height: 42px;
+  padding: 0.3rem 0.72rem;
+}
+
+[data-font-scale="xlarge"] #ambient-panel .ambient-switch {
+  font-size: 0.96rem;
+  min-height: 46px;
+  min-width: 62px;
+}
+
+[data-font-scale="xlarge"] #ambient-panel .ambient-close-btn {
+  min-width: 44px;
+  min-height: 44px;
+  width: 44px;
+  height: 44px;
+  font-size: 1.2rem;
+}
+
+[data-font-scale="xlarge"] #ambient-panel .ambient-slider::-webkit-slider-thumb {
+  width: 22px;
+  height: 22px;
+}
+
+[data-font-scale="xlarge"] #ambient-panel .ambient-slider::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+}
+
 [data-font-scale="xlarge"] .empty-state-title {
   font-size: 1.42rem;
 }
@@ -915,6 +1011,7 @@
 [data-high-contrast="true"] .view-btn,
 [data-high-contrast="true"] .stat-badge,
 [data-high-contrast="true"] .mobile-icon-btn,
+[data-high-contrast="true"] .sound-panel-trigger,
 [data-high-contrast="true"] .mobile-drawer-toggle,
 [data-high-contrast="true"] .theme-toggle-btn,
 [data-high-contrast="true"] .a11y-toggle-btn,
@@ -977,6 +1074,28 @@
   border: 2px solid #4a3019;
 }
 
+[data-high-contrast="true"] #ambient-panel.ambient-panel {
+  background: #fdfaf2;
+  border: 2px solid #4a3019;
+  color: #140d07;
+}
+
+[data-high-contrast="true"] #ambient-panel .ambient-panel-title,
+[data-high-contrast="true"] #ambient-panel .ambient-track-name,
+[data-high-contrast="true"] #ambient-panel .sound-section-heading,
+[data-high-contrast="true"] #ambient-panel .ambient-cat-sub,
+[data-high-contrast="true"] #ambient-panel .ambient-vol-val,
+[data-high-contrast="true"] #ambient-panel .ambient-checkbox-row {
+  color: #160d07;
+}
+
+[data-high-contrast="true"] #ambient-panel .ambient-switch,
+[data-high-contrast="true"] #ambient-panel .ambient-mute-all-btn,
+[data-high-contrast="true"] #ambient-panel .ambient-close-btn {
+  border-width: 1.5px;
+  border-color: #5c3e20;
+}
+
 [data-high-contrast="true"] .editorial-body,
 [data-high-contrast="true"] .editorial-heading,
 [data-high-contrast="true"] .shelf-position-label,
@@ -1030,6 +1149,7 @@
 [data-theme="night"][data-high-contrast="true"] .view-btn,
 [data-theme="night"][data-high-contrast="true"] .stat-badge,
 [data-theme="night"][data-high-contrast="true"] .mobile-icon-btn,
+[data-theme="night"][data-high-contrast="true"] .sound-panel-trigger,
 [data-theme="night"][data-high-contrast="true"] .mobile-drawer-toggle,
 [data-theme="night"][data-high-contrast="true"] .theme-toggle-btn,
 [data-theme="night"][data-high-contrast="true"] .a11y-toggle-btn,
@@ -1057,6 +1177,21 @@
 [data-theme="night"][data-high-contrast="true"] .open-book-spread {
   background: #f5ebd8;
   border-color: #d4ae6a;
+}
+
+[data-theme="night"][data-high-contrast="true"] #ambient-panel.ambient-panel {
+  background: #17120d;
+  border: 2px solid #e6c688;
+  color: #fffaf0;
+}
+
+[data-theme="night"][data-high-contrast="true"] #ambient-panel .ambient-panel-title,
+[data-theme="night"][data-high-contrast="true"] #ambient-panel .ambient-track-name,
+[data-theme="night"][data-high-contrast="true"] #ambient-panel .sound-section-heading,
+[data-theme="night"][data-high-contrast="true"] #ambient-panel .ambient-cat-sub,
+[data-theme="night"][data-high-contrast="true"] #ambient-panel .ambient-vol-val,
+[data-theme="night"][data-high-contrast="true"] #ambient-panel .ambient-checkbox-row {
+  color: #faf2e2;
 }
 
 [data-theme="night"][data-high-contrast="true"] .mobile-bar-btn--close {
@@ -1096,7 +1231,11 @@
 [data-readable-font="true"] .decor-pair-toast,
 [data-readable-font="true"] .ee-bell-toast,
 [data-readable-font="true"] .ee-search-whisper,
-[data-readable-font="true"] .a11y-panel {
+[data-readable-font="true"] .a11y-panel,
+[data-readable-font="true"] #ambient-panel,
+[data-readable-font="true"] #ambient-panel .ambient-panel-title,
+[data-readable-font="true"] #ambient-panel .ambient-mute-all-btn,
+[data-readable-font="true"] #ambient-panel .ambient-switch {
   font-family: "BIZ UDPGothic", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif !important;
 }
 

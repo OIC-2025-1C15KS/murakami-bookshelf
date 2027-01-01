@@ -3,8 +3,11 @@
    外部画像不使用・純CSSによる木目・紙質・装丁・スピン表現
    ========================================================= */
 
+/* =========================================================
+   1. テーマ変数定義（:root 昼の書斎 ／ [data-theme="night"] 夜の書斎）
+   ========================================================= */
 :root {
-  /* 紙・インク系 */
+  /* 既存互換トークン（他CSS・JSから参照されるため名称・値を維持） */
   --paper-bg: #efe7d8;
   --paper-light: #f8f2e5;
   --paper-page: #f7f1e3;
@@ -12,34 +15,224 @@
   --ink-primary: #251a13;
   --ink-secondary: #534033;
   --ink-muted: #7a6554;
-
-  /* 木材（ダークウォールナット・マホガニー） */
   --wood-darkest: #1a0e08;
   --wood-dark: #2a170d;
   --wood-mid: #432717;
   --wood-warm: #5b3722;
   --wood-highlight: #784d31;
-
-  /* 真鍮・アンティークゴールド */
   --brass: #b78d4b;
   --brass-light: #d9b87c;
   --brass-dark: #84602b;
-
-  /* 書架背板の深い暗がり */
   --cabinet-back-top: #180f0a;
   --cabinet-back-bottom: #25170f;
-
-  /* 棚の本の間隔（script.jsと同期） */
   --shelf-gap: 5px;
-
-  /* フォント */
   --font-serif: "Shippori Mincho", "Yu Mincho", "YuMincho", "Hiragino Mincho ProN", "BIZ UDPMincho", "MS PMincho", Georgia, serif;
   --font-display: "Cormorant Garamond", "Shippori Mincho", Georgia, serif;
-
-  /* モーション */
   --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* テキスト・アクセント */
+  --ink-bright: var(--ink-primary);
+  --ink-accent: var(--brass-dark);
+  --toggle-dot: #a56422;
+
+  /* サーフェス・背景 */
+  --surface-bar: linear-gradient(180deg, rgba(249, 244, 234, 0.95), rgba(238, 228, 210, 0.93));
+  --surface-bar-solid: rgba(250, 244, 234, 0.98);
+  --surface-pill: linear-gradient(180deg, rgba(251, 246, 236, 0.95), rgba(239, 229, 210, 0.93));
+  --surface-btn: rgba(255, 251, 243, 0.8);
+  --surface-btn-strong: rgba(255, 251, 243, 0.9);
+  --surface-btn-muted: rgba(246, 239, 226, 0.78);
+  --surface-btn-hover: #fffcf5;
+  --surface-input: rgba(255, 252, 246, 0.94);
+  --surface-well: rgba(95, 70, 45, 0.12);
+  --surface-card: rgba(255, 252, 245, 0.68);
+  --surface-highlight: rgba(183, 141, 75, 0.15);
+  --tooltip-bg: linear-gradient(180deg, #fbf5e8, #efe3cc);
+  --tooltip-arrow: #efe3cc;
+
+  /* 枠線・区切り線 */
+  --border-subtle: rgba(133, 97, 44, 0.16);
+  --border-soft: rgba(133, 97, 44, 0.27);
+  --border-med: rgba(133, 97, 44, 0.35);
+  --border-strong: rgba(133, 97, 44, 0.5);
+  --border-hover: var(--brass-dark);
+
+  /* 選択・アクティブ＆状態カラー（読みたい／読了／環境音／フィードバック） */
+  --active-color: #f9f2e4;
+  --active-bg: linear-gradient(180deg, #4b2d1b, #311c10);
+  --active-border: #2c180e;
+  --active-shadow: 0 2px 6px rgba(34, 18, 9, 0.26);
+
+  --accent-soft-color: #3a200e;
+  --accent-soft-bg: linear-gradient(180deg, #f8eed9, #ebdab9);
+  --accent-soft-border: rgba(154, 108, 42, 0.78);
+
+  --want-color: #1f5568;
+  --want-bg: rgba(51, 118, 140, 0.1);
+  --want-bg-hover: rgba(51, 118, 140, 0.18);
+  --want-border: rgba(51, 118, 140, 0.36);
+  --want-btn-bg: rgba(255, 253, 248, 0.82);
+  --want-active-bg: linear-gradient(180deg, #33768c, #215263);
+  --want-active-border: #193e4b;
+
+  --read-color: #841f29;
+  --read-bg: rgba(148, 34, 44, 0.1);
+  --read-bg-hover: rgba(148, 34, 44, 0.16);
+  --read-border: rgba(148, 34, 44, 0.34);
+  --read-active-bg: linear-gradient(180deg, #8e242e, #66171f);
+  --read-active-border: #4f1118;
+
+  --ambient-play-bg: linear-gradient(180deg, #3c5446, #25382e);
+  --ambient-play-border: #21372b;
+  --ambient-play-shadow: 0 2px 10px rgba(42, 74, 58, 0.34);
+
+  --ok-color: #1f4d36;
+  --ok-bg: rgba(38, 108, 72, 0.12);
+  --ok-border: rgba(38, 108, 72, 0.34);
+
+  --mute-color: #773629;
+  --mute-bg: rgba(255, 250, 244, 0.9);
+  --mute-border: rgba(138, 72, 58, 0.42);
+  --mute-hover-color: #5b2218;
+  --mute-hover-bg: rgba(138, 58, 44, 0.12);
+  --mute-hover-border: rgba(138, 58, 44, 0.7);
+
+  /* 影・オーバーレイ */
+  --shadow-sm: 0 1px 4px rgba(34, 18, 9, 0.16);
+  --shadow-bar: 0 5px 18px rgba(42, 24, 12, 0.09), inset 0 1px 0 rgba(255, 252, 245, 0.88);
+  --shadow-float: 0 10px 26px rgba(24, 13, 5, 0.28), inset 0 1px 0 rgba(255, 253, 248, 0.85);
+  --shadow-modal: 0 32px 72px rgba(8, 4, 1, 0.68), 0 8px 20px rgba(8, 4, 1, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 -2px 4px rgba(0, 0, 0, 0.45);
+  --backdrop-bg: rgba(16, 9, 4, 0.76);
+  --backdrop-mobile: rgba(12, 7, 3, 0.84);
+
+  /* 見開きブック紙面（昼夜とも温かみのある紙色＋濃インクを維持） */
+  --sheet-bg: var(--paper-page);
+  --sheet-edge-a: #e7dcc7;
+  --sheet-edge-b: #c9bca4;
+  --sheet-ink: var(--ink-primary);
+  --sheet-ink-sub: var(--ink-secondary);
+  --sheet-ink-muted: var(--ink-muted);
+  --sheet-accent: var(--brass-dark);
+  --sheet-border: rgba(133, 97, 44, 0.26);
+  --sheet-border-strong: rgba(133, 97, 44, 0.34);
+  --sheet-panel-bg: rgba(227, 214, 190, 0.42);
+  --sheet-ctrl-bg: rgba(255, 252, 245, 0.76);
+  --sheet-ctrl-hover: #fffcf5;
+  --sheet-mob-bar-bg: #efe6d4;
+  --sheet-read: #9e2228;
+  --sheet-want: #214666;
 }
 
+/* 夜の書斎（ランプ照明）テーマの変数オーバーライド */
+[data-theme="night"] {
+  --paper-bg: #15110e;
+  --paper-light: #221b16;
+  --paper-page: #e9decb;
+  --paper-deep: #2c221b;
+  --ink-primary: #efe4d1;
+  --ink-secondary: #cbb99e;
+  --ink-muted: #9b8870;
+  --wood-darkest: #0c0704;
+  --wood-dark: #190f09;
+  --wood-mid: #2b1a10;
+  --wood-warm: #3b2416;
+  --wood-highlight: #52331f;
+  --brass: #c39a56;
+  --brass-light: #e2c182;
+  --brass-dark: #a67e3e;
+  --cabinet-back-top: #100a06;
+  --cabinet-back-bottom: #19100a;
+
+  --ink-bright: #faf0de;
+  --ink-accent: #d6b170;
+  --toggle-dot: #f0ca78;
+
+  --surface-bar: linear-gradient(180deg, rgba(35, 26, 20, 0.95), rgba(25, 19, 14, 0.95));
+  --surface-bar-solid: rgba(28, 22, 17, 0.98);
+  --surface-pill: linear-gradient(180deg, rgba(44, 32, 23, 0.96), rgba(28, 20, 14, 0.96));
+  --surface-btn: rgba(46, 35, 26, 0.8);
+  --surface-btn-strong: rgba(45, 34, 25, 0.9);
+  --surface-btn-muted: rgba(34, 26, 20, 0.84);
+  --surface-btn-hover: rgba(66, 49, 35, 0.94);
+  --surface-input: rgba(22, 16, 12, 0.92);
+  --surface-well: rgba(14, 10, 7, 0.65);
+  --surface-card: rgba(18, 13, 9, 0.52);
+  --surface-highlight: rgba(214, 177, 112, 0.16);
+  --tooltip-bg: linear-gradient(180deg, #2d2219, #1f1711);
+  --tooltip-arrow: #1f1711;
+
+  --border-subtle: rgba(214, 177, 112, 0.15);
+  --border-soft: rgba(214, 177, 112, 0.26);
+  --border-med: rgba(214, 177, 112, 0.35);
+  --border-strong: rgba(226, 193, 130, 0.48);
+  --border-hover: #e6c688;
+
+  --active-color: #1f140b;
+  --active-bg: linear-gradient(180deg, #dfc084, #ba914e);
+  --active-border: #e8cd96;
+  --active-shadow: 0 2px 10px rgba(255, 202, 118, 0.26);
+
+  --accent-soft-color: #fff4dd;
+  --accent-soft-bg: linear-gradient(180deg, #5e4324, #412d16);
+  --accent-soft-border: rgba(232, 198, 132, 0.8);
+
+  --want-color: #9ed7e8;
+  --want-bg: rgba(58, 134, 158, 0.22);
+  --want-bg-hover: rgba(58, 134, 158, 0.34);
+  --want-border: rgba(114, 190, 212, 0.44);
+  --want-btn-bg: rgba(24, 38, 44, 0.82);
+  --want-active-bg: linear-gradient(180deg, #3c8299, #275c6e);
+  --want-active-border: #6ab5cc;
+
+  --read-color: #f0b2b8;
+  --read-bg: rgba(168, 46, 58, 0.23);
+  --read-bg-hover: rgba(168, 46, 58, 0.34);
+  --read-border: rgba(214, 98, 110, 0.46);
+  --read-active-bg: linear-gradient(180deg, #9a2b36, #6e1c24);
+  --read-active-border: #c95965;
+
+  --ambient-play-bg: linear-gradient(180deg, #3b6350, #233f32);
+  --ambient-play-border: rgba(154, 208, 178, 0.58);
+  --ambient-play-shadow: 0 0 14px rgba(102, 176, 138, 0.28);
+
+  --ok-color: #a9e4c3;
+  --ok-bg: rgba(46, 134, 88, 0.22);
+  --ok-border: rgba(110, 198, 148, 0.44);
+
+  --mute-color: #eab0a5;
+  --mute-bg: rgba(54, 34, 28, 0.9);
+  --mute-border: rgba(216, 132, 118, 0.42);
+  --mute-hover-color: #ffdcd5;
+  --mute-hover-bg: rgba(84, 46, 38, 0.96);
+  --mute-hover-border: rgba(232, 152, 138, 0.68);
+
+  --shadow-sm: 0 1px 4px rgba(0, 0, 0, 0.45);
+  --shadow-bar: 0 12px 30px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 220, 160, 0.12);
+  --shadow-float: 0 14px 36px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 224, 168, 0.14);
+  --shadow-modal: 0 36px 80px rgba(0, 0, 0, 0.86), 0 0 42px rgba(255, 196, 108, 0.12), inset 0 1px 0 rgba(255, 224, 168, 0.24);
+  --backdrop-bg: rgba(6, 4, 2, 0.87);
+  --backdrop-mobile: rgba(6, 4, 2, 0.87);
+
+  --sheet-bg: #e6dac4;
+  --sheet-edge-a: #d6c7ae;
+  --sheet-edge-b: #b5a489;
+  --sheet-ink: #241911;
+  --sheet-ink-sub: #4c3929;
+  --sheet-ink-muted: #63503e;
+  --sheet-accent: #7c5824;
+  --sheet-border: rgba(124, 88, 36, 0.3);
+  --sheet-border-strong: rgba(124, 88, 36, 0.36);
+  --sheet-panel-bg: rgba(196, 179, 150, 0.34);
+  --sheet-ctrl-bg: rgba(246, 238, 223, 0.76);
+  --sheet-ctrl-hover: #f3e9d6;
+  --sheet-mob-bar-bg: #dfd2bc;
+  --sheet-read: #8f1d24;
+  --sheet-want: #1c4463;
+}
+
+/* =========================================================
+   2. ベース・共通ユーティリティ＆空間ライティング
+   ========================================================= */
 *,
 *::before,
 *::after {
@@ -60,20 +253,8 @@ body {
   background-image:
     radial-gradient(ellipse at 50% 0%, rgba(235, 196, 130, 0.24) 0%, transparent 56%),
     radial-gradient(ellipse at 50% 100%, rgba(62, 38, 20, 0.14) 0%, transparent 62%),
-    repeating-linear-gradient(
-      0deg,
-      rgba(95, 70, 45, 0.018) 0px,
-      rgba(95, 70, 45, 0.018) 1px,
-      transparent 1px,
-      transparent 4px
-    ),
-    repeating-linear-gradient(
-      90deg,
-      rgba(95, 70, 45, 0.015) 0px,
-      rgba(95, 70, 45, 0.015) 1px,
-      transparent 1px,
-      transparent 5px
-    );
+    repeating-linear-gradient(0deg, rgba(95, 70, 45, 0.018) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(90deg, rgba(95, 70, 45, 0.015) 0 1px, transparent 1px 5px);
   line-height: 1.75;
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
@@ -97,45 +278,97 @@ body.modal-open {
   border: 0;
 }
 
-.study-ambient {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-  background:
-    radial-gradient(circle at 18% 8%, rgba(226, 179, 102, 0.14), transparent 36%),
-    radial-gradient(circle at 84% 12%, rgba(182, 126, 66, 0.1), transparent 38%);
-  transition: opacity 0.6s ease;
+/* hidden属性による非表示の統一管理 */
+.want-layout-bar[hidden],
+.search-clear[hidden],
+.era-jump-nav[hidden],
+.bookcases-stack[hidden],
+.timeline-list[hidden],
+.timeline-note-pill[hidden],
+.empty-state[hidden],
+.modal-overlay[hidden],
+.modal-gutter-ribbon[hidden],
+.modal-gutter-want-tab[hidden],
+.jacket-credit[hidden],
+.jacket-publisher[hidden],
+.publisher-meta-label[hidden],
+.note-clear-btn[hidden],
+.backup-feedback[hidden],
+.fab-era-menu[hidden],
+#ambient-panel.ambient-panel[hidden] {
+  display: none;
 }
 
-/* 夜の書斎専用：固定照明オーバーレイ（昼は完全透明・操作非干渉） */
+/* 共通ボタンベース＆フォーカスリング */
+.theme-toggle-btn,
+.control-bar-toggle,
+.status-filter-btn,
+.filter-btn,
+.view-mode-btn,
+.want-layout-btn,
+.stat-badge,
+.action-btn,
+.ambient-mute-all-btn,
+.timeline-row-btn,
+.stamp-btn,
+.note-clear-btn,
+.spread-nav-btn,
+.backup-primary-btn,
+.mobile-drawer-toggle,
+.mobile-bar-btn,
+.mobile-fab-btn,
+.fab-era-item {
+  appearance: none;
+  font-family: var(--font-serif);
+  cursor: pointer;
+}
+
+.era-jump-btn,
+.sound-panel-trigger,
+.mobile-icon-btn {
+  appearance: none;
+  cursor: pointer;
+}
+
+:is(
+  .theme-toggle-btn,
+  .status-filter-btn,
+  .filter-btn,
+  .stat-badge,
+  .action-btn,
+  .stamp-btn,
+  .sound-panel-trigger
+):focus-visible {
+  outline: 2px solid var(--brass-dark);
+  outline-offset: 2px;
+}
+
+.study-ambient,
 .night-lighting-overlay {
   position: fixed;
   inset: 0;
   pointer-events: none;
-  z-index: 40;
-  opacity: 0;
-  background:
-    radial-gradient(
-      ellipse 64% 58% at 50% -6%,
-      rgba(255, 212, 142, 0.18) 0%,
-      rgba(255, 196, 114, 0.085) 42%,
-      transparent 74%
-    ),
-    radial-gradient(
-      ellipse 94% 68% at 50% 14%,
-      rgba(255, 194, 110, 0.06) 0%,
-      transparent 66%
-    ),
-    radial-gradient(
-      ellipse 84% 78% at 50% 34%,
-      transparent 44%,
-      rgba(7, 4, 2, 0.62) 100%
-    );
   transition: opacity 0.6s ease;
 }
 
-/* 夜の書斎専用：CSS製アンティーク真鍮ペンダントランプ（昼は完全非表示） */
+.study-ambient {
+  z-index: 0;
+  background:
+    radial-gradient(circle at 18% 8%, rgba(226, 179, 102, 0.14), transparent 36%),
+    radial-gradient(circle at 84% 12%, rgba(182, 126, 66, 0.1), transparent 38%);
+}
+
+/* 夜の書斎専用：固定照明オーバーレイ（昼は透明・操作非干渉） */
+.night-lighting-overlay {
+  z-index: 40;
+  opacity: 0;
+  background:
+    radial-gradient(ellipse 64% 58% at 50% -6%, rgba(255, 212, 142, 0.18) 0%, rgba(255, 196, 114, 0.085) 42%, transparent 74%),
+    radial-gradient(ellipse 94% 68% at 50% 14%, rgba(255, 194, 110, 0.06) 0%, transparent 66%),
+    radial-gradient(ellipse 84% 78% at 50% 34%, transparent 44%, rgba(7, 4, 2, 0.62) 100%);
+}
+
+/* 夜の書斎専用：CSS製アンティーク真鍮ペンダントランプ */
 .night-pendant-lamp {
   position: absolute;
   top: 0;
@@ -170,18 +403,8 @@ body.modal-open {
   width: 78px;
   height: 22px;
   clip-path: polygon(28% 0%, 72% 0%, 100% 100%, 0% 100%);
-  background:
-    linear-gradient(
-      90deg,
-      #4a3316 0%,
-      #8e6830 22%,
-      #cfa760 44%,
-      #9e7638 66%,
-      #4a3316 100%
-    );
-  box-shadow:
-    inset 0 -3px 6px rgba(255, 224, 160, 0.45),
-    0 5px 12px rgba(0, 0, 0, 0.65);
+  background: linear-gradient(90deg, #4a3316 0%, #8e6830 22%, #cfa760 44%, #9e7638 66%, #4a3316 100%);
+  box-shadow: inset 0 -3px 6px rgba(255, 224, 160, 0.45), 0 5px 12px rgba(0, 0, 0, 0.65);
 }
 
 .lamp-bulb {
@@ -204,12 +427,7 @@ body.modal-open {
   width: 300px;
   height: 150px;
   border-radius: 50%;
-  background: radial-gradient(
-    ellipse at 50% 12%,
-    rgba(255, 218, 148, 0.24) 0%,
-    rgba(255, 196, 114, 0.09) 42%,
-    transparent 74%
-  );
+  background: radial-gradient(ellipse at 50% 12%, rgba(255, 218, 148, 0.24) 0%, rgba(255, 196, 114, 0.09) 42%, transparent 74%);
   pointer-events: none;
 }
 
@@ -223,7 +441,7 @@ body.modal-open {
 }
 
 /* =========================================================
-   ヘッダー＆テーマ切替スイッチ
+   3. ヘッダー＆テーマ切替スイッチ
    ========================================================= */
 .site-header {
   position: relative;
@@ -240,38 +458,25 @@ body.modal-open {
 }
 
 .theme-toggle-btn {
-  appearance: none;
-  font-family: var(--font-serif);
   font-size: 0.82rem;
   font-weight: 600;
   letter-spacing: 0.06em;
   color: var(--ink-secondary);
-  background: linear-gradient(180deg, rgba(251, 246, 236, 0.94), rgba(238, 227, 206, 0.92));
-  border: 1px solid rgba(133, 97, 44, 0.36);
+  background: var(--surface-pill);
+  border: 1px solid var(--border-med);
   border-radius: 999px;
   padding: 0.38rem 0.95rem;
-  cursor: pointer;
   display: inline-flex;
   align-items: center;
   gap: 0.42rem;
   box-shadow: 0 3px 10px rgba(42, 24, 12, 0.1), inset 0 1px 0 rgba(255, 253, 248, 0.9);
-  transition:
-    background-color 0.4s ease,
-    color 0.4s ease,
-    border-color 0.4s ease,
-    box-shadow 0.4s ease,
-    transform 0.18s ease;
+  transition: background-color 0.4s ease, color 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease, transform 0.18s ease;
 }
 
 .theme-toggle-btn:hover {
   transform: translateY(-1px);
-  border-color: var(--brass-dark);
-  color: var(--ink-primary);
-}
-
-.theme-toggle-btn:focus-visible {
-  outline: 2px solid var(--brass-dark);
-  outline-offset: 2px;
+  border-color: var(--border-hover);
+  color: var(--ink-bright);
 }
 
 .theme-toggle-icon {
@@ -311,7 +516,7 @@ body.modal-open {
   font-size: 0.85rem;
   font-weight: 600;
   letter-spacing: 0.22em;
-  color: var(--brass-dark);
+  color: var(--ink-accent);
 }
 
 .site-title {
@@ -331,7 +536,7 @@ body.modal-open {
 }
 
 /* =========================================================
-   コントロールバー（絞り込み・検索・ランダム・効果音・年代ジャンプ）
+   4. コントロールバー＆統合サウンドUI
    ========================================================= */
 .control-bar {
   display: flex;
@@ -339,26 +544,23 @@ body.modal-open {
   gap: 0.65rem;
   padding: 1rem 1.2rem 0.68rem;
   margin-bottom: 2rem;
-  background: linear-gradient(180deg, rgba(249, 244, 234, 0.95), rgba(238, 228, 210, 0.93));
-  border: 1px solid rgba(133, 97, 44, 0.28);
+  background: var(--surface-bar);
+  border: 1px solid var(--border-soft);
   border-radius: 7px;
-  box-shadow:
-    0 5px 18px rgba(42, 24, 12, 0.09),
-    inset 0 1px 0 rgba(255, 252, 245, 0.88);
+  box-shadow: var(--shadow-bar);
   transition:
     margin-bottom 0.24s var(--ease-smooth),
     padding 0.24s var(--ease-smooth),
-    background-color 0.24s ease,
-    border-color 0.24s ease;
+    background-color 0.6s ease,
+    border-color 0.6s ease,
+    box-shadow 0.6s ease;
 }
 
 .control-bar-collapsible {
   display: grid;
   grid-template-rows: 1fr;
   opacity: 1;
-  transition:
-    grid-template-rows 0.24s var(--ease-smooth),
-    opacity 0.2s ease;
+  transition: grid-template-rows 0.24s var(--ease-smooth), opacity 0.2s ease;
 }
 
 .control-bar-body {
@@ -369,22 +571,20 @@ body.modal-open {
   gap: 0.8rem;
 }
 
-/* 初回ロード復元時のチラつき防止（アニメーションなしで即反映） */
 html.is-control-bar-init .control-bar,
 html.is-control-bar-init .control-bar-collapsible {
   transition: none !important;
 }
 
-/* 展開時の控えめな「閉じる」つまみ ／ 折りたたみ時のスリムな展開タブ */
+/* 検索タブ開閉つまみ */
 .control-bar-collapse-bar {
   display: flex;
   justify-content: center;
   padding-top: 0.45rem;
-  border-top: 1px solid rgba(133, 97, 44, 0.14);
+  border-top: 1px solid var(--border-subtle);
 }
 
 .control-bar-toggle {
-  appearance: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -393,30 +593,22 @@ html.is-control-bar-init .control-bar-collapsible {
   max-width: 100%;
   padding: 0.22rem 0.95rem;
   border-radius: 999px;
-  border: 1px solid rgba(133, 97, 44, 0.26);
-  background: rgba(255, 251, 243, 0.72);
+  border: 1px solid var(--border-soft);
+  background: var(--surface-btn);
   color: var(--ink-muted);
-  font-family: var(--font-serif);
   font-size: 0.75rem;
   font-weight: 500;
   letter-spacing: 0.06em;
   line-height: 1.25;
-  cursor: pointer;
-  transition:
-    background-color 0.18s ease,
-    border-color 0.18s ease,
-    color 0.18s ease,
-    box-shadow 0.18s ease,
-    padding 0.22s ease;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease, padding 0.22s ease;
 }
 
 .control-bar-toggle:hover {
-  background: rgba(247, 237, 218, 0.96);
-  border-color: rgba(133, 97, 44, 0.56);
-  color: var(--ink-primary);
+  background: var(--surface-btn-hover);
+  border-color: var(--border-strong);
+  color: var(--ink-bright);
 }
 
-/* 展開時は虫眼鏡アイコンを隠し、折りたたみ時のみ表示 */
 .control-bar-toggle-icon {
   display: none;
   position: relative;
@@ -461,7 +653,6 @@ html.is-control-bar-init .control-bar-collapsible {
   transition: transform 0.22s var(--ease-smooth);
 }
 
-/* 折りたたみ状態：本体を0frへ滑らかに畳み、上部追従のスリム展開タブだけを残す */
 .control-bar.is-collapsed {
   position: sticky;
   top: 8px;
@@ -494,16 +685,15 @@ html.is-control-bar-init .control-bar-collapsible {
   font-size: 0.82rem;
   font-weight: 600;
   color: var(--ink-primary);
-  background: linear-gradient(180deg, rgba(251, 246, 236, 0.97), rgba(240, 230, 212, 0.97));
-  border: 1px solid rgba(133, 97, 44, 0.48);
-  box-shadow:
-    0 6px 18px rgba(36, 20, 10, 0.16),
-    inset 0 1px 0 rgba(255, 253, 248, 0.92);
+  background: var(--surface-pill);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-float);
 }
 
 .control-bar.is-collapsed .control-bar-toggle:hover {
-  background: linear-gradient(180deg, #fffaf0, #efe1c6);
-  border-color: rgba(133, 97, 44, 0.78);
+  background: var(--surface-btn-hover);
+  border-color: var(--border-hover);
+  color: var(--ink-bright);
 }
 
 .control-bar.is-collapsed .control-bar-toggle-icon {
@@ -514,11 +704,10 @@ html.is-control-bar-init .control-bar-collapsible {
   transform: rotate(180deg);
 }
 
-/* 絞り込み・検索ワード適用中に閉じたときの控えめな視覚ヒント（赤い数字バッジなし） */
 .control-bar.is-collapsed .control-bar-toggle.has-active-filters {
-  border-color: rgba(154, 98, 34, 0.82);
-  background: linear-gradient(180deg, rgba(250, 241, 222, 0.98), rgba(238, 222, 192, 0.98));
-  color: #3a200e;
+  border-color: var(--accent-soft-border);
+  background: var(--accent-soft-bg);
+  color: var(--accent-soft-color);
 }
 
 .control-bar.is-collapsed .control-bar-toggle.has-active-filters::before {
@@ -527,7 +716,7 @@ html.is-control-bar-init .control-bar-collapsible {
   height: 6px;
   border-radius: 50%;
   flex-shrink: 0;
-  background: #a56422;
+  background: var(--toggle-dot);
 }
 
 .control-row {
@@ -537,11 +726,11 @@ html.is-control-bar-init .control-bar-collapsible {
   gap: 0.65rem 0.95rem;
 }
 
-.control-row--top {
+.control-row--top,
+.control-row--status {
   justify-content: space-between;
 }
 
-/* デスクトップ時はモバイル専用パーツを非表示にし、既存レイアウトをそのまま維持 */
 .mobile-utility-row,
 .control-row--mobile-stats,
 .mobile-modal-bar,
@@ -554,25 +743,25 @@ html.is-control-bar-init .control-bar-collapsible {
 }
 
 .desktop-search-slot {
-  flex: 1 1 230px;
-  max-width: 340px;
+  flex: 1 1 260px;
+  max-width: 390px;
   display: flex;
+  align-items: center;
+  gap: 0.48rem;
 }
 
 .desktop-search-slot .search-box {
+  flex: 1 1 auto;
+  min-width: 0;
   max-width: none;
-  width: 100%;
+  width: auto;
 }
 
 .control-row--status,
 .control-row--middle,
 .control-row--bottom {
   padding-top: 0.72rem;
-  border-top: 1px solid rgba(133, 97, 44, 0.16);
-}
-
-.control-row--status {
-  justify-content: space-between;
+  border-top: 1px solid var(--border-subtle);
 }
 
 .control-label {
@@ -596,48 +785,61 @@ html.is-control-bar-init .control-bar-collapsible {
   gap: 0.4rem;
 }
 
-.status-filter-btn {
-  appearance: none;
-  font-family: var(--font-serif);
-  font-size: 0.82rem;
+.filter-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.42rem;
+}
+
+.status-filter-btn,
+.filter-btn {
   letter-spacing: 0.04em;
   color: var(--ink-secondary);
-  background: rgba(255, 251, 243, 0.76);
-  border: 1px solid rgba(120, 90, 56, 0.3);
-  border-radius: 6px;
-  padding: 0.32rem 0.82rem;
-  cursor: pointer;
+  background: var(--surface-btn);
+  border: 1px solid var(--border-soft);
   transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
-.status-filter-btn:hover {
-  border-color: var(--brass-dark);
-  color: var(--ink-primary);
-  background: #fffcf5;
+.status-filter-btn {
+  font-size: 0.82rem;
+  border-radius: 6px;
+  padding: 0.32rem 0.82rem;
 }
 
-.status-filter-btn:focus-visible {
-  outline: 2px solid var(--brass-dark);
-  outline-offset: 2px;
+.filter-btn {
+  font-size: 0.84rem;
+  border-radius: 999px;
+  padding: 0.38rem 0.92rem;
 }
 
-.status-filter-btn.is-active {
-  color: #f9f2e4;
-  background: linear-gradient(180deg, #4b2d1b, #311c10);
-  border-color: #2c180e;
-  box-shadow: 0 2px 6px rgba(34, 18, 9, 0.24);
+.status-filter-btn:hover,
+.filter-btn:hover {
+  border-color: var(--border-hover);
+  color: var(--ink-bright);
+  background: var(--surface-btn-hover);
 }
 
-.status-filter-btn--want.is-active {
-  background: linear-gradient(180deg, #33768c, #215263);
-  border-color: #193e4b;
+.status-filter-btn.is-active,
+.filter-btn.is-active {
+  color: var(--active-color);
+  background: var(--active-bg);
+  border-color: var(--active-border);
+  box-shadow: var(--active-shadow);
+}
+
+.status-filter-btn--want.is-active,
+.stat-badge--want.is-active,
+.want-layout-btn.is-active {
   color: #f2fafc;
+  background: var(--want-active-bg);
+  border-color: var(--want-active-border);
 }
 
-.status-filter-btn--read.is-active {
-  background: linear-gradient(180deg, #8e242e, #66171f);
-  border-color: #4f1118;
+.status-filter-btn--read.is-active,
+.stat-badge--read.is-active {
   color: #fcf3f4;
+  background: var(--read-active-bg);
+  border-color: var(--read-active-border);
 }
 
 /* 本棚ビュー／年表リスト切替スイッチ */
@@ -645,13 +847,11 @@ html.is-control-bar-init .control-bar-collapsible {
   display: inline-flex;
   padding: 2px;
   border-radius: 7px;
-  background: rgba(95, 70, 45, 0.12);
-  border: 1px solid rgba(133, 97, 44, 0.24);
+  background: var(--surface-well);
+  border: 1px solid var(--border-soft);
 }
 
 .view-mode-btn {
-  appearance: none;
-  font-family: var(--font-serif);
   font-size: 0.8rem;
   font-weight: 600;
   letter-spacing: 0.04em;
@@ -660,7 +860,6 @@ html.is-control-bar-init .control-bar-collapsible {
   border: none;
   border-radius: 5px;
   padding: 0.3rem 0.8rem;
-  cursor: pointer;
   transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
 }
 
@@ -669,9 +868,9 @@ html.is-control-bar-init .control-bar-collapsible {
 }
 
 .view-mode-btn.is-active {
-  color: var(--ink-primary);
-  background: #fbf6ec;
-  box-shadow: 0 1px 4px rgba(34, 18, 9, 0.16);
+  color: var(--ink-bright);
+  background: var(--surface-btn-hover);
+  box-shadow: var(--shadow-sm);
 }
 
 /* 読みたいリスト時のまとめ表示／年代別切替バー */
@@ -684,18 +883,14 @@ html.is-control-bar-init .control-bar-collapsible {
   width: 100%;
   padding: 0.42rem 0.85rem;
   border-radius: 6px;
-  background: rgba(51, 118, 140, 0.09);
-  border: 1px solid rgba(51, 118, 140, 0.26);
-}
-
-.want-layout-bar[hidden] {
-  display: none;
+  background: var(--want-bg);
+  border: 1px solid var(--want-border);
 }
 
 .want-layout-caption {
   font-size: 0.78rem;
   font-weight: 600;
-  color: #215263;
+  color: var(--want-color);
 }
 
 .want-layout-toggle {
@@ -705,65 +900,17 @@ html.is-control-bar-init .control-bar-collapsible {
 }
 
 .want-layout-btn {
-  appearance: none;
-  font-family: var(--font-serif);
   font-size: 0.78rem;
-  color: #215263;
-  background: rgba(255, 253, 248, 0.82);
-  border: 1px solid rgba(51, 118, 140, 0.34);
+  color: var(--want-color);
+  background: var(--want-btn-bg);
+  border: 1px solid var(--want-border);
   border-radius: 999px;
   padding: 0.22rem 0.78rem;
-  cursor: pointer;
   transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
 }
 
 .want-layout-btn:hover {
-  background: #ffffff;
-  border-color: #215263;
-}
-
-.want-layout-btn.is-active {
-  color: #f3fafc;
-  background: linear-gradient(180deg, #33768c, #215263);
-  border-color: #193e4b;
-}
-
-.filter-group {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.42rem;
-}
-
-.filter-btn {
-  appearance: none;
-  font-family: var(--font-serif);
-  font-size: 0.84rem;
-  letter-spacing: 0.04em;
-  color: var(--ink-secondary);
-  background: rgba(255, 251, 243, 0.72);
-  border: 1px solid rgba(120, 90, 56, 0.3);
-  border-radius: 999px;
-  padding: 0.38rem 0.92rem;
-  cursor: pointer;
-  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.filter-btn:hover {
-  color: var(--ink-primary);
-  border-color: var(--brass-dark);
-  background: #fbf6ec;
-}
-
-.filter-btn:focus-visible {
-  outline: 2px solid var(--brass-dark);
-  outline-offset: 2px;
-}
-
-.filter-btn.is-active {
-  color: #f9f2e4;
-  background: linear-gradient(180deg, #4b2d1b, #311c10);
-  border-color: #2c180e;
-  box-shadow: 0 2px 6px rgba(34, 18, 9, 0.28), inset 0 1px 0 rgba(215, 182, 120, 0.32);
+  border-color: var(--want-color);
 }
 
 .status-actions {
@@ -782,7 +929,7 @@ html.is-control-bar-init .control-bar-collapsible {
   letter-spacing: 0.04em;
 }
 
-/* クリック可能な統計バッジ（読了・読みたい） */
+/* 統計バッジ（読了・読みたい） */
 .stat-badges {
   display: inline-flex;
   align-items: center;
@@ -791,14 +938,11 @@ html.is-control-bar-init .control-bar-collapsible {
 }
 
 .stat-badge {
-  appearance: none;
-  font-family: var(--font-serif);
   font-size: 0.78rem;
   font-weight: 600;
   letter-spacing: 0.04em;
   padding: 0.2rem 0.68rem;
   border-radius: 999px;
-  cursor: pointer;
   white-space: nowrap;
   transition: transform 0.15s ease, background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
 }
@@ -807,65 +951,73 @@ html.is-control-bar-init .control-bar-collapsible {
   transform: translateY(-1px);
 }
 
-.stat-badge:focus-visible {
-  outline: 2px solid var(--brass-dark);
-  outline-offset: 2px;
-}
-
 .stat-badge--read {
-  color: #7c202a;
-  background: rgba(138, 34, 44, 0.09);
-  border: 1px solid rgba(138, 34, 44, 0.3);
+  color: var(--read-color);
+  background: var(--read-bg);
+  border: 1px solid var(--read-border);
 }
 
 .stat-badge--read:hover {
-  background: rgba(138, 34, 44, 0.16);
+  background: var(--read-bg-hover);
 }
 
 .stat-badge--read.is-active {
-  color: #fcf3f4;
-  background: linear-gradient(180deg, #8e242e, #66171f);
-  border-color: #4f1118;
   box-shadow: 0 2px 6px rgba(102, 23, 31, 0.3);
 }
 
 .stat-badge--want {
-  color: #1f5568;
-  background: rgba(51, 118, 140, 0.1);
-  border: 1px solid rgba(51, 118, 140, 0.34);
+  color: var(--want-color);
+  background: var(--want-bg);
+  border: 1px solid var(--want-border);
 }
 
 .stat-badge--want:hover {
-  background: rgba(51, 118, 140, 0.18);
+  background: var(--want-bg-hover);
 }
 
 .stat-badge--want.is-active {
-  color: #f2fafc;
-  background: linear-gradient(180deg, #33768c, #215263);
-  border-color: #193e4b;
   box-shadow: 0 2px 6px rgba(33, 82, 99, 0.3);
 }
 
+/* 小ジャンル・検索ボックス */
 .subgenre-wrap {
   flex: 0 1 195px;
 }
 
-.subgenre-select {
+.subgenre-select,
+.search-input {
   width: 100%;
   font-family: var(--font-serif);
-  font-size: 0.84rem;
   color: var(--ink-primary);
-  background-color: rgba(255, 252, 246, 0.94);
-  border: 1px solid rgba(120, 90, 56, 0.34);
+  background-color: var(--surface-input);
+  border: 1px solid var(--border-med);
   border-radius: 999px;
+}
+
+.subgenre-select {
+  font-size: 0.84rem;
   padding: 0.42rem 0.92rem;
   cursor: pointer;
 }
 
-.subgenre-select:focus {
+.search-input {
+  font-size: 0.85rem;
+  padding: 0.42rem 2rem 0.42rem 2.15rem;
+}
+
+.subgenre-select:focus,
+.search-input:focus {
   outline: none;
   border-color: var(--brass-dark);
   box-shadow: 0 0 0 3px rgba(183, 141, 75, 0.2);
+}
+
+.search-input::placeholder {
+  color: var(--ink-muted);
+}
+
+.search-input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
 }
 
 .search-box {
@@ -897,31 +1049,6 @@ html.is-control-bar-init .control-bar-collapsible {
   transform: rotate(45deg);
 }
 
-.search-input {
-  width: 100%;
-  font-family: var(--font-serif);
-  font-size: 0.85rem;
-  color: var(--ink-primary);
-  background: rgba(255, 252, 246, 0.94);
-  border: 1px solid rgba(120, 90, 56, 0.34);
-  border-radius: 999px;
-  padding: 0.42rem 2rem 0.42rem 2.15rem;
-}
-
-.search-input::placeholder {
-  color: var(--ink-muted);
-}
-
-.search-input:focus {
-  outline: none;
-  border-color: var(--brass-dark);
-  box-shadow: 0 0 0 3px rgba(183, 141, 75, 0.2);
-}
-
-.search-input::-webkit-search-cancel-button {
-  -webkit-appearance: none;
-}
-
 .search-clear {
   position: absolute;
   right: 0.5rem;
@@ -929,7 +1056,7 @@ html.is-control-bar-init .control-bar-collapsible {
   height: 22px;
   border: none;
   border-radius: 50%;
-  background: rgba(120, 90, 56, 0.16);
+  background: var(--surface-highlight);
   color: var(--ink-secondary);
   font-size: 0.9rem;
   line-height: 1;
@@ -938,11 +1065,7 @@ html.is-control-bar-init .control-bar-collapsible {
   place-items: center;
 }
 
-.search-clear[hidden] {
-  display: none;
-}
-
-/* ランダム引く＆効果音トグルボタン */
+/* アクションボタン群（ランダム・模様替え・記録保存） */
 .fun-actions {
   display: flex;
   align-items: center;
@@ -952,23 +1075,15 @@ html.is-control-bar-init .control-bar-collapsible {
 }
 
 .action-btn {
-  appearance: none;
-  font-family: var(--font-serif);
   font-size: 0.83rem;
   font-weight: 600;
   letter-spacing: 0.04em;
   border-radius: 999px;
   padding: 0.42rem 0.95rem;
-  cursor: pointer;
   display: inline-flex;
   align-items: center;
   gap: 0.46rem;
   transition: transform 0.18s ease, box-shadow 0.2s ease, background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
-}
-
-.action-btn:focus-visible {
-  outline: 2px solid var(--brass-dark);
-  outline-offset: 2px;
 }
 
 .action-btn:disabled {
@@ -988,7 +1103,6 @@ html.is-control-bar-init .control-bar-collapsible {
   box-shadow: 0 4px 12px rgba(42, 22, 10, 0.32), inset 0 1px 0 rgba(232, 198, 136, 0.48);
 }
 
-/* 純CSSのサイコロ風アイコン */
 .action-icon-dice {
   position: relative;
   width: 14px;
@@ -1001,73 +1115,18 @@ html.is-control-bar-init .control-bar-collapsible {
     radial-gradient(circle at 50% 50%, var(--brass-light) 0 1.3px, transparent 1.5px);
 }
 
-.action-btn--sound {
-  color: var(--ink-secondary);
-  background: rgba(255, 251, 243, 0.85);
-  border: 1px solid rgba(120, 90, 56, 0.34);
-}
-
-.action-btn--sound:hover {
-  border-color: var(--brass-dark);
-  color: var(--ink-primary);
-}
-
-.action-btn--sound.is-sound-on {
-  color: #f8f0e0;
-  background: linear-gradient(180deg, #335244, #22382e);
-  border-color: #1a2d24;
-  box-shadow: 0 2px 6px rgba(20, 38, 30, 0.25), inset 0 1px 0 rgba(215, 182, 120, 0.26);
-}
-
-/* 純CSSのスピーカーアイコン */
-.action-icon-sound {
-  position: relative;
-  width: 14px;
-  height: 12px;
-  display: inline-block;
-}
-
-.action-icon-sound::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 2px;
-  width: 8px;
-  height: 8px;
-  background: currentColor;
-  clip-path: polygon(0 28%, 42% 28%, 100% 0, 100% 100%, 42% 72%, 0 72%);
-}
-
-.action-icon-sound::after {
-  content: "";
-  position: absolute;
-  right: 0;
-  top: 1px;
-  width: 5px;
-  height: 10px;
-  border-right: 1.8px solid currentColor;
-  border-radius: 0 8px 8px 0;
-  opacity: 0.32;
-  transition: opacity 0.2s ease;
-}
-
-.action-btn--sound.is-sound-on .action-icon-sound::after {
-  opacity: 1;
-}
-
 .action-btn--backup {
   color: var(--ink-secondary);
-  background: rgba(255, 251, 243, 0.85);
-  border: 1px solid rgba(120, 90, 56, 0.34);
+  background: var(--surface-btn-strong);
+  border: 1px solid var(--border-med);
 }
 
 .action-btn--backup:hover {
-  border-color: var(--brass-dark);
-  color: var(--ink-primary);
-  background: #fffcf5;
+  border-color: var(--border-hover);
+  color: var(--ink-bright);
+  background: var(--surface-btn-hover);
 }
 
-/* 純CSSの小さな保存箱／アーカイブアイコン */
 .action-icon-backup {
   position: relative;
   width: 13px;
@@ -1077,24 +1136,24 @@ html.is-control-bar-init .control-bar-collapsible {
   display: inline-block;
 }
 
-.action-icon-backup::before {
+.action-icon-backup::before,
+.action-icon-backup::after {
   content: "";
   position: absolute;
-  top: 2px;
-  left: 2px;
-  right: 2px;
   height: 1.5px;
   background: currentColor;
 }
 
+.action-icon-backup::before {
+  top: 2px;
+  left: 2px;
+  right: 2px;
+}
+
 .action-icon-backup::after {
-  content: "";
-  position: absolute;
   bottom: 2px;
   left: 3px;
   right: 3px;
-  height: 1.5px;
-  background: currentColor;
   opacity: 0.72;
 }
 
@@ -1108,29 +1167,23 @@ html.is-control-bar-init .control-bar-collapsible {
   width: 100%;
 }
 
-.era-jump-nav[hidden] {
-  display: none;
-}
-
 .era-jump-btn {
-  appearance: none;
   font-family: var(--font-display);
   font-size: 0.84rem;
   font-weight: 600;
   letter-spacing: 0.05em;
   color: var(--ink-secondary);
-  background: rgba(255, 251, 243, 0.68);
-  border: 1px solid rgba(133, 97, 44, 0.26);
+  background: var(--surface-btn);
+  border: 1px solid var(--border-soft);
   border-radius: 4px;
   padding: 0.24rem 0.68rem;
-  cursor: pointer;
   transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
 .era-jump-btn:hover:not(:disabled) {
-  background: rgba(183, 141, 75, 0.2);
-  border-color: var(--brass-dark);
-  color: var(--ink-primary);
+  background: var(--surface-btn-hover);
+  border-color: var(--border-hover);
+  color: var(--ink-bright);
 }
 
 .era-jump-btn:disabled {
@@ -1145,17 +1198,195 @@ html.is-control-bar-init .control-bar-collapsible {
   margin-left: 0.28rem;
 }
 
+/* 統合「音の設定」入口ボタン（♪）＆統合サウンドパネル（backdrop-filter完全不使用） */
+.sound-panel-trigger {
+  position: relative;
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  border: 1px solid var(--border-med);
+  background: var(--surface-btn-strong);
+  color: var(--ink-secondary);
+  display: inline-grid;
+  place-items: center;
+  font-size: 1rem;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+}
+
+.sound-panel-trigger:hover {
+  border-color: var(--border-hover);
+  color: var(--ink-bright);
+  background: var(--surface-btn-hover);
+}
+
+.sound-panel-trigger.is-sound-muted {
+  color: var(--ink-muted);
+  background: var(--surface-btn-muted);
+  border-color: var(--border-soft);
+}
+
+.sound-panel-trigger.is-sound-muted .action-icon-ambient {
+  opacity: 0.62;
+}
+
+.sound-panel-trigger.is-sound-muted::after {
+  content: "";
+  position: absolute;
+  width: 18px;
+  height: 1.5px;
+  border-radius: 999px;
+  background: currentColor;
+  opacity: 0.72;
+  transform: rotate(-42deg);
+  pointer-events: none;
+}
+
+.sound-panel-trigger.is-sound-active:not(.is-ambient-playing) {
+  color: var(--accent-soft-color);
+  background: var(--accent-soft-bg);
+  border-color: var(--accent-soft-border);
+  box-shadow: var(--shadow-sm);
+}
+
+.sound-panel-trigger.is-ambient-playing {
+  color: #f4faf6;
+  background: var(--ambient-play-bg);
+  border-color: var(--ambient-play-border);
+  box-shadow: var(--ambient-play-shadow);
+}
+
+.sound-panel-trigger.is-ambient-playing::before {
+  content: "";
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #f0d590;
+  box-shadow: 0 0 0 1.5px #243b30;
+  pointer-events: none;
+}
+
+.sound-panel-trigger[aria-expanded="true"] {
+  box-shadow: 0 0 0 2px rgba(168, 122, 52, 0.42);
+}
+
+#ambient-panel.ambient-panel {
+  display: flex;
+  flex-direction: column;
+  width: min(344px, calc(100vw - 24px));
+  max-height: min(82dvh, 620px);
+  overflow: hidden;
+  padding: 0;
+  border-radius: 12px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-bar-solid);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: var(--shadow-float);
+}
+
+#ambient-panel .ambient-panel-header {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-bottom: 0;
+  padding: 0.82rem 1rem 0.68rem;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.ambient-header-title-wrap {
+  min-width: 0;
+}
+
+.ambient-header-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-shrink: 0;
+}
+
+.ambient-mute-all-btn {
+  min-height: 32px;
+  padding: 0.24rem 0.68rem;
+  border-radius: 999px;
+  border: 1px solid var(--mute-border);
+  background: var(--mute-bg);
+  color: var(--mute-color);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, opacity 0.16s ease;
+}
+
+.ambient-mute-all-btn:hover:not(:disabled) {
+  background: var(--mute-hover-bg);
+  border-color: var(--mute-hover-border);
+  color: var(--mute-hover-color);
+}
+
+.ambient-mute-all-btn:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+
+#ambient-panel .ambient-close-btn {
+  min-width: 34px;
+  min-height: 34px;
+  width: 34px;
+  height: 34px;
+}
+
+#ambient-panel .ambient-panel-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  padding: 0.85rem 1rem 1rem;
+  gap: 0.76rem;
+}
+
+.sound-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.62rem;
+}
+
+.sound-section-heading {
+  margin: 0;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--ink-accent);
+}
+
+#ambient-panel .sound-sfx-switch {
+  min-width: 60px;
+  min-height: 44px;
+  padding: 0.32rem 0.72rem;
+  font-size: 0.78rem;
+  flex-shrink: 0;
+}
+
+#ambient-panel .ambient-switch {
+  min-width: 54px;
+  min-height: 36px;
+}
+
 /* =========================================================
-   年代別の木製書架（複数段折り返し・横スクロール廃止）
+   5. 年代別の木製書架・棚板・背表紙・吹き出し
    ========================================================= */
 .bookcases-stack {
   display: flex;
   flex-direction: column;
   gap: 2.6rem;
-}
-
-.bookcases-stack[hidden] {
-  display: none;
 }
 
 .bookcase--want .bookcase-era-plaque {
@@ -1175,17 +1406,8 @@ html.is-control-bar-init .control-bar-collapsible {
   scroll-margin-top: 18px;
   border-radius: 7px 7px 5px 5px;
   background-color: var(--wood-dark);
-  /* 左右側板の縦木目 */
   background-image:
-    repeating-linear-gradient(
-      90deg,
-      rgba(255, 212, 162, 0.03) 0px,
-      rgba(255, 212, 162, 0.03) 2px,
-      rgba(12, 6, 3, 0.1) 2px,
-      rgba(12, 6, 3, 0.1) 6px,
-      transparent 6px,
-      transparent 13px
-    ),
+    repeating-linear-gradient(90deg, rgba(255, 212, 162, 0.03) 0 2px, rgba(12, 6, 3, 0.1) 2px 6px, transparent 6px 13px),
     linear-gradient(90deg, #27150c 0%, #482b19 3.5%, #2b180e 9%, #2b180e 91%, #482b19 96.5%, #211109 100%);
   padding: 0 16px;
   box-shadow:
@@ -1195,20 +1417,13 @@ html.is-control-bar-init .control-bar-collapsible {
     inset -1px 0 0 rgba(0, 0, 0, 0.45);
 }
 
-/* 書架の天板クラウン＋年代真鍮ヘッダー */
 .bookcase-crown {
   position: relative;
   margin: 0 -22px;
   padding: 0.72rem 1.4rem 0.68rem;
   border-radius: 6px 6px 2px 2px;
   background:
-    repeating-linear-gradient(
-      0deg,
-      rgba(255, 215, 165, 0.04) 0px,
-      rgba(255, 215, 165, 0.04) 1px,
-      rgba(16, 8, 3, 0.12) 1px,
-      rgba(16, 8, 3, 0.12) 4px
-    ),
+    repeating-linear-gradient(0deg, rgba(255, 215, 165, 0.04) 0 1px, rgba(16, 8, 3, 0.12) 1px 4px),
     linear-gradient(180deg, #684027 0%, #492b19 38%, #331d10 76%, #201109 100%);
   box-shadow:
     0 8px 18px rgba(14, 7, 3, 0.48),
@@ -1268,7 +1483,6 @@ html.is-control-bar-init .control-bar-collapsible {
   color: var(--brass-light);
 }
 
-/* 書架の内側（奥の暗い背板） */
 .bookcase-body {
   background: var(--cabinet-back-top);
   box-shadow:
@@ -1276,28 +1490,17 @@ html.is-control-bar-init .control-bar-collapsible {
     inset -14px 0 20px -8px rgba(0, 0, 0, 0.78);
 }
 
-/* 書架の台輪（下部ベース） */
 .bookcase-base {
   height: 20px;
   margin: 0 -20px;
   border-radius: 2px 2px 5px 5px;
   background:
-    repeating-linear-gradient(
-      0deg,
-      rgba(255, 215, 165, 0.03) 0px,
-      rgba(255, 215, 165, 0.03) 1px,
-      rgba(10, 5, 2, 0.15) 1px,
-      rgba(10, 5, 2, 0.15) 4px
-    ),
+    repeating-linear-gradient(0deg, rgba(255, 215, 165, 0.03) 0 1px, rgba(10, 5, 2, 0.15) 1px 4px),
     linear-gradient(180deg, #3e2415 0%, #2a170d 45%, #190d07 100%);
-  box-shadow:
-    0 10px 20px rgba(26, 13, 6, 0.35),
-    inset 0 1px 0 rgba(255, 218, 174, 0.14);
+  box-shadow: 0 10px 20px rgba(26, 13, 6, 0.35), inset 0 1px 0 rgba(255, 218, 174, 0.14);
 }
 
-/* =========================================================
-   書架内の各段（.shelf-row）と木製棚板・年範囲プレート
-   ========================================================= */
+/* 各段＆棚板 */
 .shelf-row {
   position: relative;
   content-visibility: auto;
@@ -1311,22 +1514,15 @@ html.is-control-bar-init .control-bar-collapsible {
   align-items: flex-end;
   gap: var(--shelf-gap);
   min-height: 256px;
-  padding: 30px 14px 0 14px;
+  padding: 30px 14px 0;
   perspective: 900px;
   overflow: visible;
   background:
     linear-gradient(180deg, rgba(6, 3, 1, 0.78) 0%, rgba(16, 9, 5, 0.28) 26%, rgba(28, 16, 9, 0.08) 76%, rgba(6, 3, 1, 0.45) 100%),
-    repeating-linear-gradient(
-      90deg,
-      rgba(255, 210, 160, 0.016) 0px,
-      rgba(255, 210, 160, 0.016) 1px,
-      transparent 1px,
-      transparent 36px
-    ),
+    repeating-linear-gradient(90deg, rgba(255, 210, 160, 0.016) 0 1px, transparent 1px 36px),
     linear-gradient(180deg, var(--cabinet-back-top) 0%, var(--cabinet-back-bottom) 100%);
 }
 
-/* CSS製の書斎ブックエンド（最終段に余白がある場合に本の右へ配置） */
 .shelf-bookend {
   position: relative;
   flex: 0 0 auto;
@@ -1335,14 +1531,10 @@ html.is-control-bar-init .control-bar-collapsible {
   margin-left: 2px;
   pointer-events: none;
   border-radius: 3px 4px 1px 0;
-  background:
-    linear-gradient(90deg, #24140b 0%, #583621 26%, #6f462c 48%, #3c2214 82%, #1d0f08 100%);
-  box-shadow:
-    5px 4px 10px rgba(0, 0, 0, 0.56),
-    inset 0 1px 0 rgba(255, 224, 180, 0.28);
+  background: linear-gradient(90deg, #24140b 0%, #583621 26%, #6f462c 48%, #3c2214 82%, #1d0f08 100%);
+  box-shadow: 5px 4px 10px rgba(0, 0, 0, 0.56), inset 0 1px 0 rgba(255, 224, 180, 0.28);
 }
 
-/* ブックエンドの真鍮インレイ＆L字台座 */
 .shelf-bookend::before {
   content: "";
   position: absolute;
@@ -1368,7 +1560,6 @@ html.is-control-bar-init .control-bar-collapsible {
   box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.45);
 }
 
-/* 立体的な木目調の棚板 */
 .shelf-plank {
   position: relative;
   height: 32px;
@@ -1376,52 +1567,29 @@ html.is-control-bar-init .control-bar-collapsible {
   z-index: 3;
 }
 
-/* 棚板上面リップ */
 .shelf-plank::before {
   content: "";
   display: block;
   height: 9px;
   background:
-    repeating-linear-gradient(
-      90deg,
-      rgba(255, 215, 168, 0.05) 0px,
-      rgba(255, 215, 168, 0.05) 2px,
-      transparent 2px,
-      transparent 16px
-    ),
+    repeating-linear-gradient(90deg, rgba(255, 215, 168, 0.05) 0 2px, transparent 2px 16px),
     linear-gradient(180deg, #301b10 0%, #5b3822 72%, #764c30 100%);
   box-shadow: inset 0 4px 7px rgba(0, 0, 0, 0.55);
 }
 
-/* 棚板前面エッジ */
 .shelf-plank::after {
   content: "";
   display: block;
   height: 23px;
   background:
-    repeating-linear-gradient(
-      0deg,
-      rgba(255, 224, 180, 0.05) 0px,
-      rgba(255, 224, 180, 0.05) 1px,
-      rgba(20, 10, 4, 0.14) 1px,
-      rgba(20, 10, 4, 0.14) 3px,
-      transparent 3px,
-      transparent 6px
-    ),
-    linear-gradient(
-      90deg,
-      rgba(15, 7, 3, 0.35) 0%,
-      rgba(255, 214, 165, 0.08) 28%,
-      rgba(255, 214, 165, 0.12) 56%,
-      rgba(15, 7, 3, 0.32) 100%
-    ),
+    repeating-linear-gradient(0deg, rgba(255, 224, 180, 0.05) 0 1px, rgba(20, 10, 4, 0.14) 1px 3px, transparent 3px 6px),
+    linear-gradient(90deg, rgba(15, 7, 3, 0.35) 0%, rgba(255, 214, 165, 0.08) 28%, rgba(255, 214, 165, 0.12) 56%, rgba(15, 7, 3, 0.32) 100%),
     linear-gradient(180deg, #6b4329 0%, #4b2d1b 42%, #311c10 86%, #1f1109 100%);
   border-top: 1px solid rgba(255, 224, 185, 0.25);
   border-bottom: 1px solid rgba(10, 5, 2, 0.82);
   box-shadow: 0 11px 18px rgba(10, 5, 2, 0.58);
 }
 
-/* 棚板の縁に取り付けた真鍮風の年範囲プレート（例：1990 — 1993） */
 .shelf-year-plate {
   position: absolute;
   left: 50%;
@@ -1438,14 +1606,11 @@ html.is-control-bar-init .control-bar-collapsible {
   color: #24160a;
   background: linear-gradient(180deg, #e2c58a 0%, #c69f5c 52%, #9d7638 100%);
   border: 1px solid rgba(54, 34, 14, 0.75);
-  box-shadow:
-    0 1px 4px rgba(0, 0, 0, 0.6),
-    inset 0 1px 0 rgba(255, 245, 214, 0.55);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 245, 214, 0.55);
   white-space: nowrap;
   pointer-events: none;
 }
 
-/* 真鍮プレート両端の極小ビス */
 .shelf-year-plate::before,
 .shelf-year-plate::after {
   content: "";
@@ -1467,9 +1632,7 @@ html.is-control-bar-init .control-bar-collapsible {
   right: 4px;
 }
 
-/* =========================================================
-   本の背表紙・ホバー3D傾き・引き抜き・空き隙間・スピン
-   ========================================================= */
+/* 本の背表紙・質感・スピン・付箋・引き抜き演出 */
 .book-spine {
   position: relative;
   flex: 0 0 auto;
@@ -1488,11 +1651,7 @@ html.is-control-bar-init .control-bar-collapsible {
   justify-content: space-between;
   transform-origin: bottom center;
   transform-style: preserve-3d;
-  transition:
-    transform 0.24s var(--ease-smooth),
-    box-shadow 0.24s var(--ease-smooth),
-    filter 0.24s ease,
-    background-color 0.24s ease;
+  transition: transform 0.24s var(--ease-smooth), box-shadow 0.24s var(--ease-smooth), filter 0.24s ease, background-color 0.24s ease;
   box-shadow:
     3px 2px 7px rgba(0, 0, 0, 0.54),
     -2px 0 4px rgba(0, 0, 0, 0.32),
@@ -1506,41 +1665,25 @@ html.is-control-bar-init .control-bar-collapsible {
   padding: 9px 1px 7px;
 }
 
-/* 円筒状の立体光沢＆上端ヘッドバンド */
-.book-spine::before {
+.book-spine::before,
+.book-spine.texture-cloth::after,
+.book-spine.texture-leather::after,
+.book-spine.texture-linen::after,
+.book-spine.texture-paper::after {
   content: "";
   position: absolute;
   inset: 0;
   pointer-events: none;
   z-index: 1;
-  background:
-    linear-gradient(
-      180deg,
-      rgba(255, 248, 230, 0.34) 0px,
-      rgba(255, 248, 230, 0.34) 2px,
-      rgba(0, 0, 0, 0.24) 2px,
-      rgba(0, 0, 0, 0.24) 4px,
-      transparent 4px
-    ),
-    linear-gradient(
-      90deg,
-      rgba(0, 0, 0, 0.34) 0%,
-      rgba(255, 255, 255, 0.22) 11%,
-      rgba(0, 0, 0, 0.14) 17%,
-      rgba(255, 255, 255, 0.1) 36%,
-      rgba(255, 255, 255, 0.02) 64%,
-      rgba(0, 0, 0, 0.22) 86%,
-      rgba(0, 0, 0, 0.44) 100%
-    );
 }
 
-/* 装丁の質感バリエーション */
+.book-spine::before {
+  background:
+    linear-gradient(180deg, rgba(255, 248, 230, 0.34) 0 2px, rgba(0, 0, 0, 0.24) 2px 4px, transparent 4px),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.34) 0%, rgba(255, 255, 255, 0.22) 11%, rgba(0, 0, 0, 0.14) 17%, rgba(255, 255, 255, 0.1) 36%, rgba(255, 255, 255, 0.02) 64%, rgba(0, 0, 0, 0.22) 86%, rgba(0, 0, 0, 0.44) 100%);
+}
+
 .book-spine.texture-cloth::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 1;
   opacity: 0.22;
   background-image:
     repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.14) 0 1px, transparent 1px 3px),
@@ -1548,11 +1691,6 @@ html.is-control-bar-init .control-bar-collapsible {
 }
 
 .book-spine.texture-leather::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 1;
   opacity: 0.2;
   background-image:
     radial-gradient(rgba(255, 255, 255, 0.15) 0.5px, transparent 0.8px),
@@ -1562,11 +1700,6 @@ html.is-control-bar-init .control-bar-collapsible {
 }
 
 .book-spine.texture-linen::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 1;
   opacity: 0.18;
   background-image:
     repeating-linear-gradient(45deg, rgba(80, 56, 32, 0.14) 0 1px, transparent 1px 4px),
@@ -1574,17 +1707,11 @@ html.is-control-bar-init .control-bar-collapsible {
 }
 
 .book-spine.texture-paper::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 1;
   opacity: 0.14;
-  background-image:
-    repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0 1px, transparent 1px 5px);
+  background-image: repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0 1px, transparent 1px 5px);
 }
 
-/* 読了済みの「スピン（紐しおり）」演出 */
+/* 読了スピン・読みたい付箋・メモマーク */
 .spine-ribbon {
   position: absolute;
   top: 0;
@@ -1607,17 +1734,16 @@ html.is-control-bar-init .control-bar-collapsible {
   height: 24px;
 }
 
-/* 赤系の背表紙では金色のスピンにして視認性を高める */
 .book-spine.is-red-cover .spine-ribbon {
   background: linear-gradient(180deg, #ebd094 0%, #c89f54 70%, #98712f 100%);
 }
 
-.book-spine.is-read .spine-ribbon {
+.book-spine.is-read .spine-ribbon,
+.book-spine.is-want .spine-want-tab {
   opacity: 1;
   transform: translateY(0);
 }
 
-/* 「読みたい」登録本の浅葱色・青い付箋タグ（読了スピンと一目で区別可能） */
 .spine-want-tab {
   position: absolute;
   top: 0;
@@ -1633,9 +1759,7 @@ html.is-control-bar-init .control-bar-collapsible {
   border: 1px solid rgba(235, 250, 255, 0.72);
   border-top: none;
   border-radius: 0 0 3px 2px;
-  box-shadow:
-    0 2px 4px rgba(0, 0, 0, 0.48),
-    inset 0 2px 0 rgba(255, 255, 255, 0.35);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.48), inset 0 2px 0 rgba(255, 255, 255, 0.35);
 }
 
 .spine-want-tab::after {
@@ -1655,12 +1779,6 @@ html.is-control-bar-init .control-bar-collapsible {
   height: 18px;
 }
 
-.book-spine.is-want .spine-want-tab {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-/* メモ保存済み本の控えめな小さなノートマーク（スピン・付箋と重ならない右下配置） */
 .spine-note-mark {
   position: absolute;
   bottom: 23px;
@@ -1694,7 +1812,7 @@ html.is-control-bar-init .control-bar-collapsible {
   transform: scale(1);
 }
 
-/* 上部装飾バンド */
+/* 上部装飾バンド・タイトル・出版年 */
 .spine-band {
   position: relative;
   z-index: 2;
@@ -1727,7 +1845,6 @@ html.is-control-bar-init .control-bar-collapsible {
   opacity: 0.55;
 }
 
-/* 縦書きタイトルエリア */
 .spine-title-wrap {
   position: relative;
   z-index: 2;
@@ -1783,7 +1900,6 @@ html.is-control-bar-init .control-bar-collapsible {
   text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
 }
 
-/* 下部出版年 */
 .spine-year {
   position: relative;
   z-index: 2;
@@ -1809,7 +1925,7 @@ html.is-control-bar-init .control-bar-collapsible {
   letter-spacing: 0;
 }
 
-/* ホバー（マウス等の精密ポインタ端末のみ発火：スマホの2タップ問題を防止） */
+/* ホバー（精密ポインタ端末のみ）・フォーカス・アクティブ・引き抜きアニメーション */
 @media (hover: hover) and (pointer: fine) {
   .book-spine:hover:not(.is-pulled) {
     z-index: 8;
@@ -1836,40 +1952,29 @@ html.is-control-bar-init .control-bar-collapsible {
     inset 0 1px 0 rgba(255, 255, 255, 0.36);
 }
 
-/* タッチ操作時の軽やかな押下感触（GPU filter を使わず transform のみで即応） */
 .book-spine:active:not(.is-pulled) {
   transform: translateY(-4px) scale(0.98);
 }
 
-/* ランダム選択時のポンッと飛び出すハイライト演出 */
 .book-spine.is-random-pick {
   z-index: 12;
   animation: book-random-pop 0.48s var(--ease-smooth) forwards;
 }
 
 @keyframes book-random-pop {
-  0% {
-    transform: translateY(0) scale(1);
-  }
+  0% { transform: translateY(0) scale(1); }
   45% {
     transform: translateY(-22px) translateZ(20px) rotateX(7deg) scale(1.06);
     filter: brightness(1.16);
-    box-shadow:
-      0 24px 32px rgba(0, 0, 0, 0.72),
-      0 0 0 2px var(--brass-light),
-      0 0 22px rgba(217, 184, 124, 0.55);
+    box-shadow: 0 24px 32px rgba(0, 0, 0, 0.72), 0 0 0 2px var(--brass-light), 0 0 22px rgba(217, 184, 124, 0.55);
   }
   100% {
     transform: translateY(-14px) translateZ(14px) rotateX(5deg) scale(1.04);
     filter: brightness(1.1);
-    box-shadow:
-      0 20px 26px rgba(0, 0, 0, 0.68),
-      0 0 0 2px var(--brass-light),
-      0 0 16px rgba(217, 184, 124, 0.42);
+    box-shadow: 0 20px 26px rgba(0, 0, 0, 0.68), 0 0 0 2px var(--brass-light), 0 0 16px rgba(217, 184, 124, 0.42);
   }
 }
 
-/* 本棚から手前へ引き抜くアニメーション（約280ms・引き抜き中の1冊のみ will-change 付与） */
 .book-spine.is-pulling {
   z-index: 15;
   will-change: transform, opacity;
@@ -1884,9 +1989,7 @@ html.is-control-bar-init .control-bar-collapsible {
   55% {
     transform: translateY(-28px) translateZ(38px) rotateX(-4deg) scale(1.08);
     filter: brightness(1.14);
-    box-shadow:
-      0 30px 40px rgba(0, 0, 0, 0.78),
-      0 0 0 1px rgba(217, 184, 124, 0.7);
+    box-shadow: 0 30px 40px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(217, 184, 124, 0.7);
     opacity: 1;
   }
   100% {
@@ -1895,7 +1998,6 @@ html.is-control-bar-init .control-bar-collapsible {
   }
 }
 
-/* 引き抜かれた跡の「空きスペース」状態 */
 .book-spine.is-pulled {
   background-color: rgba(8, 4, 2, 0.56);
   box-shadow:
@@ -1909,10 +2011,7 @@ html.is-control-bar-init .control-bar-collapsible {
 }
 
 .book-spine.is-pulled::before,
-.book-spine.is-pulled::after {
-  opacity: 0;
-}
-
+.book-spine.is-pulled::after,
 .book-spine.is-pulled .spine-band,
 .book-spine.is-pulled .spine-title-wrap,
 .book-spine.is-pulled .spine-year,
@@ -1922,7 +2021,6 @@ html.is-control-bar-init .control-bar-collapsible {
   opacity: 0;
 }
 
-/* 詳細画面を閉じたとき棚の元の位置へスッと収まるアニメーション */
 .book-spine.is-returning {
   z-index: 12;
   animation: book-return-slot 0.3s var(--ease-smooth) forwards;
@@ -1939,9 +2037,7 @@ html.is-control-bar-init .control-bar-collapsible {
   }
 }
 
-/* =========================================================
-   背表紙ホバー時のフローティング吹き出しタグ
-   ========================================================= */
+/* ホバー時のフローティング吹き出しタグ */
 .spine-tooltip {
   position: fixed;
   top: 0;
@@ -1950,17 +2046,15 @@ html.is-control-bar-init .control-bar-collapsible {
   max-width: min(320px, calc(100vw - 24px));
   padding: 0.38rem 0.75rem;
   border-radius: 5px;
-  background: linear-gradient(180deg, #fbf5e8, #efe3cc);
-  border: 1px solid rgba(132, 96, 43, 0.65);
+  background: var(--tooltip-bg);
+  border: 1px solid var(--border-strong);
   color: var(--ink-primary);
   font-family: var(--font-serif);
   font-size: 0.78rem;
   font-weight: 600;
   line-height: 1.4;
   letter-spacing: 0.03em;
-  box-shadow:
-    0 8px 20px rgba(18, 9, 4, 0.45),
-    inset 0 1px 0 rgba(255, 253, 248, 0.9);
+  box-shadow: var(--shadow-float);
   pointer-events: none;
   opacity: 0;
   transform: translateY(5px);
@@ -1980,13 +2074,13 @@ html.is-control-bar-init .control-bar-collapsible {
   transform: translateX(-50%) rotate(45deg);
   width: 10px;
   height: 10px;
-  background: #efe3cc;
-  border-right: 1px solid rgba(132, 96, 43, 0.65);
-  border-bottom: 1px solid rgba(132, 96, 43, 0.65);
+  background: var(--tooltip-arrow);
+  border-right: 1px solid var(--border-strong);
+  border-bottom: 1px solid var(--border-strong);
 }
 
 /* =========================================================
-   年表リストビュー（本棚ビューと共通の絞り込み・ステータス対応）
+   6. 年表リストビュー・空状態・フッター
    ========================================================= */
 .timeline-list {
   display: flex;
@@ -1994,18 +2088,14 @@ html.is-control-bar-init .control-bar-collapsible {
   gap: 2rem;
 }
 
-.timeline-list[hidden] {
-  display: none;
-}
-
 .timeline-group {
   border-radius: 8px;
   overflow: hidden;
   content-visibility: auto;
   contain-intrinsic-size: auto 560px;
-  background: linear-gradient(180deg, rgba(250, 245, 236, 0.96), rgba(242, 233, 217, 0.95));
-  border: 1px solid rgba(133, 97, 44, 0.3);
-  box-shadow: 0 10px 26px rgba(38, 22, 10, 0.12);
+  background: var(--surface-bar);
+  border: 1px solid var(--border-soft);
+  box-shadow: var(--shadow-bar);
 }
 
 .timeline-group-header {
@@ -2047,7 +2137,7 @@ html.is-control-bar-init .control-bar-collapsible {
 }
 
 .timeline-item {
-  border-bottom: 1px solid rgba(133, 97, 44, 0.16);
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .timeline-item:last-child {
@@ -2055,14 +2145,11 @@ html.is-control-bar-init .control-bar-collapsible {
 }
 
 .timeline-row-btn {
-  appearance: none;
   width: 100%;
   text-align: left;
-  font-family: var(--font-serif);
   background: transparent;
   border: none;
   padding: 0.85rem 1.25rem;
-  cursor: pointer;
   display: grid;
   grid-template-columns: 10px 62px 1fr auto;
   align-items: center;
@@ -2071,7 +2158,7 @@ html.is-control-bar-init .control-bar-collapsible {
 }
 
 .timeline-row-btn:hover {
-  background: rgba(183, 141, 75, 0.11);
+  background: rgba(196, 156, 92, 0.11);
 }
 
 .timeline-row-btn:focus-visible {
@@ -2097,7 +2184,7 @@ html.is-control-bar-init .control-bar-collapsible {
   font-size: 1.05rem;
   font-weight: 600;
   letter-spacing: 0.06em;
-  color: var(--brass-dark);
+  color: var(--ink-accent);
 }
 
 .timeline-main {
@@ -2129,14 +2216,14 @@ html.is-control-bar-init .control-bar-collapsible {
 
 .timeline-cat-pill {
   color: var(--ink-secondary);
-  background: rgba(133, 97, 44, 0.12);
-  border: 1px solid rgba(133, 97, 44, 0.26);
+  background: var(--surface-highlight);
+  border: 1px solid var(--border-soft);
 }
 
 .timeline-sub-pill {
   color: var(--ink-muted);
-  background: rgba(255, 252, 246, 0.7);
-  border: 1px solid rgba(120, 90, 56, 0.2);
+  background: var(--surface-btn);
+  border: 1px solid var(--border-subtle);
 }
 
 .timeline-credit {
@@ -2169,14 +2256,10 @@ html.is-control-bar-init .control-bar-collapsible {
   letter-spacing: 0.04em;
   padding: 0.14rem 0.48rem;
   border-radius: 4px;
-  color: #6b4e24;
-  background: rgba(183, 141, 75, 0.16);
-  border: 1px solid rgba(133, 97, 44, 0.34);
+  color: var(--ink-accent);
+  background: var(--surface-highlight);
+  border: 1px solid var(--border-med);
   white-space: nowrap;
-}
-
-.timeline-note-pill[hidden] {
-  display: none;
 }
 
 .timeline-status-pill {
@@ -2189,15 +2272,15 @@ html.is-control-bar-init .control-bar-collapsible {
 }
 
 .timeline-status-pill--read {
-  color: #96202a;
-  background: rgba(150, 32, 42, 0.1);
-  border: 1.5px solid rgba(150, 32, 42, 0.55);
+  color: var(--read-color);
+  background: var(--read-bg);
+  border: 1.5px solid var(--read-border);
 }
 
 .timeline-status-pill--want {
-  color: #1f5c70;
-  background: rgba(51, 118, 140, 0.12);
-  border: 1.5px solid rgba(51, 118, 140, 0.55);
+  color: var(--want-color);
+  background: var(--want-bg);
+  border: 1.5px solid var(--want-border);
 }
 
 .timeline-status-pill--unread {
@@ -2207,9 +2290,7 @@ html.is-control-bar-init .control-bar-collapsible {
   font-size: 0.72rem;
 }
 
-/* =========================================================
-   空状態・フッター
-   ========================================================= */
+/* 空状態・フッター */
 .empty-state {
   padding: 4rem 1.5rem;
   text-align: center;
@@ -2218,10 +2299,6 @@ html.is-control-bar-init .control-bar-collapsible {
   background: linear-gradient(180deg, #25170f, #1a0f0a);
   border: 2px solid #442818;
   box-shadow: 0 16px 32px rgba(26, 14, 7, 0.25);
-}
-
-.empty-state[hidden] {
-  display: none;
 }
 
 .empty-state-title {
@@ -2267,7 +2344,7 @@ html.is-control-bar-init .control-bar-collapsible {
 }
 
 /* =========================================================
-   見開きブック型・詳細ビュー（モーダル）
+   7. モーダル（見開きブック詳細ビュー＆記録保存ダイアログ）
    ========================================================= */
 .modal-overlay {
   position: fixed;
@@ -2282,10 +2359,6 @@ html.is-control-bar-init .control-bar-collapsible {
   transition: opacity 0.24s ease;
 }
 
-.modal-overlay[hidden] {
-  display: none;
-}
-
 .modal-overlay.is-visible {
   opacity: 1;
   pointer-events: auto;
@@ -2294,12 +2367,11 @@ html.is-control-bar-init .control-bar-collapsible {
 .modal-backdrop {
   position: absolute;
   inset: 0;
-  background: rgba(16, 9, 4, 0.76);
+  background: var(--backdrop-bg);
   backdrop-filter: blur(4px);
   touch-action: none;
 }
 
-/* ハードカバーの外装ボード */
 .open-book-shell {
   position: relative;
   z-index: 1;
@@ -2309,19 +2381,8 @@ html.is-control-bar-init .control-bar-collapsible {
   padding: 9px 11px 11px;
   border-radius: 10px;
   background-color: var(--cover-bg, #3b4d61);
-  background-image: linear-gradient(
-    90deg,
-    rgba(0, 0, 0, 0.22) 0%,
-    rgba(255, 255, 255, 0.08) 6%,
-    rgba(0, 0, 0, 0.14) 50%,
-    rgba(255, 255, 255, 0.06) 94%,
-    rgba(0, 0, 0, 0.26) 100%
-  );
-  box-shadow:
-    0 32px 72px rgba(8, 4, 1, 0.68),
-    0 8px 20px rgba(8, 4, 1, 0.45),
-    inset 0 1px 0 rgba(255, 255, 255, 0.24),
-    inset 0 -2px 4px rgba(0, 0, 0, 0.45);
+  background-image: linear-gradient(90deg, rgba(0, 0, 0, 0.22) 0%, rgba(255, 255, 255, 0.08) 6%, rgba(0, 0, 0, 0.14) 50%, rgba(255, 255, 255, 0.06) 94%, rgba(0, 0, 0, 0.26) 100%);
+  box-shadow: var(--shadow-modal);
   transform: translateY(20px) scale(0.95);
   transition: transform 0.3s var(--ease-smooth), background-color 0.25s ease;
   display: flex;
@@ -2332,31 +2393,26 @@ html.is-control-bar-init .control-bar-collapsible {
   transform: translateY(0) scale(1);
 }
 
-/* 見開き上部の読了スピン（紐しおり） */
-.modal-gutter-ribbon {
+.modal-gutter-ribbon,
+.modal-gutter-want-tab {
   position: absolute;
   top: 4px;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.modal-gutter-ribbon {
   left: 50%;
   transform: translateX(-50%);
-  z-index: 6;
   width: 14px;
   height: 54px;
   background: linear-gradient(180deg, #aa2838 0%, #831724 72%, #5c0e17 100%);
   clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%);
   filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.38));
-  pointer-events: none;
 }
 
-.modal-gutter-ribbon[hidden] {
-  display: none;
-}
-
-/* 見開き上部の「読みたい」浅葱色付箋タグ */
 .modal-gutter-want-tab {
-  position: absolute;
-  top: 4px;
   left: calc(50% + 16px);
-  z-index: 6;
   width: 18px;
   height: 36px;
   background: linear-gradient(180deg, #74c7dc 0%, #449bb5 60%, #2d7389 100%);
@@ -2364,11 +2420,6 @@ html.is-control-bar-init .control-bar-collapsible {
   border-top: none;
   border-radius: 0 0 4px 4px;
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.34);
-  pointer-events: none;
-}
-
-.modal-gutter-want-tab[hidden] {
-  display: none;
 }
 
 .modal-close {
@@ -2401,7 +2452,6 @@ html.is-control-bar-init .control-bar-collapsible {
   outline-offset: 2px;
 }
 
-/* 見開き2ページコンテナ（左右に紙束の層） */
 .open-book-spread {
   position: relative;
   display: grid;
@@ -2409,14 +2459,13 @@ html.is-control-bar-init .control-bar-collapsible {
   min-height: 540px;
   max-height: calc(min(92vh, 750px) - 20px);
   border-radius: 5px;
-  background: var(--paper-page);
+  background: var(--sheet-bg);
   box-shadow:
-    /* 左右ページの紙の厚み */
-    -5px 0 0 -1px #e7dcc7,
-    -6px 0 0 -1px #c9bca4,
-    5px 0 0 -1px #e7dcc7,
-    6px 0 0 -1px #c9bca4,
-    inset 0 0 0 1px rgba(133, 97, 44, 0.22);
+    -5px 0 0 -1px var(--sheet-edge-a),
+    -6px 0 0 -1px var(--sheet-edge-b),
+    5px 0 0 -1px var(--sheet-edge-a),
+    6px 0 0 -1px var(--sheet-edge-b),
+    inset 0 0 0 1px var(--sheet-border);
   overflow: hidden;
   transition: opacity 0.16s ease, transform 0.18s var(--ease-smooth);
 }
@@ -2440,35 +2489,28 @@ html.is-control-bar-init .control-bar-collapsible {
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
-  background-color: var(--paper-page);
-  background-image:
-    repeating-linear-gradient(
-      0deg,
-      rgba(95, 70, 45, 0.018) 0 1px,
-      transparent 1px 4px
-    );
+  background-color: var(--sheet-bg);
+  color: var(--sheet-ink);
+  background-image: repeating-linear-gradient(0deg, rgba(95, 70, 45, 0.018) 0 1px, transparent 1px 4px);
 }
 
-/* 中央ノド（綴じ目の影グラデーション） */
-.spread-page--left::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: 34px;
-  pointer-events: none;
-  background: linear-gradient(90deg, transparent 0%, rgba(34, 19, 9, 0.07) 58%, rgba(24, 12, 5, 0.24) 100%);
-}
-
+.spread-page--left::after,
 .spread-page--right::before {
   content: "";
   position: absolute;
   top: 0;
-  left: 0;
   bottom: 0;
   width: 34px;
   pointer-events: none;
+}
+
+.spread-page--left::after {
+  right: 0;
+  background: linear-gradient(90deg, transparent 0%, rgba(34, 19, 9, 0.07) 58%, rgba(24, 12, 5, 0.24) 100%);
+}
+
+.spread-page--right::before {
+  left: 0;
   z-index: 1;
   background: linear-gradient(270deg, transparent 0%, rgba(34, 19, 9, 0.06) 58%, rgba(24, 12, 5, 0.22) 100%);
 }
@@ -2513,13 +2555,7 @@ html.is-control-bar-init .control-bar-collapsible {
 .jacket-spine-crease {
   width: 18px;
   flex: 0 0 18px;
-  background: linear-gradient(
-    90deg,
-    rgba(0, 0, 0, 0.34) 0%,
-    rgba(255, 255, 255, 0.16) 44%,
-    rgba(0, 0, 0, 0.34) 84%,
-    rgba(255, 255, 255, 0.08) 100%
-  );
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.34) 0%, rgba(255, 255, 255, 0.16) 44%, rgba(0, 0, 0, 0.34) 84%, rgba(255, 255, 255, 0.08) 100%);
 }
 
 .jacket-face {
@@ -2533,23 +2569,23 @@ html.is-control-bar-init .control-bar-collapsible {
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, transparent 45%, rgba(0, 0, 0, 0.18) 100%);
 }
 
-/* 箔押し風の二重枠線 */
-.jacket-face::before {
-  content: "";
-  position: absolute;
-  inset: 10px;
-  border: 1px solid rgba(217, 184, 124, 0.52);
-  border-color: color-mix(in srgb, var(--cover-accent, #d7b678) 62%, transparent);
-  pointer-events: none;
-}
-
+.jacket-face::before,
 .jacket-face::after {
   content: "";
   position: absolute;
+  pointer-events: none;
+}
+
+.jacket-face::before {
+  inset: 10px;
+  border: 1px solid rgba(217, 184, 124, 0.52);
+  border-color: color-mix(in srgb, var(--cover-accent, #d7b678) 62%, transparent);
+}
+
+.jacket-face::after {
   inset: 14px;
   border: 1px solid rgba(217, 184, 124, 0.22);
   border-color: color-mix(in srgb, var(--cover-accent, #d7b678) 28%, transparent);
-  pointer-events: none;
 }
 
 .jacket-top-meta {
@@ -2581,7 +2617,8 @@ html.is-control-bar-init .control-bar-collapsible {
   color: var(--cover-ink, #f5efe2);
 }
 
-.jacket-card.is-light-cover .category-badge {
+.jacket-card.is-light-cover .category-badge,
+.jacket-card.is-light-cover .jacket-credit {
   background: rgba(38, 26, 18, 0.08);
 }
 
@@ -2641,15 +2678,6 @@ html.is-control-bar-init .control-bar-collapsible {
   opacity: 0.94;
 }
 
-.jacket-card.is-light-cover .jacket-credit {
-  background: rgba(38, 26, 18, 0.08);
-}
-
-.jacket-credit[hidden],
-.jacket-publisher[hidden] {
-  display: none;
-}
-
 .jacket-publisher {
   margin: 0 0 0.32rem;
   font-size: 0.74rem;
@@ -2666,16 +2694,16 @@ html.is-control-bar-init .control-bar-collapsible {
   opacity: 0.78;
 }
 
-/* 右ページ：本文・蔵書スタンプ・棚位置 */
+/* 右ページ：本文・蔵書スタンプ・読書メモ・ナビ・外部検索リンク */
 .right-page-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.6rem;
   padding-bottom: 0.65rem;
-  border-bottom: 1px solid rgba(133, 97, 44, 0.24);
+  border-bottom: 1px solid var(--sheet-border);
   font-size: 0.78rem;
-  color: var(--ink-muted);
+  color: var(--sheet-ink-muted);
 }
 
 .right-page-meta {
@@ -2688,24 +2716,20 @@ html.is-control-bar-init .control-bar-collapsible {
 
 .shelf-position-label {
   letter-spacing: 0.04em;
-  color: var(--brass-dark);
+  color: var(--sheet-accent);
   font-weight: 600;
 }
 
 .publisher-meta-label {
   font-size: 0.76rem;
   letter-spacing: 0.04em;
-  color: var(--ink-secondary);
+  color: var(--sheet-ink-sub);
 }
 
 .publisher-meta-label::before {
   content: "／";
   margin-right: 0.35rem;
   opacity: 0.5;
-}
-
-.publisher-meta-label[hidden] {
-  display: none;
 }
 
 .modal-counter {
@@ -2727,25 +2751,24 @@ html.is-control-bar-init .control-bar-collapsible {
   font-size: 0.8rem;
   font-weight: 600;
   letter-spacing: 0.14em;
-  color: var(--brass-dark);
+  color: var(--sheet-accent);
 }
 
 .editorial-body {
   margin: 0;
   font-size: 0.96rem;
   line-height: 1.95;
-  color: var(--ink-primary);
+  color: var(--sheet-ink);
   text-align: justify;
   text-indent: 1em;
 }
 
-/* 読了／読みたいスタンプ風トグル */
 .reading-stamp-panel {
   margin-top: auto;
   padding: 0.95rem 1.05rem;
   border-radius: 6px;
-  background: rgba(227, 214, 190, 0.42);
-  border: 1px dashed rgba(133, 97, 44, 0.34);
+  background: var(--sheet-panel-bg);
+  border: 1px dashed var(--sheet-border-strong);
 }
 
 .stamp-panel-label {
@@ -2754,7 +2777,7 @@ html.is-control-bar-init .control-bar-collapsible {
   font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.12em;
-  color: var(--ink-secondary);
+  color: var(--sheet-ink-sub);
 }
 
 .stamp-buttons {
@@ -2765,35 +2788,27 @@ html.is-control-bar-init .control-bar-collapsible {
 }
 
 .stamp-btn {
-  appearance: none;
   position: relative;
-  font-family: var(--font-serif);
   font-size: 0.88rem;
   font-weight: 700;
   letter-spacing: 0.14em;
   padding: 0.38rem 1rem;
   border-radius: 5px;
-  background: rgba(255, 252, 245, 0.72);
+  background: var(--sheet-ctrl-bg);
   border: 2px dashed rgba(120, 90, 56, 0.38);
-  color: var(--ink-muted);
-  cursor: pointer;
+  color: var(--sheet-ink-muted);
   transition: transform 0.2s var(--ease-smooth), background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .stamp-btn:hover {
-  border-color: var(--brass-dark);
-  color: var(--ink-primary);
-}
-
-.stamp-btn:focus-visible {
-  outline: 2px solid var(--brass-dark);
-  outline-offset: 2px;
+  border-color: var(--sheet-accent);
+  color: var(--sheet-ink);
 }
 
 .stamp-btn--read.is-stamped {
-  color: #9e2228;
-  background: rgba(158, 34, 40, 0.08);
-  border: 2px solid #9e2228;
+  color: var(--sheet-read);
+  background: rgba(158, 34, 40, 0.09);
+  border: 2px solid var(--sheet-read);
   box-shadow:
     inset 0 0 0 2px rgba(247, 241, 227, 0.9),
     inset 0 0 0 3px rgba(158, 34, 40, 0.55),
@@ -2802,9 +2817,9 @@ html.is-control-bar-init .control-bar-collapsible {
 }
 
 .stamp-btn--want.is-stamped {
-  color: #214666;
+  color: var(--sheet-want);
   background: rgba(33, 70, 102, 0.09);
-  border: 2px solid #214666;
+  border: 2px solid var(--sheet-want);
   box-shadow:
     inset 0 0 0 2px rgba(247, 241, 227, 0.9),
     inset 0 0 0 3px rgba(33, 70, 102, 0.55),
@@ -2815,7 +2830,7 @@ html.is-control-bar-init .control-bar-collapsible {
 .stamp-hint {
   margin: 0.6rem 0 0;
   font-size: 0.74rem;
-  color: var(--ink-muted);
+  color: var(--sheet-ink-muted);
 }
 
 /* 便箋・罫線ノート風の一言読書メモ */
@@ -2836,7 +2851,7 @@ html.is-control-bar-init .control-bar-collapsible {
   font-size: 0.76rem;
   font-weight: 600;
   letter-spacing: 0.1em;
-  color: var(--ink-secondary);
+  color: var(--sheet-ink-sub);
 }
 
 .reading-note-tools {
@@ -2848,20 +2863,17 @@ html.is-control-bar-init .control-bar-collapsible {
 .note-save-status {
   font-size: 0.7rem;
   letter-spacing: 0.04em;
-  color: var(--ink-muted);
+  color: var(--sheet-ink-muted);
   min-height: 1em;
 }
 
 .note-clear-btn {
-  appearance: none;
-  font-family: var(--font-serif);
   font-size: 0.7rem;
-  color: var(--ink-muted);
+  color: var(--sheet-ink-muted);
   background: transparent;
-  border: 1px solid rgba(133, 97, 44, 0.28);
+  border: 1px solid var(--sheet-border);
   border-radius: 4px;
   padding: 0.06rem 0.44rem;
-  cursor: pointer;
   transition: color 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
 }
 
@@ -2871,10 +2883,6 @@ html.is-control-bar-init .control-bar-collapsible {
   background: rgba(143, 34, 42, 0.06);
 }
 
-.note-clear-btn[hidden] {
-  display: none;
-}
-
 .reading-note-textarea {
   width: 100%;
   min-height: 82px;
@@ -2882,33 +2890,26 @@ html.is-control-bar-init .control-bar-collapsible {
   font-family: var(--font-serif);
   font-size: 0.875rem;
   line-height: 26px;
-  color: var(--ink-primary);
+  color: var(--sheet-ink);
   padding: 0.22rem 0.65rem;
   border-radius: 5px;
-  border: 1px solid rgba(133, 97, 44, 0.3);
-  background-color: rgba(255, 252, 245, 0.76);
-  /* 便箋・罫線ノート風の繊細な横罫線 */
-  background-image: repeating-linear-gradient(
-    180deg,
-    transparent 0px,
-    transparent 25px,
-    rgba(133, 97, 44, 0.15) 25px,
-    rgba(133, 97, 44, 0.15) 26px
-  );
+  border: 1px solid var(--sheet-border-strong);
+  background-color: var(--sheet-ctrl-bg);
+  background-image: repeating-linear-gradient(180deg, transparent 0 25px, rgba(128, 92, 40, 0.16) 25px 26px);
   background-position: 0 3px;
   background-attachment: local;
   transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
 }
 
 .reading-note-textarea::placeholder {
-  color: var(--ink-muted);
+  color: var(--sheet-ink-muted);
   opacity: 0.78;
 }
 
 .reading-note-textarea:focus {
   outline: none;
-  border-color: var(--brass-dark);
-  background-color: rgba(255, 253, 248, 0.94);
+  border-color: var(--sheet-accent);
+  background-color: var(--sheet-ctrl-hover);
   box-shadow: 0 0 0 3px rgba(183, 141, 75, 0.18);
 }
 
@@ -2918,18 +2919,15 @@ html.is-control-bar-init .control-bar-collapsible {
   grid-template-columns: 1fr 1fr;
   gap: 0.6rem;
   padding-top: 0.8rem;
-  border-top: 1px solid rgba(133, 97, 44, 0.24);
+  border-top: 1px solid var(--sheet-border);
 }
 
 .spread-nav-btn {
-  appearance: none;
-  font-family: var(--font-serif);
-  background: rgba(255, 251, 243, 0.6);
-  border: 1px solid rgba(133, 97, 44, 0.28);
+  background: var(--sheet-ctrl-bg);
+  border: 1px solid var(--sheet-border);
   border-radius: 5px;
   padding: 0.45rem 0.68rem;
-  color: var(--ink-primary);
-  cursor: pointer;
+  color: var(--sheet-ink);
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
@@ -2948,8 +2946,8 @@ html.is-control-bar-init .control-bar-collapsible {
 }
 
 .spread-nav-btn:hover:not(:disabled) {
-  background: #fffcf5;
-  border-color: var(--brass-dark);
+  background: var(--sheet-ctrl-hover);
+  border-color: var(--sheet-accent);
 }
 
 .spread-nav-btn:disabled {
@@ -2959,7 +2957,7 @@ html.is-control-bar-init .control-bar-collapsible {
 
 .spread-nav-arrow {
   font-size: 0.82rem;
-  color: var(--brass-dark);
+  color: var(--sheet-accent);
   flex: 0 0 auto;
 }
 
@@ -2972,22 +2970,22 @@ html.is-control-bar-init .control-bar-collapsible {
 .spread-nav-dir {
   font-size: 0.72rem;
   font-weight: 600;
-  color: var(--brass-dark);
+  color: var(--sheet-accent);
 }
 
 .spread-nav-title {
   font-size: 0.76rem;
-  color: var(--ink-secondary);
+  color: var(--sheet-ink-sub);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-/* 奥付・脚注風の外部検索リンク欄（右ページ最下部） */
+/* 外部検索リンク欄（右ページ最下部） */
 .book-lookup-section {
   flex: 0 0 auto;
   padding-top: 0.68rem;
-  border-top: 1px solid rgba(133, 97, 44, 0.22);
+  border-top: 1px solid var(--sheet-border);
 }
 
 .book-lookup-label {
@@ -2996,7 +2994,7 @@ html.is-control-bar-init .control-bar-collapsible {
   font-size: 0.71rem;
   font-weight: 600;
   letter-spacing: 0.14em;
-  color: var(--ink-muted);
+  color: var(--sheet-ink-muted);
 }
 
 .book-lookup-links {
@@ -3022,7 +3020,8 @@ html.is-control-bar-init .control-bar-collapsible {
   content: "・";
   margin: 0 0.34rem;
   font-size: 0.74rem;
-  color: rgba(122, 101, 84, 0.55);
+  color: var(--sheet-ink-muted);
+  opacity: 0.62;
   user-select: none;
 }
 
@@ -3035,7 +3034,7 @@ html.is-control-bar-init .control-bar-collapsible {
   font-size: 0.76rem;
   line-height: 1.5;
   letter-spacing: 0.03em;
-  color: var(--ink-secondary);
+  color: var(--sheet-ink-sub);
   text-decoration: none;
   padding: 0.05rem 0;
   transition: color 0.22s ease;
@@ -3057,7 +3056,7 @@ html.is-control-bar-init .control-bar-collapsible {
 
 .book-lookup-link:hover,
 .book-lookup-link:focus-visible {
-  color: var(--ink-primary);
+  color: var(--sheet-ink);
 }
 
 .book-lookup-link:hover::after,
@@ -3083,9 +3082,7 @@ html.is-control-bar-init .control-bar-collapsible {
   transform: translate(1.5px, -1.5px);
 }
 
-/* =========================================================
-   記録の保存・復元（JSONバックアップ）ダイアログ
-   ========================================================= */
+/* 記録の保存・復元（JSONバックアップ）ダイアログ */
 .backup-modal-overlay {
   z-index: 110;
 }
@@ -3104,7 +3101,7 @@ html.is-control-bar-init .control-bar-collapsible {
   background-image:
     radial-gradient(ellipse at top right, rgba(217, 184, 124, 0.16), transparent 55%),
     repeating-linear-gradient(0deg, rgba(95, 70, 45, 0.014) 0 1px, transparent 1px 4px);
-  border: 1px solid rgba(133, 97, 44, 0.45);
+  border: 1px solid var(--border-strong);
   box-shadow:
     0 28px 60px rgba(10, 5, 2, 0.52),
     inset 0 0 0 4px rgba(248, 243, 232, 0.85),
@@ -3124,9 +3121,9 @@ html.is-control-bar-init .control-bar-collapsible {
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  border: 1px solid rgba(133, 97, 44, 0.34);
-  background: rgba(255, 251, 244, 0.9);
-  color: var(--ink-secondary);
+  border: 1px solid var(--border-med);
+  background: var(--surface-btn-strong);
+  color: var(--ink-accent);
   font-size: 1.25rem;
   line-height: 1;
   cursor: pointer;
@@ -3144,7 +3141,7 @@ html.is-control-bar-init .control-bar-collapsible {
 .backup-header {
   padding-bottom: 0.9rem;
   margin-bottom: 1.1rem;
-  border-bottom: 1px solid rgba(133, 97, 44, 0.24);
+  border-bottom: 1px solid var(--border-soft);
 }
 
 .backup-eyebrow {
@@ -3169,8 +3166,8 @@ html.is-control-bar-init .control-bar-collapsible {
   display: inline-block;
   padding: 0.24rem 0.75rem;
   border-radius: 999px;
-  background: rgba(183, 141, 75, 0.14);
-  border: 1px solid rgba(133, 97, 44, 0.28);
+  background: var(--surface-highlight);
+  border: 1px solid var(--border-med);
   font-size: 0.8rem;
   font-weight: 600;
   color: var(--ink-secondary);
@@ -3185,8 +3182,8 @@ html.is-control-bar-init .control-bar-collapsible {
 .backup-block {
   padding: 0.95rem 1.05rem;
   border-radius: 7px;
-  background: rgba(255, 252, 245, 0.68);
-  border: 1px solid rgba(133, 97, 44, 0.22);
+  background: var(--surface-card);
+  border: 1px solid var(--border-soft);
 }
 
 .backup-block-title {
@@ -3205,19 +3202,16 @@ html.is-control-bar-init .control-bar-collapsible {
 }
 
 .backup-primary-btn {
-  appearance: none;
   width: 100%;
   min-height: 42px;
-  font-family: var(--font-serif);
   font-size: 0.86rem;
   font-weight: 600;
   letter-spacing: 0.05em;
-  color: #f9f2e4;
-  background: linear-gradient(180deg, #5c3921, #3b2212);
-  border: 1px solid #2b170b;
+  color: var(--active-color);
+  background: var(--active-bg);
+  border: 1px solid var(--active-border);
   border-radius: 6px;
   padding: 0.52rem 1rem;
-  cursor: pointer;
   box-shadow: 0 3px 10px rgba(34, 18, 9, 0.22), inset 0 1px 0 rgba(232, 198, 136, 0.32);
   transition: filter 0.18s ease, transform 0.18s ease;
 }
@@ -3266,8 +3260,8 @@ html.is-control-bar-init .control-bar-collapsible {
   min-height: 42px;
   padding: 0.48rem 1rem;
   border-radius: 6px;
-  border: 1.5px dashed rgba(133, 97, 44, 0.52);
-  background: rgba(255, 253, 248, 0.84);
+  border: 1.5px dashed var(--border-strong);
+  background: var(--surface-btn-strong);
   color: var(--ink-primary);
   font-family: var(--font-serif);
   font-size: 0.84rem;
@@ -3278,8 +3272,8 @@ html.is-control-bar-init .control-bar-collapsible {
 }
 
 .backup-file-btn:hover {
-  border-color: var(--brass-dark);
-  background: #fffdf8;
+  border-color: var(--border-hover);
+  background: var(--surface-btn-hover);
 }
 
 .backup-feedback {
@@ -3290,30 +3284,185 @@ html.is-control-bar-init .control-bar-collapsible {
   line-height: 1.55;
 }
 
-.backup-feedback[hidden] {
-  display: none;
-}
-
 .backup-feedback.is-success {
-  color: #1f4d36;
-  background: rgba(38, 108, 72, 0.12);
-  border: 1px solid rgba(38, 108, 72, 0.34);
+  color: var(--ok-color);
+  background: var(--ok-bg);
+  border: 1px solid var(--ok-border);
 }
 
 .backup-feedback.is-error {
-  color: #8c1f29;
-  background: rgba(158, 34, 46, 0.11);
-  border: 1px solid rgba(158, 34, 46, 0.34);
+  color: var(--read-color);
+  background: var(--read-bg);
+  border: 1px solid var(--read-border);
 }
 
 /* =========================================================
-   レスポンシブ対応（タブレット・スマートフォン）
+   8. 夜の書斎専用ライティング演出（構造が異なる夜間装飾のみ）
+   ========================================================= */
+[data-theme="night"] body {
+  background-color: #14100d;
+  background-image:
+    radial-gradient(ellipse 75% 50% at 50% 0%, rgba(255, 200, 122, 0.13) 0%, transparent 64%),
+    radial-gradient(ellipse at 50% 100%, rgba(5, 3, 1, 0.72) 0%, transparent 68%),
+    repeating-linear-gradient(0deg, rgba(255, 224, 178, 0.012) 0 1px, transparent 1px 5px),
+    linear-gradient(180deg, #1b1511 0%, #14100d 55%, #110d0b 100%);
+}
+
+[data-theme="night"] .study-ambient {
+  opacity: 0;
+}
+
+[data-theme="night"] .night-lighting-overlay {
+  opacity: 1;
+}
+
+[data-theme="night"] .night-pendant-lamp {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+[data-theme="night"] .site-header {
+  padding-top: 2.3rem;
+}
+
+[data-theme="night"] .site-title {
+  text-shadow: 0 2px 14px rgba(255, 196, 108, 0.24), 0 2px 4px rgba(0, 0, 0, 0.75);
+}
+
+[data-theme="night"] .theme-toggle-btn {
+  color: #f3e6cc;
+  border-color: rgba(226, 193, 130, 0.48);
+  box-shadow:
+    0 4px 16px rgba(0, 0, 0, 0.52),
+    0 0 14px rgba(255, 198, 108, 0.22),
+    inset 0 1px 0 rgba(255, 224, 165, 0.2);
+}
+
+[data-theme="night"] .theme-toggle-btn:hover {
+  box-shadow: 0 5px 18px rgba(0, 0, 0, 0.56), 0 0 18px rgba(255, 204, 118, 0.34);
+}
+
+[data-theme="night"] .theme-toggle-icon {
+  text-shadow: 0 0 8px rgba(255, 208, 116, 0.95), 0 0 16px rgba(255, 168, 68, 0.7);
+}
+
+[data-theme="night"] .action-btn--random {
+  background: linear-gradient(180deg, #8b5b33, #5c391d);
+  border-color: rgba(226, 193, 130, 0.48);
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.45), 0 0 12px rgba(255, 196, 110, 0.14);
+}
+
+/* 夜モードのアンティーク・ウォールナット書架＆書架灯 */
+[data-theme="night"] .bookcase {
+  background-color: #180e08;
+  background-image:
+    repeating-linear-gradient(90deg, rgba(255, 206, 145, 0.022) 0 2px, rgba(6, 3, 1, 0.18) 2px 6px, transparent 6px 13px),
+    linear-gradient(90deg, #170d07 0%, #301c10 3.5%, #190f09 9%, #190f09 91%, #301c10 96.5%, #120905 100%);
+  box-shadow:
+    0 26px 54px rgba(0, 0, 0, 0.72),
+    0 8px 18px rgba(0, 0, 0, 0.55),
+    inset 1px 0 0 rgba(255, 210, 150, 0.1),
+    inset -1px 0 0 rgba(0, 0, 0, 0.65);
+}
+
+[data-theme="night"] .bookcase-crown {
+  background:
+    radial-gradient(ellipse 68% 120% at 50% 0%, rgba(255, 212, 138, 0.22) 0%, transparent 68%),
+    repeating-linear-gradient(0deg, rgba(255, 210, 155, 0.03) 0 1px, rgba(8, 4, 1, 0.18) 1px 4px),
+    linear-gradient(180deg, #4b2d1b 0%, #311c10 42%, #201209 78%, #130a05 100%);
+  box-shadow:
+    0 10px 22px rgba(0, 0, 0, 0.7),
+    inset 0 2px 1px rgba(255, 220, 165, 0.24),
+    inset 0 -2px 2px rgba(0, 0, 0, 0.72);
+}
+
+[data-theme="night"] .shelf-books {
+  background:
+    radial-gradient(ellipse 72% 85% at 50% 0%, rgba(255, 206, 132, 0.14) 0%, rgba(255, 190, 108, 0.05) 48%, transparent 76%),
+    linear-gradient(180deg, rgba(4, 2, 1, 0.84) 0%, rgba(16, 10, 6, 0.2) 22%, rgba(14, 8, 5, 0.18) 68%, rgba(4, 2, 1, 0.62) 100%),
+    repeating-linear-gradient(90deg, rgba(255, 205, 145, 0.014) 0 1px, transparent 1px 36px),
+    linear-gradient(180deg, #100906 0%, #170e08 100%);
+}
+
+[data-theme="night"] .shelf-plank::before {
+  background:
+    radial-gradient(ellipse 65% 100% at 50% 50%, rgba(255, 210, 140, 0.16), transparent 72%),
+    linear-gradient(180deg, #1f120a 0%, #3f2516 74%, #563520 100%);
+}
+
+[data-theme="night"] .shelf-plank::after {
+  background:
+    radial-gradient(ellipse 56% 120% at 50% 0%, rgba(255, 212, 144, 0.16), transparent 70%),
+    repeating-linear-gradient(0deg, rgba(255, 218, 168, 0.04) 0 1px, rgba(10, 5, 2, 0.22) 1px 3px, transparent 3px 6px),
+    linear-gradient(180deg, #4b2d1a 0%, #311d10 44%, #1f1109 86%, #120904 100%);
+  border-top-color: rgba(255, 218, 165, 0.22);
+  box-shadow: 0 14px 24px rgba(0, 0, 0, 0.78);
+}
+
+[data-theme="night"] .shelf-year-plate {
+  color: #1c1107;
+  background: linear-gradient(180deg, #cfac6a 0%, #a58040 52%, #7d5d28 100%);
+  border-color: rgba(34, 20, 8, 0.88);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 238, 192, 0.45);
+}
+
+/* 夜モードの背表紙：常時filter不使用、軽量グラデーション＆2層シャドウ */
+[data-theme="night"] .book-spine:not(.is-pulled) {
+  box-shadow: 3px 3px 8px rgba(0, 0, 0, 0.68), inset 0 2px 5px rgba(255, 222, 162, 0.26);
+}
+
+[data-theme="night"] .book-spine:not(.is-pulled)::before {
+  background:
+    linear-gradient(180deg, rgba(255, 232, 182, 0.36) 0, rgba(255, 220, 158, 0.12) 12px, rgba(12, 8, 5, 0.18) 44%, rgba(5, 2, 1, 0.44) 100%),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.38) 0%, rgba(255, 232, 192, 0.18) 11%, rgba(0, 0, 0, 0.16) 17%, rgba(255, 232, 192, 0.06) 36%, rgba(14, 9, 5, 0.12) 64%, rgba(0, 0, 0, 0.28) 86%, rgba(0, 0, 0, 0.5) 100%);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  [data-theme="night"] .book-spine:hover:not(.is-pulled) {
+    filter: brightness(1.18) saturate(1.04);
+    box-shadow:
+      0 22px 30px rgba(0, 0, 0, 0.8),
+      0 0 20px rgba(255, 206, 128, 0.32),
+      0 0 0 1px rgba(242, 206, 140, 0.65),
+      inset 0 2px 8px rgba(255, 232, 180, 0.45);
+  }
+}
+
+[data-theme="night"] .book-spine:focus-visible:not(.is-pulled) {
+  filter: brightness(1.18) saturate(1.04);
+  box-shadow:
+    0 22px 30px rgba(0, 0, 0, 0.8),
+    0 0 20px rgba(255, 206, 128, 0.32),
+    0 0 0 1px rgba(242, 206, 140, 0.65),
+    inset 0 2px 8px rgba(255, 232, 180, 0.45);
+}
+
+/* 夜のデスクランプから見開き紙面・バックアップダイアログへ落ちるスポット光 */
+[data-theme="night"] .open-book-spread::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+  background: radial-gradient(ellipse 78% 64% at 50% -6%, rgba(255, 224, 162, 0.24) 0%, rgba(255, 205, 128, 0.08) 46%, rgba(22, 14, 7, 0.14) 100%);
+}
+
+[data-theme="night"] .backup-dialog {
+  background-color: #231a14;
+  background-image:
+    radial-gradient(ellipse at top center, rgba(255, 206, 132, 0.14), transparent 58%),
+    linear-gradient(180deg, #271d16 0%, #1d1510 100%);
+  box-shadow:
+    0 32px 72px rgba(0, 0, 0, 0.78),
+    inset 0 0 0 4px rgba(32, 23, 17, 0.92),
+    inset 0 0 0 5px rgba(214, 177, 112, 0.18);
+}
+
+/* =========================================================
+   9. レスポンシブ・モーション軽減・バックグラウンド休止・PWAセーフエリア
    ========================================================= */
 @media (max-width: 900px) {
-  .control-row--top {
-    justify-content: center;
-  }
-
+  .control-row--top,
   .filter-group {
     justify-content: center;
   }
@@ -3336,12 +3485,54 @@ html.is-control-bar-init .control-bar-collapsible {
     padding: 0.72rem 0.65rem calc(4.4rem + env(safe-area-inset-bottom));
   }
 
-  /* コンパクトなヘッダー（ファーストビューで本棚1段目が見える高さを確保） */
+  /* コンパクトなヘッダー＆夜間ペンダントランプ */
   .site-header {
     margin-bottom: 0.72rem;
   }
 
-  .header-theme-slot {
+  [data-theme="night"] .site-header {
+    padding-top: 2.05rem;
+  }
+
+  .night-pendant-lamp {
+    width: 96px;
+    height: 48px;
+  }
+
+  .lamp-cord {
+    height: 10px;
+  }
+
+  .lamp-cap {
+    width: 11px;
+    height: 5px;
+  }
+
+  .lamp-shade {
+    width: 54px;
+    height: 15px;
+  }
+
+  .lamp-bulb {
+    width: 18px;
+    height: 6px;
+  }
+
+  .lamp-bloom {
+    top: 26px;
+    width: 210px;
+    height: 96px;
+    opacity: 0.72;
+  }
+
+  .header-theme-slot,
+  .status-actions--desktop,
+  .desktop-search-slot,
+  .modal-gutter-ribbon,
+  .modal-gutter-want-tab,
+  .jacket-face::after,
+  .jacket-author,
+  .spread-nav {
     display: none;
   }
 
@@ -3377,7 +3568,7 @@ html.is-control-bar-init .control-bar-collapsible {
     line-height: 1.45;
   }
 
-  /* モバイル専用2層スティッキーコントロールバー（GPU負荷の高い backdrop-filter を廃し不透明度を上げた深みのある背景に置換） */
+  /* 2層スティッキーコントロールバー（backdrop-filter無効化） */
   .control-bar {
     position: sticky;
     top: 0;
@@ -3386,7 +3577,7 @@ html.is-control-bar-init .control-bar-collapsible {
     padding: 0.55rem 0.65rem 0.4rem;
     margin: 0 -0.15rem 1.05rem;
     border-radius: 8px;
-    background: linear-gradient(180deg, rgba(249, 243, 232, 0.97), rgba(241, 232, 215, 0.97));
+    background: var(--surface-bar-solid);
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
   }
@@ -3419,7 +3610,7 @@ html.is-control-bar-init .control-bar-collapsible {
   }
 
   .modal-backdrop {
-    background: rgba(12, 7, 3, 0.84);
+    background: var(--backdrop-mobile);
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
   }
@@ -3445,49 +3636,44 @@ html.is-control-bar-init .control-bar-collapsible {
   }
 
   .mobile-icon-btn {
-    appearance: none;
     flex: 0 0 38px;
     width: 38px;
     height: 38px;
     border-radius: 999px;
-    border: 1px solid rgba(133, 97, 44, 0.36);
-    background: rgba(255, 251, 243, 0.92);
+    border: 1px solid var(--border-med);
+    background: var(--surface-btn-strong);
     color: var(--ink-secondary);
     display: grid;
     place-items: center;
-    cursor: pointer;
     font-size: 1rem;
   }
 
   .mobile-drawer-toggle {
-    appearance: none;
     flex: 0 0 auto;
     min-height: 38px;
     padding: 0.32rem 0.68rem;
     border-radius: 999px;
-    border: 1px solid rgba(120, 90, 56, 0.36);
-    background: rgba(255, 251, 243, 0.92);
+    border: 1px solid var(--border-med);
+    background: var(--surface-btn-strong);
     color: var(--ink-primary);
-    font-family: var(--font-serif);
     font-size: 0.78rem;
     font-weight: 600;
     display: inline-flex;
     align-items: center;
     gap: 0.28rem;
-    cursor: pointer;
     white-space: nowrap;
   }
 
   .mobile-drawer-toggle.has-active-filters {
-    border-color: rgba(139, 86, 40, 0.72);
-    background: rgba(244, 232, 208, 0.96);
-    color: #3f2414;
+    border-color: var(--accent-soft-border);
+    background: var(--accent-soft-bg);
+    color: var(--accent-soft-color);
   }
 
   .mobile-drawer-toggle[aria-expanded="true"] {
-    color: #f9f2e4;
-    background: linear-gradient(180deg, #4b2d1b, #311c10);
-    border-color: #2c180e;
+    color: var(--active-color);
+    background: var(--active-bg);
+    border-color: var(--active-border);
   }
 
   .mobile-drawer-toggle[aria-expanded="true"] .drawer-caret {
@@ -3500,7 +3686,7 @@ html.is-control-bar-init .control-bar-collapsible {
     transition: transform 0.2s ease;
   }
 
-  /* カテゴリ絞り込み：1行の横スクロール可能チップバー（スクロールバー非表示） */
+  /* カテゴリ横スクロールチップバー */
   .control-row--top {
     justify-content: flex-start;
     gap: 0;
@@ -3528,12 +3714,7 @@ html.is-control-bar-init .control-bar-collapsible {
     white-space: nowrap;
   }
 
-  .status-actions--desktop,
-  .desktop-search-slot {
-    display: none;
-  }
-
-  /* 開閉式フィルターパネル（デフォルト閉じ） */
+  /* 開閉式フィルターパネル */
   .control-drawer {
     display: none;
   }
@@ -3543,7 +3724,7 @@ html.is-control-bar-init .control-bar-collapsible {
     flex-direction: column;
     gap: 0.62rem;
     padding-top: 0.58rem;
-    border-top: 1px solid rgba(133, 97, 44, 0.2);
+    border-top: 1px solid var(--border-subtle);
     max-height: 62dvh;
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -3564,7 +3745,7 @@ html.is-control-bar-init .control-bar-collapsible {
     justify-content: space-between;
     align-items: center;
     padding-top: 0.52rem;
-    border-top: 1px solid rgba(133, 97, 44, 0.16);
+    border-top: 1px solid var(--border-subtle);
   }
 
   .status-filter-wrap {
@@ -3595,8 +3776,13 @@ html.is-control-bar-init .control-bar-collapsible {
   .fun-actions {
     width: 100%;
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.45rem;
+  }
+
+  .fun-actions > .action-btn {
+    width: 100%;
+    min-width: 0;
   }
 
   .action-btn--backup {
@@ -3610,7 +3796,31 @@ html.is-control-bar-init .control-bar-collapsible {
     padding: 0.38rem 0.75rem;
   }
 
-  /* 書架・背表紙（はみ出しゼロ＆7〜9冊/段の押しやすいタップ幅） */
+  /* 統合サウンドパネル（モバイル下部ドック） */
+  #ambient-panel.ambient-panel {
+    inset: auto 12px calc(12px + env(safe-area-inset-bottom));
+    width: auto;
+    max-width: none;
+    max-height: min(80dvh, 600px);
+  }
+
+  #ambient-panel .ambient-close-btn {
+    min-width: 40px;
+    min-height: 40px;
+    width: 40px;
+    height: 40px;
+  }
+
+  .ambient-mute-all-btn {
+    min-height: 36px;
+    padding: 0.28rem 0.74rem;
+  }
+
+  #ambient-panel .ambient-switch {
+    min-height: 40px;
+  }
+
+  /* 書架・背表紙・年表 */
   .bookcases-stack {
     gap: 1.55rem;
   }
@@ -3653,15 +3863,13 @@ html.is-control-bar-init .control-bar-collapsible {
 
   .shelf-books {
     min-height: 196px;
-    padding: 18px 6px 0 6px;
+    padding: 18px 6px 0;
   }
 
   .book-spine {
     padding: 8px 2px 6px;
     touch-action: manipulation;
-    box-shadow:
-      2px 2px 6px rgba(0, 0, 0, 0.44),
-      inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.2);
   }
 
   .spine-year {
@@ -3705,7 +3913,7 @@ html.is-control-bar-init .control-bar-collapsible {
     justify-content: flex-start;
   }
 
-  /* スマホ専用：フルハイト・ボトムシート型モーダル（縦1列スクロール＋最下部固定バー） */
+  /* モバイル詳細モーダル（ボトムシート型・縦1列スクロール＋最下部固定バー） */
   .modal-overlay {
     padding: 0;
     align-items: flex-end;
@@ -3720,9 +3928,8 @@ html.is-control-bar-init .control-bar-collapsible {
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    background-color: var(--paper-page);
-    background-image: none;
-    border-top: 1px solid rgba(133, 97, 44, 0.36);
+    background: var(--sheet-bg);
+    border-top: 1px solid var(--border-med);
     border-radius: 14px 14px 0 0;
     transform: translateY(28px);
   }
@@ -3731,17 +3938,26 @@ html.is-control-bar-init .control-bar-collapsible {
     transform: translateY(0);
   }
 
+  /* 夜モード・モバイルモーダル：外枠にランプ光を固定しスクロール途切れを解消 */
+  [data-theme="night"] .open-book-shell::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 6;
+    background: radial-gradient(ellipse 88% 58% at 50% -4%, rgba(255, 224, 162, 0.22) 0%, rgba(255, 205, 128, 0.06) 46%, rgba(22, 14, 7, 0.12) 100%);
+  }
+
+  [data-theme="night"] .open-book-spread::after {
+    content: none;
+  }
+
   .modal-close {
     top: 10px;
     right: 10px;
     z-index: 12;
     width: 36px;
     height: 36px;
-  }
-
-  .modal-gutter-ribbon,
-  .modal-gutter-want-tab {
-    display: none;
   }
 
   .open-book-spread {
@@ -3754,7 +3970,7 @@ html.is-control-bar-init .control-bar-collapsible {
     -webkit-overflow-scrolling: touch;
     overscroll-behavior: contain;
     touch-action: pan-y;
-    background: var(--paper-page);
+    background: var(--sheet-bg);
     border-radius: 0;
     box-shadow: none;
   }
@@ -3764,20 +3980,14 @@ html.is-control-bar-init .control-bar-collapsible {
   }
 
   .spread-page--left::after {
-    top: auto;
-    left: 0;
-    right: 0;
-    bottom: 0;
+    inset: auto 0 0;
     width: auto;
     height: 14px;
     background: linear-gradient(180deg, transparent, rgba(24, 12, 5, 0.14));
   }
 
   .spread-page--right::before {
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: auto;
+    inset: 0 0 auto;
     width: auto;
     height: 12px;
     background: linear-gradient(0deg, transparent, rgba(24, 12, 5, 0.1));
@@ -3796,7 +4006,6 @@ html.is-control-bar-init .control-bar-collapsible {
     gap: 0.85rem;
   }
 
-  /* モバイル上部：コンパクトな装丁ヘッダー */
   .jacket-card {
     min-height: 0;
   }
@@ -3815,10 +4024,6 @@ html.is-control-bar-init .control-bar-collapsible {
     inset: 6px;
   }
 
-  .jacket-face::after {
-    display: none;
-  }
-
   .jacket-title-area {
     gap: 0.4rem;
     padding: 0.15rem 0;
@@ -3833,11 +4038,6 @@ html.is-control-bar-init .control-bar-collapsible {
     font-size: 0.96rem;
   }
 
-  .jacket-author {
-    display: none;
-  }
-
-  /* タップしやすい44px以上の読書スタンプボタン */
   .stamp-buttons {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -3852,7 +4052,6 @@ html.is-control-bar-init .control-bar-collapsible {
     font-size: 0.92rem;
   }
 
-  /* iOS自動ズーム防止のためモバイルでは16pxに設定 */
   .reading-note-textarea {
     font-size: 16px;
     line-height: 26px;
@@ -3866,12 +4065,6 @@ html.is-control-bar-init .control-bar-collapsible {
     touch-action: pan-y;
   }
 
-  /* スマホ時はPC用のページ内ナビを隠し、最下部固定アクションバーを使う */
-  .spread-nav {
-    display: none;
-  }
-
-  /* 外部検索リンク：押しやすい2列グリッド */
   .book-lookup-links {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -3889,12 +4082,11 @@ html.is-control-bar-init .control-bar-collapsible {
     justify-content: center;
     text-align: center;
     border-radius: 5px;
-    border: 1px solid rgba(133, 97, 44, 0.28);
-    background: rgba(255, 251, 243, 0.72);
+    border: 1px solid var(--sheet-border);
+    background: var(--sheet-ctrl-bg);
     font-size: 0.74rem;
   }
 
-  /* モーダル最下部固定アクションバー（本文エリアと幅・背景トーンを完全統一） */
   .mobile-modal-bar {
     position: relative;
     z-index: 2;
@@ -3904,21 +4096,18 @@ html.is-control-bar-init .control-bar-collapsible {
     gap: 0.45rem;
     flex: 0 0 auto;
     padding: 0.65rem 0.85rem calc(0.7rem + env(safe-area-inset-bottom));
-    background: #efe6d4;
-    border-top: 1px solid rgba(133, 97, 44, 0.24);
+    background: var(--sheet-mob-bar-bg);
+    border-top: 1px solid var(--sheet-border);
   }
 
   .mobile-bar-btn {
-    appearance: none;
     min-height: 44px;
     border-radius: 6px;
-    border: 1px solid rgba(133, 97, 44, 0.34);
-    background: rgba(255, 252, 245, 0.88);
-    color: var(--ink-primary);
-    font-family: var(--font-serif);
+    border: 1px solid var(--sheet-border-strong);
+    background: var(--sheet-ctrl-bg);
+    color: var(--sheet-ink);
     font-size: 0.82rem;
     font-weight: 600;
-    cursor: pointer;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -3936,7 +4125,13 @@ html.is-control-bar-init .control-bar-collapsible {
     border-color: #26140b;
   }
 
-  /* スマホ用フローティング縦スクロール補助ナビ */
+  [data-theme="night"] .mobile-bar-btn--close {
+    color: #f6ead4;
+    background: linear-gradient(180deg, #3b2416, #24140b);
+    border-color: #190d07;
+  }
+
+  /* モバイル用フローティング補助ナビ */
   .mobile-fab-wrap {
     position: fixed;
     right: 12px;
@@ -3970,20 +4165,22 @@ html.is-control-bar-init .control-bar-collapsible {
   }
 
   .mobile-fab-btn {
-    appearance: none;
     width: 44px;
     height: 44px;
     border-radius: 50%;
     border: 1px solid rgba(217, 184, 124, 0.58);
     background: linear-gradient(180deg, rgba(66, 39, 23, 0.94), rgba(38, 21, 11, 0.96));
     color: var(--brass-light);
-    font-family: var(--font-serif);
     font-size: 0.72rem;
     font-weight: 600;
-    cursor: pointer;
     display: grid;
     place-items: center;
     box-shadow: 0 6px 16px rgba(18, 9, 4, 0.42);
+  }
+
+  [data-theme="night"] .mobile-fab-btn {
+    background: linear-gradient(180deg, rgba(44, 29, 19, 0.95), rgba(24, 14, 9, 0.97));
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.72), 0 0 12px rgba(255, 196, 110, 0.16);
   }
 
   .mobile-fab-btn--top {
@@ -3996,21 +4193,15 @@ html.is-control-bar-init .control-bar-collapsible {
     gap: 0.28rem;
     padding: 0.45rem;
     border-radius: 8px;
-    background: rgba(249, 243, 232, 0.97);
-    border: 1px solid rgba(133, 97, 44, 0.42);
-    box-shadow: 0 10px 26px rgba(20, 10, 4, 0.35);
+    background: var(--surface-bar-solid);
+    border: 1px solid var(--border-strong);
+    box-shadow: var(--shadow-float);
     min-width: 146px;
   }
 
-  .fab-era-menu[hidden] {
-    display: none;
-  }
-
   .fab-era-item {
-    appearance: none;
     width: 100%;
     text-align: left;
-    font-family: var(--font-serif);
     font-size: 0.78rem;
     color: var(--ink-primary);
     background: transparent;
@@ -4020,7 +4211,6 @@ html.is-control-bar-init .control-bar-collapsible {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    cursor: pointer;
   }
 
   .fab-era-item:active {
@@ -4029,904 +4219,6 @@ html.is-control-bar-init .control-bar-collapsible {
 
   .fab-era-item:disabled {
     opacity: 0.35;
-  }
-}
-
-/* =========================================================
-   夜の書斎（ランプ照明）テーマ：[data-theme="night"]
-   昼の書斎テーマを一切汚さず、多層ライティングと高可読性を実現
-   ========================================================= */
-[data-theme="night"] {
-  --paper-bg: #15110e;
-  --paper-light: #221b16;
-  --paper-page: #e9decb;
-  --paper-deep: #2c221b;
-  --ink-primary: #efe4d1;
-  --ink-secondary: #cbb99e;
-  --ink-muted: #9b8870;
-
-  --wood-darkest: #0c0704;
-  --wood-dark: #190f09;
-  --wood-mid: #2b1a10;
-  --wood-warm: #3b2416;
-  --wood-highlight: #52331f;
-
-  --brass: #c39a56;
-  --brass-light: #e2c182;
-  --brass-dark: #a67e3e;
-
-  --cabinet-back-top: #100a06;
-  --cabinet-back-bottom: #19100a;
-}
-
-[data-theme="night"] body {
-  background-color: #14100d;
-  background-image:
-    radial-gradient(ellipse 75% 50% at 50% 0%, rgba(255, 200, 122, 0.13) 0%, transparent 64%),
-    radial-gradient(ellipse at 50% 100%, rgba(5, 3, 1, 0.72) 0%, transparent 68%),
-    repeating-linear-gradient(
-      0deg,
-      rgba(255, 224, 178, 0.012) 0px,
-      rgba(255, 224, 178, 0.012) 1px,
-      transparent 1px,
-      transparent 5px
-    ),
-    linear-gradient(180deg, #1b1511 0%, #14100d 55%, #110d0b 100%);
-}
-
-[data-theme="night"] .study-ambient {
-  opacity: 0;
-}
-
-[data-theme="night"] .night-lighting-overlay {
-  opacity: 1;
-}
-
-[data-theme="night"] .night-pendant-lamp {
-  opacity: 1;
-  transform: translate(-50%, 0);
-}
-
-[data-theme="night"] .site-header {
-  padding-top: 2.3rem;
-}
-
-[data-theme="night"] .site-title {
-  color: #f3e7d1;
-  text-shadow:
-    0 2px 14px rgba(255, 196, 108, 0.24),
-    0 2px 4px rgba(0, 0, 0, 0.75);
-}
-
-[data-theme="night"] .site-eyebrow {
-  color: #d6b170;
-}
-
-[data-theme="night"] .site-subtitle {
-  color: #c5b296;
-}
-
-/* 夜モードのテーマ切替ボタン（暖色にほのかに光るアイコン） */
-[data-theme="night"] .theme-toggle-btn {
-  color: #f3e6cc;
-  background: linear-gradient(180deg, rgba(46, 33, 24, 0.94), rgba(29, 20, 14, 0.95));
-  border-color: rgba(226, 193, 130, 0.48);
-  box-shadow:
-    0 4px 16px rgba(0, 0, 0, 0.52),
-    0 0 14px rgba(255, 198, 108, 0.22),
-    inset 0 1px 0 rgba(255, 224, 165, 0.2);
-}
-
-[data-theme="night"] .theme-toggle-btn:hover {
-  border-color: #e6c688;
-  color: #fff6e6;
-  box-shadow:
-    0 5px 18px rgba(0, 0, 0, 0.56),
-    0 0 18px rgba(255, 204, 118, 0.34);
-}
-
-[data-theme="night"] .theme-toggle-icon {
-  text-shadow:
-    0 0 8px rgba(255, 208, 116, 0.95),
-    0 0 16px rgba(255, 168, 68, 0.7);
-}
-
-/* 夜モードのコントロールバー・検索・フィルター */
-[data-theme="night"] .control-bar {
-  background: linear-gradient(180deg, rgba(35, 26, 20, 0.94), rgba(25, 19, 14, 0.94));
-  border-color: rgba(214, 177, 112, 0.26);
-  box-shadow:
-    0 12px 30px rgba(0, 0, 0, 0.52),
-    inset 0 1px 0 rgba(255, 220, 160, 0.12);
-  transition: background-color 0.6s ease, border-color 0.6s ease, box-shadow 0.6s ease;
-}
-
-[data-theme="night"] .control-row--status,
-[data-theme="night"] .control-row--middle,
-[data-theme="night"] .control-row--bottom {
-  border-top-color: rgba(214, 177, 112, 0.14);
-}
-
-[data-theme="night"] .control-bar-collapse-bar {
-  border-top-color: rgba(214, 177, 112, 0.16);
-}
-
-[data-theme="night"] .control-bar-toggle {
-  color: #cbb89c;
-  background: rgba(46, 34, 25, 0.82);
-  border-color: rgba(214, 177, 112, 0.28);
-}
-
-[data-theme="night"] .control-bar-toggle:hover {
-  color: #faf0de;
-  background: rgba(66, 49, 35, 0.94);
-  border-color: rgba(226, 193, 130, 0.56);
-}
-
-[data-theme="night"] .control-bar.is-collapsed .control-bar-toggle {
-  color: #f3e6ce;
-  background: linear-gradient(180deg, rgba(40, 30, 22, 0.97), rgba(26, 19, 14, 0.97));
-  border-color: rgba(226, 193, 130, 0.48);
-  box-shadow:
-    0 8px 22px rgba(0, 0, 0, 0.62),
-    inset 0 1px 0 rgba(255, 224, 165, 0.16);
-}
-
-[data-theme="night"] .control-bar.is-collapsed .control-bar-toggle:hover {
-  color: #fff6e6;
-  border-color: #e8cd96;
-  background: linear-gradient(180deg, rgba(54, 40, 28, 0.98), rgba(34, 25, 18, 0.98));
-}
-
-[data-theme="night"] .control-bar.is-collapsed .control-bar-toggle.has-active-filters {
-  border-color: rgba(238, 206, 142, 0.84);
-  background: linear-gradient(180deg, rgba(64, 46, 28, 0.98), rgba(42, 30, 18, 0.98));
-  color: #fff4dd;
-}
-
-[data-theme="night"] .control-bar.is-collapsed .control-bar-toggle.has-active-filters::before {
-  background: #f0ca78;
-}
-
-[data-theme="night"] .filter-btn,
-[data-theme="night"] .status-filter-btn,
-[data-theme="night"] .era-jump-btn {
-  color: #d4c3aa;
-  background: rgba(48, 36, 27, 0.78);
-  border-color: rgba(214, 177, 112, 0.26);
-}
-
-[data-theme="night"] .filter-btn:hover,
-[data-theme="night"] .status-filter-btn:hover,
-[data-theme="night"] .era-jump-btn:hover:not(:disabled) {
-  color: #faf0de;
-  background: rgba(68, 50, 36, 0.92);
-  border-color: rgba(226, 193, 130, 0.56);
-}
-
-[data-theme="night"] .filter-btn.is-active,
-[data-theme="night"] .status-filter-btn.is-active {
-  color: #1f140b;
-  background: linear-gradient(180deg, #dfc084, #ba914e);
-  border-color: #e8cd96;
-  box-shadow: 0 2px 10px rgba(255, 202, 118, 0.26);
-}
-
-[data-theme="night"] .status-filter-btn--want.is-active {
-  color: #eef9fc;
-  background: linear-gradient(180deg, #3c8299, #275c6e);
-  border-color: #6ab5cc;
-}
-
-[data-theme="night"] .status-filter-btn--read.is-active {
-  color: #fcf1f2;
-  background: linear-gradient(180deg, #9a2b36, #6e1c24);
-  border-color: #c95965;
-}
-
-[data-theme="night"] .stat-badge--read {
-  color: #f0b2b8;
-  background: rgba(168, 46, 58, 0.22);
-  border-color: rgba(214, 98, 110, 0.42);
-}
-
-[data-theme="night"] .stat-badge--read:hover {
-  background: rgba(168, 46, 58, 0.34);
-}
-
-[data-theme="night"] .stat-badge--read.is-active {
-  color: #fff4f5;
-  background: linear-gradient(180deg, #9e2d38, #701c25);
-  border-color: #d66874;
-}
-
-[data-theme="night"] .stat-badge--want {
-  color: #9ed7e8;
-  background: rgba(58, 134, 158, 0.22);
-  border-color: rgba(114, 190, 212, 0.42);
-}
-
-[data-theme="night"] .stat-badge--want:hover {
-  background: rgba(58, 134, 158, 0.34);
-}
-
-[data-theme="night"] .stat-badge--want.is-active {
-  color: #f2fbfe;
-  background: linear-gradient(180deg, #3b8298, #265c6e);
-  border-color: #77c2d8;
-}
-
-[data-theme="night"] .view-mode-group {
-  background: rgba(14, 10, 7, 0.65);
-  border-color: rgba(214, 177, 112, 0.24);
-}
-
-[data-theme="night"] .view-mode-btn {
-  color: #bca98f;
-}
-
-[data-theme="night"] .view-mode-btn.is-active {
-  color: #f7ecd8;
-  background: rgba(74, 53, 37, 0.92);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
-}
-
-[data-theme="night"] .subgenre-select,
-[data-theme="night"] .search-input {
-  color: #f2e7d4;
-  background-color: rgba(22, 16, 12, 0.92);
-  border-color: rgba(214, 177, 112, 0.32);
-}
-
-[data-theme="night"] .search-input::placeholder {
-  color: #927f69;
-}
-
-[data-theme="night"] .search-icon {
-  border-color: #b49e82;
-}
-
-[data-theme="night"] .search-icon::after {
-  background: #b49e82;
-}
-
-[data-theme="night"] .search-clear {
-  background: rgba(214, 177, 112, 0.2);
-  color: #e8d8be;
-}
-
-[data-theme="night"] .action-btn--random {
-  background: linear-gradient(180deg, #8b5b33, #5c391d);
-  border-color: rgba(226, 193, 130, 0.48);
-  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.45), 0 0 12px rgba(255, 196, 110, 0.14);
-}
-
-[data-theme="night"] .action-btn--sound,
-[data-theme="night"] .action-btn--backup {
-  color: #d6c5ac;
-  background: rgba(45, 34, 25, 0.85);
-  border-color: rgba(214, 177, 112, 0.32);
-}
-
-[data-theme="night"] .action-btn--backup:hover {
-  color: #f8ecd8;
-  border-color: rgba(226, 193, 130, 0.56);
-  background: rgba(64, 47, 34, 0.92);
-}
-
-[data-theme="night"] .action-btn--sound.is-sound-on {
-  color: #eef8f2;
-  background: linear-gradient(180deg, #365c4b, #233d32);
-  border-color: rgba(130, 190, 162, 0.45);
-}
-
-[data-theme="night"] .want-layout-bar {
-  background: rgba(54, 124, 148, 0.16);
-  border-color: rgba(114, 190, 212, 0.32);
-}
-
-[data-theme="night"] .want-layout-caption {
-  color: #a3dae9;
-}
-
-[data-theme="night"] .want-layout-btn {
-  color: #c2e6f0;
-  background: rgba(24, 38, 44, 0.82);
-  border-color: rgba(114, 190, 212, 0.36);
-}
-
-[data-theme="night"] .want-layout-btn.is-active {
-  color: #f3fbfe;
-  background: linear-gradient(180deg, #3b8298, #255a6c);
-  border-color: #7cc4d9;
-}
-
-/* 夜モードの各書架：深いアンティーク・ウォールナット＆書架灯（ピクチャーライト） */
-[data-theme="night"] .bookcase {
-  background-color: #180e08;
-  background-image:
-    repeating-linear-gradient(
-      90deg,
-      rgba(255, 206, 145, 0.022) 0px,
-      rgba(255, 206, 145, 0.022) 2px,
-      rgba(6, 3, 1, 0.18) 2px,
-      rgba(6, 3, 1, 0.18) 6px,
-      transparent 6px,
-      transparent 13px
-    ),
-    linear-gradient(90deg, #170d07 0%, #301c10 3.5%, #190f09 9%, #190f09 91%, #301c10 96.5%, #120905 100%);
-  box-shadow:
-    0 26px 54px rgba(0, 0, 0, 0.72),
-    0 8px 18px rgba(0, 0, 0, 0.55),
-    inset 1px 0 0 rgba(255, 210, 150, 0.1),
-    inset -1px 0 0 rgba(0, 0, 0, 0.65);
-}
-
-[data-theme="night"] .bookcase-crown {
-  background:
-    radial-gradient(ellipse 68% 120% at 50% 0%, rgba(255, 212, 138, 0.22) 0%, transparent 68%),
-    repeating-linear-gradient(
-      0deg,
-      rgba(255, 210, 155, 0.03) 0px,
-      rgba(255, 210, 155, 0.03) 1px,
-      rgba(8, 4, 1, 0.18) 1px,
-      rgba(8, 4, 1, 0.18) 4px
-    ),
-    linear-gradient(180deg, #4b2d1b 0%, #311c10 42%, #201209 78%, #130a05 100%);
-  box-shadow:
-    0 10px 22px rgba(0, 0, 0, 0.7),
-    inset 0 2px 1px rgba(255, 220, 165, 0.24),
-    inset 0 -2px 2px rgba(0, 0, 0, 0.72);
-}
-
-/* 書架の各段：上から暖色の書架灯、棚板直下に濃い落ち影 */
-[data-theme="night"] .shelf-books {
-  background:
-    radial-gradient(
-      ellipse 72% 85% at 50% 0%,
-      rgba(255, 206, 132, 0.14) 0%,
-      rgba(255, 190, 108, 0.05) 48%,
-      transparent 76%
-    ),
-    linear-gradient(
-      180deg,
-      rgba(4, 2, 1, 0.84) 0%,
-      rgba(16, 10, 6, 0.2) 22%,
-      rgba(14, 8, 5, 0.18) 68%,
-      rgba(4, 2, 1, 0.62) 100%
-    ),
-    repeating-linear-gradient(
-      90deg,
-      rgba(255, 205, 145, 0.014) 0px,
-      rgba(255, 205, 145, 0.014) 1px,
-      transparent 1px,
-      transparent 36px
-    ),
-    linear-gradient(180deg, #100906 0%, #170e08 100%);
-}
-
-[data-theme="night"] .shelf-plank::before {
-  background:
-    radial-gradient(ellipse 65% 100% at 50% 50%, rgba(255, 210, 140, 0.16), transparent 72%),
-    linear-gradient(180deg, #1f120a 0%, #3f2516 74%, #563520 100%);
-}
-
-[data-theme="night"] .shelf-plank::after {
-  background:
-    radial-gradient(ellipse 56% 120% at 50% 0%, rgba(255, 212, 144, 0.16), transparent 70%),
-    repeating-linear-gradient(
-      0deg,
-      rgba(255, 218, 168, 0.04) 0px,
-      rgba(255, 218, 168, 0.04) 1px,
-      rgba(10, 5, 2, 0.22) 1px,
-      rgba(10, 5, 2, 0.22) 3px,
-      transparent 3px,
-      transparent 6px
-    ),
-    linear-gradient(180deg, #4b2d1a 0%, #311d10 44%, #1f1109 86%, #120904 100%);
-  border-top-color: rgba(255, 218, 165, 0.22);
-  box-shadow: 0 14px 24px rgba(0, 0, 0, 0.78);
-}
-
-/* ランプ光を鈍く反射するアンティーク真鍮プレート */
-[data-theme="night"] .shelf-year-plate {
-  color: #1c1107;
-  background: linear-gradient(180deg, #cfac6a 0%, #a58040 52%, #7d5d28 100%);
-  border-color: rgba(34, 20, 8, 0.88);
-  box-shadow:
-    0 2px 6px rgba(0, 0, 0, 0.78),
-    inset 0 1px 0 rgba(255, 238, 192, 0.45);
-}
-
-/* 夜モードの背表紙：232冊への常時 filter を廃止し、グラデーション陰影＋軽量2層シャドウで同じ夜の立体感を再現 */
-[data-theme="night"] .book-spine:not(.is-pulled) {
-  box-shadow:
-    3px 3px 8px rgba(0, 0, 0, 0.68),
-    inset 0 2px 5px rgba(255, 222, 162, 0.26);
-}
-
-[data-theme="night"] .book-spine:not(.is-pulled)::before {
-  background:
-    linear-gradient(
-      180deg,
-      rgba(255, 232, 182, 0.36) 0px,
-      rgba(255, 220, 158, 0.12) 12px,
-      rgba(12, 8, 5, 0.18) 44%,
-      rgba(5, 2, 1, 0.44) 100%
-    ),
-    linear-gradient(
-      90deg,
-      rgba(0, 0, 0, 0.38) 0%,
-      rgba(255, 232, 192, 0.18) 11%,
-      rgba(0, 0, 0, 0.16) 17%,
-      rgba(255, 232, 192, 0.06) 36%,
-      rgba(14, 9, 5, 0.12) 64%,
-      rgba(0, 0, 0, 0.28) 86%,
-      rgba(0, 0, 0, 0.5) 100%
-    );
-}
-
-@media (hover: hover) and (pointer: fine) {
-  [data-theme="night"] .book-spine:hover:not(.is-pulled) {
-    filter: brightness(1.18) saturate(1.04);
-    box-shadow:
-      0 22px 30px rgba(0, 0, 0, 0.8),
-      0 0 20px rgba(255, 206, 128, 0.32),
-      0 0 0 1px rgba(242, 206, 140, 0.65),
-      inset 0 2px 8px rgba(255, 232, 180, 0.45);
-  }
-}
-
-[data-theme="night"] .book-spine:focus-visible:not(.is-pulled) {
-  filter: brightness(1.18) saturate(1.04);
-  box-shadow:
-    0 22px 30px rgba(0, 0, 0, 0.8),
-    0 0 20px rgba(255, 206, 128, 0.32),
-    0 0 0 1px rgba(242, 206, 140, 0.65),
-    inset 0 2px 8px rgba(255, 232, 180, 0.45);
-}
-
-/* 夜モードのスピン＆青い付箋タグ（暗所に馴染みつつ視認性を維持） */
-[data-theme="night"] .spine-ribbon {
-  background: linear-gradient(180deg, #b83342 0%, #8c1c29 70%, #5c0e18 100%);
-}
-
-[data-theme="night"] .spine-want-tab {
-  background: linear-gradient(180deg, #6bb9ce 0%, #3e8ba3 62%, #296275 100%);
-  border-color: rgba(215, 240, 248, 0.62);
-}
-
-/* 夜モードのホバー吹き出しタグ */
-[data-theme="night"] .spine-tooltip {
-  background: linear-gradient(180deg, #2d2219, #1f1711);
-  border-color: rgba(226, 193, 130, 0.55);
-  color: #f4e8d3;
-  box-shadow:
-    0 10px 24px rgba(0, 0, 0, 0.72),
-    0 0 14px rgba(255, 202, 118, 0.14);
-}
-
-[data-theme="night"] .spine-tooltip::after {
-  background: #1f1711;
-  border-right-color: rgba(226, 193, 130, 0.55);
-  border-bottom-color: rgba(226, 193, 130, 0.55);
-}
-
-/* 夜モードの見開きブック型モーダル（眩しすぎないアンティーク紙＋電球スポット光） */
-[data-theme="night"] .modal-backdrop {
-  background: rgba(6, 4, 2, 0.87);
-}
-
-[data-theme="night"] .open-book-shell {
-  box-shadow:
-    0 36px 80px rgba(0, 0, 0, 0.86),
-    0 0 42px rgba(255, 196, 108, 0.12),
-    inset 0 1px 0 rgba(255, 224, 168, 0.24);
-}
-
-[data-theme="night"] .open-book-spread {
-  background: #e6dac4;
-  box-shadow:
-    -5px 0 0 -1px #d6c7ae,
-    -6px 0 0 -1px #b5a489,
-    5px 0 0 -1px #d6c7ae,
-    6px 0 0 -1px #b5a489,
-    inset 0 0 0 1px rgba(133, 97, 44, 0.28);
-}
-
-/* 夜のデスクランプから開いた紙面へ落ちるスポット光 */
-[data-theme="night"] .open-book-spread::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 5;
-  background:
-    radial-gradient(
-      ellipse 78% 64% at 50% -6%,
-      rgba(255, 224, 162, 0.24) 0%,
-      rgba(255, 205, 128, 0.08) 46%,
-      rgba(22, 14, 7, 0.14) 100%
-    );
-}
-
-[data-theme="night"] .spread-page {
-  background-color: #e6dac4;
-  color: #241911;
-}
-
-[data-theme="night"] .editorial-body,
-[data-theme="night"] .spread-nav-btn {
-  color: #241911;
-}
-
-[data-theme="night"] .editorial-heading,
-[data-theme="night"] .shelf-position-label,
-[data-theme="night"] .spread-nav-dir,
-[data-theme="night"] .spread-nav-arrow {
-  color: #7c5824;
-}
-
-[data-theme="night"] .right-page-header,
-[data-theme="night"] .publisher-meta-label,
-[data-theme="night"] .stamp-hint,
-[data-theme="night"] .spread-nav-title {
-  color: #5c4939;
-}
-
-[data-theme="night"] .stamp-panel-label,
-[data-theme="night"] .reading-note-label {
-  color: #4a3829;
-}
-
-[data-theme="night"] .note-save-status {
-  color: #6b5540;
-}
-
-[data-theme="night"] .note-clear-btn {
-  color: #5c4939;
-  border-color: rgba(124, 88, 36, 0.34);
-}
-
-[data-theme="night"] .reading-note-textarea {
-  color: #231810;
-  background-color: rgba(246, 238, 223, 0.72);
-  border-color: rgba(124, 88, 36, 0.34);
-  background-image: repeating-linear-gradient(
-    180deg,
-    transparent 0px,
-    transparent 25px,
-    rgba(124, 88, 36, 0.16) 25px,
-    rgba(124, 88, 36, 0.16) 26px
-  );
-}
-
-[data-theme="night"] .reading-note-textarea::placeholder {
-  color: #6f5b47;
-}
-
-[data-theme="night"] .reading-note-textarea:focus {
-  background-color: rgba(250, 243, 229, 0.92);
-  border-color: #7c5824;
-}
-
-[data-theme="night"] .reading-stamp-panel {
-  background: rgba(196, 179, 150, 0.34);
-  border-color: rgba(124, 88, 36, 0.36);
-}
-
-[data-theme="night"] .stamp-btn {
-  background: rgba(244, 236, 220, 0.78);
-  color: #5c4939;
-}
-
-[data-theme="night"] .stamp-btn--read.is-stamped {
-  color: #8f1d24;
-  border-color: #8f1d24;
-  background: rgba(143, 29, 36, 0.09);
-}
-
-[data-theme="night"] .stamp-btn--want.is-stamped {
-  color: #1c4463;
-  border-color: #1c4463;
-  background: rgba(28, 68, 99, 0.1);
-}
-
-[data-theme="night"] .spread-nav-btn {
-  background: rgba(244, 235, 218, 0.72);
-  border-color: rgba(124, 88, 36, 0.34);
-}
-
-[data-theme="night"] .spread-nav-btn:hover:not(:disabled) {
-  background: #f3e9d6;
-}
-
-[data-theme="night"] .book-lookup-section {
-  border-top-color: rgba(124, 88, 36, 0.28);
-}
-
-[data-theme="night"] .book-lookup-label {
-  color: #6b5540;
-}
-
-[data-theme="night"] .book-lookup-links li:not(:last-child)::after {
-  color: rgba(107, 85, 64, 0.52);
-}
-
-[data-theme="night"] .book-lookup-link {
-  color: #4c3929;
-}
-
-[data-theme="night"] .book-lookup-link:hover,
-[data-theme="night"] .book-lookup-link:focus-visible {
-  color: #1f140c;
-}
-
-/* 夜モードの年表リストビュー（高コントラスト） */
-[data-theme="night"] .timeline-group {
-  background: linear-gradient(180deg, rgba(35, 26, 20, 0.95), rgba(26, 19, 15, 0.96));
-  border-color: rgba(214, 177, 112, 0.28);
-  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.56);
-}
-
-[data-theme="night"] .timeline-item {
-  border-bottom-color: rgba(214, 177, 112, 0.14);
-}
-
-[data-theme="night"] .timeline-row-btn:hover {
-  background: rgba(214, 177, 112, 0.1);
-}
-
-[data-theme="night"] .timeline-book-title {
-  color: #f2e7d3;
-}
-
-[data-theme="night"] .timeline-year {
-  color: #dfb976;
-}
-
-[data-theme="night"] .timeline-cat-pill {
-  color: #e4d4ba;
-  background: rgba(214, 177, 112, 0.16);
-  border-color: rgba(214, 177, 112, 0.32);
-}
-
-[data-theme="night"] .timeline-sub-pill {
-  color: #bda98f;
-  background: rgba(48, 36, 27, 0.72);
-  border-color: rgba(214, 177, 112, 0.2);
-}
-
-[data-theme="night"] .timeline-credit {
-  color: #cbb89c;
-}
-
-[data-theme="night"] .timeline-desc {
-  color: #a9967d;
-}
-
-[data-theme="night"] .timeline-status-pill--read {
-  color: #f2b4ba;
-  background: rgba(168, 46, 58, 0.24);
-  border-color: rgba(214, 98, 110, 0.52);
-}
-
-[data-theme="night"] .timeline-status-pill--want {
-  color: #9ed9ea;
-  background: rgba(58, 134, 158, 0.24);
-  border-color: rgba(114, 190, 212, 0.52);
-}
-
-[data-theme="night"] .timeline-status-pill--unread {
-  color: #8b7964;
-}
-
-[data-theme="night"] .timeline-note-pill {
-  color: #e4c58a;
-  background: rgba(214, 177, 112, 0.18);
-  border-color: rgba(214, 177, 112, 0.38);
-}
-
-/* 夜モードの記録保存・復元ダイアログ */
-[data-theme="night"] .backup-dialog {
-  background-color: #231a14;
-  background-image:
-    radial-gradient(ellipse at top center, rgba(255, 206, 132, 0.14), transparent 58%),
-    linear-gradient(180deg, #271d16 0%, #1d1510 100%);
-  border-color: rgba(214, 177, 112, 0.42);
-  box-shadow:
-    0 32px 72px rgba(0, 0, 0, 0.78),
-    inset 0 0 0 4px rgba(32, 23, 17, 0.92),
-    inset 0 0 0 5px rgba(214, 177, 112, 0.18);
-}
-
-[data-theme="night"] .backup-close-btn {
-  background: rgba(45, 34, 25, 0.92);
-  border-color: rgba(214, 177, 112, 0.4);
-  color: #e6c688;
-}
-
-[data-theme="night"] .backup-header {
-  border-bottom-color: rgba(214, 177, 112, 0.22);
-}
-
-[data-theme="night"] .backup-title,
-[data-theme="night"] .backup-block-title,
-[data-theme="night"] .backup-radio-label {
-  color: #f2e7d3;
-}
-
-[data-theme="night"] .backup-summary {
-  color: #e8cfa0;
-  background: rgba(214, 177, 112, 0.16);
-  border-color: rgba(214, 177, 112, 0.34);
-}
-
-[data-theme="night"] .backup-block {
-  background: rgba(18, 13, 9, 0.52);
-  border-color: rgba(214, 177, 112, 0.22);
-}
-
-[data-theme="night"] .backup-block-desc,
-[data-theme="night"] .backup-radio-label small {
-  color: #b4a189;
-}
-
-[data-theme="night"] .backup-primary-btn {
-  color: #1f140b;
-  background: linear-gradient(180deg, #dfc084, #ba914e);
-  border-color: #e8cd96;
-}
-
-[data-theme="night"] .backup-file-btn {
-  background: rgba(38, 28, 21, 0.85);
-  border-color: rgba(214, 177, 112, 0.48);
-  color: #f2e7d3;
-}
-
-[data-theme="night"] .backup-file-btn:hover {
-  background: rgba(54, 40, 29, 0.94);
-  border-color: #e6c688;
-}
-
-[data-theme="night"] .backup-feedback.is-success {
-  color: #a9e4c3;
-  background: rgba(46, 134, 88, 0.22);
-  border-color: rgba(110, 198, 148, 0.44);
-}
-
-[data-theme="night"] .backup-feedback.is-error {
-  color: #f4b2b8;
-  background: rgba(176, 46, 58, 0.24);
-  border-color: rgba(220, 102, 114, 0.48);
-}
-
-@media (max-width: 768px) {
-  [data-theme="night"] .site-header {
-    padding-top: 2.05rem;
-  }
-
-  .night-pendant-lamp {
-    width: 96px;
-    height: 48px;
-  }
-
-  .lamp-cord {
-    height: 10px;
-  }
-
-  .lamp-cap {
-    width: 11px;
-    height: 5px;
-  }
-
-  .lamp-shade {
-    width: 54px;
-    height: 15px;
-  }
-
-  .lamp-bulb {
-    width: 18px;
-    height: 6px;
-  }
-
-  .lamp-bloom {
-    top: 26px;
-    width: 210px;
-    height: 96px;
-    opacity: 0.72;
-  }
-
-  [data-theme="night"] .mobile-icon-btn,
-  [data-theme="night"] .mobile-drawer-toggle {
-    background: rgba(45, 34, 25, 0.92);
-    border-color: rgba(214, 177, 112, 0.36);
-    color: #f0e3cc;
-  }
-
-  [data-theme="night"] .control-bar {
-    background: linear-gradient(180deg, rgba(28, 22, 17, 0.97), rgba(21, 16, 12, 0.97));
-  }
-
-  [data-theme="night"] .mobile-drawer-toggle.has-active-filters {
-    border-color: rgba(232, 200, 134, 0.78);
-    background: rgba(68, 50, 32, 0.96);
-    color: #f8e9c9;
-  }
-
-  [data-theme="night"] .mobile-drawer-toggle[aria-expanded="true"] {
-    color: #1f140b;
-    background: linear-gradient(180deg, #dfc084, #ba914e);
-    border-color: #e8cd96;
-  }
-
-  /* 夜モード・モバイルモーダル：外枠にランプ光を固定し、スクロール中の明暗途切れと枠ズレを完全解消 */
-  [data-theme="night"] .open-book-shell {
-    background-color: #e6dac4;
-    background-image: none;
-    border-top-color: rgba(214, 177, 112, 0.44);
-  }
-
-  [data-theme="night"] .open-book-shell::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    z-index: 6;
-    background:
-      radial-gradient(
-        ellipse 88% 58% at 50% -4%,
-        rgba(255, 224, 162, 0.22) 0%,
-        rgba(255, 205, 128, 0.06) 46%,
-        rgba(22, 14, 7, 0.12) 100%
-      );
-  }
-
-  [data-theme="night"] .open-book-spread {
-    background: #e6dac4;
-    box-shadow: none;
-  }
-
-  [data-theme="night"] .open-book-spread::after {
-    content: none;
-  }
-
-  [data-theme="night"] .book-lookup-link {
-    background: rgba(244, 236, 220, 0.65);
-    border-color: rgba(124, 88, 36, 0.32);
-  }
-
-  [data-theme="night"] .mobile-modal-bar {
-    background: #dfd2bc;
-    border-top-color: rgba(124, 88, 36, 0.28);
-  }
-
-  [data-theme="night"] .mobile-bar-btn {
-    background: rgba(246, 238, 223, 0.88);
-    color: #241911;
-    border-color: rgba(124, 88, 36, 0.36);
-  }
-
-  [data-theme="night"] .mobile-bar-btn--close {
-    color: #f6ead4;
-    background: linear-gradient(180deg, #3b2416, #24140b);
-    border-color: #190d07;
-  }
-
-  [data-theme="night"] .mobile-fab-btn {
-    background: linear-gradient(180deg, rgba(44, 29, 19, 0.95), rgba(24, 14, 9, 0.97));
-    border-color: rgba(226, 193, 130, 0.56);
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.72), 0 0 12px rgba(255, 196, 110, 0.16);
-  }
-
-  [data-theme="night"] .fab-era-menu {
-    background: rgba(31, 23, 17, 0.97);
-    border-color: rgba(214, 177, 112, 0.42);
-    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.72);
-  }
-
-  [data-theme="night"] .fab-era-item {
-    color: #f0e3cc;
   }
 }
 
@@ -4942,7 +4234,7 @@ html.is-control-bar-init .control-bar-collapsible {
   }
 }
 
-/* タブ非表示時および画面外の装飾要素はアニメーションを自動一時停止してバックグラウンド負荷をゼロにする */
+/* タブ非表示時および画面外の装飾要素はアニメーションを自動一時停止 */
 html.is-page-hidden *,
 html.is-page-hidden *::before,
 html.is-page-hidden *::after,
@@ -4953,15 +4245,10 @@ html.is-page-hidden *::after,
   animation-play-state: paused !important;
 }
 
-/* =========================================================
-   PWA スタンドアロン表示時のセーフエリア調整（ノッチ／Dynamic Island／ホームバー回避）
-   ========================================================= */
+/* PWA スタンドアロン表示時のセーフエリア調整（ノッチ／Dynamic Island／ホームバー回避） */
 @media (display-mode: standalone) {
   .page-wrapper {
-    padding-top: calc(2.2rem + env(safe-area-inset-top));
-    padding-left: max(1.4rem, env(safe-area-inset-left));
-    padding-right: max(1.4rem, env(safe-area-inset-right));
-    padding-bottom: calc(3.8rem + env(safe-area-inset-bottom));
+    padding: calc(2.2rem + env(safe-area-inset-top)) max(1.4rem, env(safe-area-inset-right)) calc(3.8rem + env(safe-area-inset-bottom)) max(1.4rem, env(safe-area-inset-left));
   }
 
   .night-pendant-lamp {
@@ -4972,18 +4259,15 @@ html.is-page-hidden *::after,
     top: calc(8px + env(safe-area-inset-top));
   }
 
-  .book-modal,
-  .backup-modal {
+  #book-modal,
+  #backup-modal {
     padding-top: max(1.2rem, env(safe-area-inset-top));
   }
 }
 
 @media (display-mode: standalone) and (max-width: 768px) {
   .page-wrapper {
-    padding-top: calc(0.85rem + env(safe-area-inset-top));
-    padding-left: max(0.65rem, env(safe-area-inset-left));
-    padding-right: max(0.65rem, env(safe-area-inset-right));
-    padding-bottom: calc(4.4rem + env(safe-area-inset-bottom));
+    padding: calc(0.85rem + env(safe-area-inset-top)) max(0.65rem, env(safe-area-inset-right)) calc(4.4rem + env(safe-area-inset-bottom)) max(0.65rem, env(safe-area-inset-left));
   }
 
   .control-bar {
@@ -4994,8 +4278,8 @@ html.is-page-hidden *::after,
     top: calc(6px + env(safe-area-inset-top));
   }
 
-  .book-modal,
-  .backup-modal {
+  #book-modal,
+  #backup-modal {
     padding-top: env(safe-area-inset-top);
   }
 

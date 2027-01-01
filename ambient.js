@@ -7,6 +7,7 @@
   'use strict';
 
   const STORAGE_KEY = 'murakami_bookshelf_gimmicks';
+  const SOUND_STORAGE_KEY = 'murakami_bookshelf_sound_v1';
   const DEFAULT_PREFS = {
     rainVolume: 55,
     vinylVolume: 45,
@@ -359,10 +360,11 @@
     };
   })();
 
-  // ==================== UI構築（書斎の音・雰囲気パネル） ====================
+  // ==================== UI構築（統合「音の設定」パネル） ====================
   let panelEl = null;
   let desktopTriggerBtn = null;
   let mobileTriggerBtn = null;
+  let muteAllBtn = null;
   let rainSwitchBtn = null;
   let rainSliderEl = null;
   let rainValueEl = null;
@@ -376,14 +378,43 @@
     return state.rainOn || state.vinylOn;
   }
 
+  function isSfxEnabled() {
+    const sfxBtn = document.getElementById('sound-toggle-btn');
+    if (sfxBtn) {
+      return sfxBtn.getAttribute('aria-pressed') === 'true';
+    }
+    try {
+      return window.localStorage.getItem(SOUND_STORAGE_KEY) === 'on';
+    } catch (_err) {
+      return false;
+    }
+  }
+
+  function isAnySoundActive() {
+    return isAnyPlaying() || isSfxEnabled();
+  }
+
+  function getActiveTriggerBtn() {
+    return mobileTriggerBtn || desktopTriggerBtn || null;
+  }
+
   function syncUI() {
     const playing = isAnyPlaying();
+    const sfxOn = isSfxEnabled();
+    const anyActive = playing || sfxOn;
+    const allMuted = !anyActive;
 
     [desktopTriggerBtn, mobileTriggerBtn].forEach(function (btn) {
       if (!btn) return;
       btn.classList.toggle('is-ambient-playing', playing);
+      btn.classList.toggle('is-sound-active', anyActive);
+      btn.classList.toggle('is-sound-muted', allMuted);
       btn.setAttribute('aria-expanded', String(state.panelOpen));
     });
+
+    if (muteAllBtn) {
+      muteAllBtn.disabled = allMuted;
+    }
 
     if (panelEl) {
       panelEl.hidden = !state.panelOpen;
@@ -417,6 +448,28 @@
     }
   }
 
+  function muteAll() {
+    if (state.rainOn) Engine.setRainPlaying(false);
+    if (state.vinylOn) Engine.setVinylPlaying(false);
+
+    if (isSfxEnabled()) {
+      const sfxBtn = document.getElementById('sound-toggle-btn');
+      if (sfxBtn) {
+        // script.js と easter-eggs.js の既存ハンドラへ確実に連動させる
+        sfxBtn.click();
+      } else {
+        try {
+          window.localStorage.setItem(SOUND_STORAGE_KEY, 'off');
+        } catch (_err) {}
+        window.dispatchEvent(
+          new CustomEvent('bookshelf:setSoundEnabled', { detail: { enabled: false } })
+        );
+      }
+    }
+
+    syncUI();
+  }
+
   function positionPanel(anchorBtn) {
     if (!panelEl) return;
     if (window.innerWidth <= 768) {
@@ -425,25 +478,34 @@
       panelEl.style.right = '';
       return;
     }
-    if (!anchorBtn || typeof anchorBtn.getBoundingClientRect !== 'function') return;
-    const rect = anchorBtn.getBoundingClientRect();
-    const panelW = 310;
+    const targetBtn = anchorBtn || getActiveTriggerBtn();
+    if (!targetBtn || typeof targetBtn.getBoundingClientRect !== 'function') return;
+    const rect = targetBtn.getBoundingClientRect();
+    const panelW = Math.min(344, window.innerWidth - 24);
     const margin = 14;
     const idealLeft = rect.right - panelW;
     const clampedLeft = Math.min(
       Math.max(margin, idealLeft),
       Math.max(margin, window.innerWidth - panelW - margin)
     );
-    const topPos = Math.min(rect.bottom + 10, Math.max(margin, window.innerHeight - 310));
+    const estHeight = Math.min(panelEl.offsetHeight || 420, Math.round(window.innerHeight * 0.82));
+    const topPos = Math.min(
+      Math.max(margin, rect.bottom + 10),
+      Math.max(margin, window.innerHeight - estHeight - margin)
+    );
     panelEl.style.left = Math.round(clampedLeft) + 'px';
     panelEl.style.top = Math.round(topPos) + 'px';
     panelEl.style.right = 'auto';
   }
 
   function openPanel(anchorBtn) {
+    // 他のポップオーバー（Aa見やすさ設定）が開いていれば排他で閉じる
+    if (window.MurakamiA11y && typeof window.MurakamiA11y.closePanel === 'function') {
+      window.MurakamiA11y.closePanel(false);
+    }
     state.panelOpen = true;
     syncUI();
-    positionPanel(anchorBtn || desktopTriggerBtn || mobileTriggerBtn);
+    positionPanel(anchorBtn || getActiveTriggerBtn());
   }
 
   function closePanel() {
@@ -455,60 +517,83 @@
   function buildPanel() {
     if (panelEl) return;
 
-    panelEl = document.createElement('section');
-    panelEl.id = 'ambient-panel';
-    panelEl.className = 'ambient-panel';
-    panelEl.setAttribute('role', 'dialog');
-    panelEl.setAttribute('aria-label', '書斎の音と雰囲気の設定');
-    panelEl.setAttribute('aria-hidden', 'true');
-    panelEl.hidden = true;
+    const existing = document.getElementById('ambient-panel');
+    if (existing) {
+      panelEl = existing;
+    } else {
+      panelEl = document.createElement('section');
+      panelEl.id = 'ambient-panel';
+      panelEl.className = 'ambient-panel sound-panel';
+      panelEl.setAttribute('role', 'dialog');
+      panelEl.setAttribute('aria-label', '音の設定（効果音・書斎の音）');
+      panelEl.setAttribute('aria-hidden', 'true');
+      panelEl.hidden = true;
 
-    panelEl.innerHTML =
-      '<header class="ambient-panel-header">' +
-      '  <div>' +
-      '    <p class="ambient-panel-eyebrow">JAZZ KISSA AMBIENCE</p>' +
-      '    <h3 class="ambient-panel-title">書斎の音・雰囲気</h3>' +
-      '  </div>' +
-      '  <button type="button" id="ambient-panel-close" class="ambient-close-btn" aria-label="閉じる">×</button>' +
-      '</header>' +
-      '<div class="ambient-panel-body">' +
-      '  <div class="ambient-track">' +
-      '    <div class="ambient-track-top">' +
-      '      <span class="ambient-track-name">静かな雨音</span>' +
-      '      <div class="ambient-track-meta">' +
-      '        <span id="ambient-rain-val" class="ambient-vol-val">55%</span>' +
-      '        <button type="button" id="ambient-rain-toggle" class="ambient-switch" aria-pressed="false">OFF</button>' +
-      '      </div>' +
-      '    </div>' +
-      '    <input type="range" id="ambient-rain-slider" class="ambient-slider" min="0" max="100" value="55" aria-label="静かな雨音の音量">' +
-      '  </div>' +
-      '  <div class="ambient-track">' +
-      '    <div class="ambient-track-top">' +
-      '      <span class="ambient-track-name">レコード針のパチパチ音</span>' +
-      '      <div class="ambient-track-meta">' +
-      '        <span id="ambient-vinyl-val" class="ambient-vol-val">45%</span>' +
-      '        <button type="button" id="ambient-vinyl-toggle" class="ambient-switch" aria-pressed="false">OFF</button>' +
-      '      </div>' +
-      '    </div>' +
-      '    <input type="range" id="ambient-vinyl-slider" class="ambient-slider" min="0" max="100" value="45" aria-label="レコード針ノイズの音量">' +
-      '  </div>' +
-      '  <label class="ambient-checkbox-row">' +
-      '    <input type="checkbox" id="ambient-night-boost" checked>' +
-      '    <span>夜の書斎では音量を少し豊かにする（昼は控えめ）</span>' +
-      '  </label>' +
-      '  <div class="ambient-divider"></div>' +
-      '  <div class="ambient-cat-row">' +
-      '    <div class="ambient-cat-info">' +
-      '      <span class="ambient-track-name">書斎の猫</span>' +
-      '      <span class="ambient-cat-sub">棚の端で気ままに過ごします</span>' +
-      '    </div>' +
-      '    <button type="button" id="gimmick-cat-toggle" class="ambient-switch is-on" aria-pressed="true">ON</button>' +
-      '  </div>' +
-      '</div>';
+      panelEl.innerHTML =
+        '<header class="ambient-panel-header">' +
+        '  <div class="ambient-header-title-wrap">' +
+        '    <p class="ambient-panel-eyebrow">STUDY SOUND &amp; AMBIENCE</p>' +
+        '    <h3 class="ambient-panel-title">音の設定</h3>' +
+        '  </div>' +
+        '  <div class="ambient-header-actions">' +
+        '    <button type="button" id="sound-mute-all-btn" class="ambient-mute-all-btn" disabled aria-label="効果音と環境音をすべて消音">すべて消音</button>' +
+        '    <button type="button" id="ambient-panel-close" class="ambient-close-btn" aria-label="音の設定を閉じる">×</button>' +
+        '  </div>' +
+        '</header>' +
+        '<div class="ambient-panel-body">' +
+        '  <div class="sound-section sound-section--sfx">' +
+        '    <p class="sound-section-heading">効果音</p>' +
+        '    <div class="ambient-cat-row sound-sfx-row">' +
+        '      <div class="ambient-cat-info">' +
+        '        <span class="ambient-track-name">効果音</span>' +
+        '        <span class="ambient-cat-sub">本の開閉・小物・隠し演出の音</span>' +
+        '      </div>' +
+        '      <button type="button" id="sound-toggle-btn" class="ambient-switch sound-sfx-switch" aria-pressed="false" aria-label="効果音のオン・オフを切り替え"><span id="sound-toggle-label">OFF</span></button>' +
+        '    </div>' +
+        '  </div>' +
+        '  <div class="ambient-divider"></div>' +
+        '  <div class="sound-section sound-section--ambient">' +
+        '    <p class="sound-section-heading">書斎の環境音</p>' +
+        '    <div class="ambient-track">' +
+        '      <div class="ambient-track-top">' +
+        '        <span class="ambient-track-name">静かな雨音</span>' +
+        '        <div class="ambient-track-meta">' +
+        '          <span id="ambient-rain-val" class="ambient-vol-val">55%</span>' +
+        '          <button type="button" id="ambient-rain-toggle" class="ambient-switch" aria-pressed="false">OFF</button>' +
+        '        </div>' +
+        '      </div>' +
+        '      <input type="range" id="ambient-rain-slider" class="ambient-slider" min="0" max="100" value="55" aria-label="静かな雨音の音量">' +
+        '    </div>' +
+        '    <div class="ambient-track">' +
+        '      <div class="ambient-track-top">' +
+        '        <span class="ambient-track-name">レコード針のパチパチ音</span>' +
+        '        <div class="ambient-track-meta">' +
+        '          <span id="ambient-vinyl-val" class="ambient-vol-val">45%</span>' +
+        '          <button type="button" id="ambient-vinyl-toggle" class="ambient-switch" aria-pressed="false">OFF</button>' +
+        '        </div>' +
+        '      </div>' +
+        '      <input type="range" id="ambient-vinyl-slider" class="ambient-slider" min="0" max="100" value="45" aria-label="レコード針ノイズの音量">' +
+        '    </div>' +
+        '    <label class="ambient-checkbox-row">' +
+        '      <input type="checkbox" id="ambient-night-boost" checked>' +
+        '      <span>夜の書斎では音量を少し豊かにする（昼は控えめ）</span>' +
+        '    </label>' +
+        '  </div>' +
+        '  <div class="ambient-divider"></div>' +
+        '  <div class="ambient-cat-row">' +
+        '    <div class="ambient-cat-info">' +
+        '      <span class="ambient-track-name">書斎の猫</span>' +
+        '      <span class="ambient-cat-sub">棚の端で気ままに過ごします</span>' +
+        '    </div>' +
+        '    <button type="button" id="gimmick-cat-toggle" class="ambient-switch is-on" aria-pressed="true">ON</button>' +
+        '  </div>' +
+        '</div>';
 
-    document.body.appendChild(panelEl);
+      document.body.appendChild(panelEl);
+    }
 
     const closeBtn = document.getElementById('ambient-panel-close');
+    muteAllBtn = document.getElementById('sound-mute-all-btn');
     rainSwitchBtn = document.getElementById('ambient-rain-toggle');
     rainSliderEl = document.getElementById('ambient-rain-slider');
     rainValueEl = document.getElementById('ambient-rain-val');
@@ -520,6 +605,10 @@
 
     if (closeBtn) {
       closeBtn.addEventListener('click', closePanel);
+    }
+
+    if (muteAllBtn) {
+      muteAllBtn.addEventListener('click', muteAll);
     }
 
     if (rainSwitchBtn) {
@@ -618,6 +707,11 @@
       }
     });
 
+    // 効果音ON/OFF変更時に ♪ ボタンと「すべて消音」ボタンを同期
+    window.addEventListener('bookshelf:soundChanged', function () {
+      syncUI();
+    });
+
     // 昼夜テーマ切替イベントを受け取って音量を滑らかに連動
     window.addEventListener('bookshelf:themeChanged', function (event) {
       const theme = event && event.detail ? event.detail.theme : '';
@@ -633,7 +727,7 @@
         if (nextWidth === lastWindowWidth) return;
         lastWindowWidth = nextWidth;
         if (state.panelOpen) {
-          positionPanel(desktopTriggerBtn || mobileTriggerBtn);
+          positionPanel(getActiveTriggerBtn());
         }
       },
       { passive: true }
@@ -646,6 +740,9 @@
     loadPrefs: loadPrefs,
     savePrefs: savePrefs,
     isPlaying: isAnyPlaying,
+    isSfxEnabled: isSfxEnabled,
+    isAnySoundActive: isAnySoundActive,
+    muteAll: muteAll,
     setRainPlaying: function (on) {
       Engine.setRainPlaying(on);
       syncUI();
@@ -669,7 +766,7 @@
     openPanel: openPanel,
     closePanel: closePanel,
     getState: function () {
-      return Object.assign({}, state);
+      return Object.assign({}, state, { sfxEnabled: isSfxEnabled() });
     },
   };
 

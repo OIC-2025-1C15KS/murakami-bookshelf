@@ -527,16 +527,42 @@
   }
 
   /**
-   * 検索ボックスを画面幅に応じて配置（PCは中段スロット、スマホは常時表示バー先頭）
+   * 検索ボックスと統合「♪」音設定ボタンを画面幅に応じて配置
+   * （PCは中段スロットに検索欄＋♪を並置、スマホは常時表示バーへ配置）
    */
   function syncSearchBoxPlacement() {
     if (!searchBoxEl || !mobileUtilityRowEl || !desktopSearchSlotEl) return;
+    const soundPanelBtn = document.getElementById('mobile-ambient-btn');
+
     if (isMobileViewport()) {
       if (searchBoxEl.parentNode !== mobileUtilityRowEl) {
         mobileUtilityRowEl.insertBefore(searchBoxEl, mobileUtilityRowEl.firstChild);
       }
-    } else if (searchBoxEl.parentNode !== desktopSearchSlotEl) {
-      desktopSearchSlotEl.appendChild(searchBoxEl);
+      if (soundPanelBtn && soundPanelBtn.parentNode !== mobileUtilityRowEl) {
+        const themeAnchor = document.getElementById('mobile-theme-btn');
+        if (themeAnchor && themeAnchor.parentNode === mobileUtilityRowEl) {
+          mobileUtilityRowEl.insertBefore(soundPanelBtn, themeAnchor);
+        } else {
+          mobileUtilityRowEl.appendChild(soundPanelBtn);
+        }
+      }
+      const mobileA11yBtn = document.getElementById('mobile-a11y-btn');
+      if (
+        mobileA11yBtn &&
+        soundPanelBtn &&
+        mobileA11yBtn.parentNode === mobileUtilityRowEl &&
+        soundPanelBtn.parentNode === mobileUtilityRowEl &&
+        mobileA11yBtn.nextSibling !== soundPanelBtn
+      ) {
+        mobileUtilityRowEl.insertBefore(mobileA11yBtn, soundPanelBtn);
+      }
+    } else {
+      if (searchBoxEl.parentNode !== desktopSearchSlotEl) {
+        desktopSearchSlotEl.appendChild(searchBoxEl);
+      }
+      if (soundPanelBtn && soundPanelBtn.parentNode !== desktopSearchSlotEl) {
+        desktopSearchSlotEl.appendChild(soundPanelBtn);
+      }
     }
   }
 
@@ -626,11 +652,15 @@
       setDrawerOpen(false);
     }
 
-    // 環境音パネルが開いていれば同時に閉じる
-    const ambientPanel = document.getElementById('ambient-panel');
-    const ambientCloseBtn = document.getElementById('ambient-panel-close');
-    if (ambientPanel && !ambientPanel.hidden && ambientCloseBtn) {
-      ambientCloseBtn.click();
+    // 統合「音の設定」パネルが開いていれば同時に閉じる
+    if (window.MURAKAMI_AMBIENT && typeof window.MURAKAMI_AMBIENT.closePanel === 'function') {
+      window.MURAKAMI_AMBIENT.closePanel();
+    } else {
+      const ambientPanel = document.getElementById('ambient-panel');
+      const ambientCloseBtn = document.getElementById('ambient-panel-close');
+      if (ambientPanel && !ambientPanel.hidden && ambientCloseBtn) {
+        ambientCloseBtn.click();
+      }
     }
 
     // 見やすさ設定（Aa）パネルが開いていれば同時に閉じる
@@ -1025,9 +1055,19 @@
   }
 
   function syncSoundToggleUI() {
-    soundToggleBtn.classList.toggle('is-sound-on', state.soundEnabled);
-    soundToggleBtn.setAttribute('aria-pressed', String(state.soundEnabled));
-    soundToggleLabelEl.textContent = state.soundEnabled ? '音 ON' : '音 OFF';
+    if (soundToggleBtn) {
+      soundToggleBtn.classList.toggle('is-sound-on', state.soundEnabled);
+      soundToggleBtn.classList.toggle('is-on', state.soundEnabled);
+      soundToggleBtn.setAttribute('aria-pressed', String(state.soundEnabled));
+    }
+    if (soundToggleLabelEl) {
+      soundToggleLabelEl.textContent = state.soundEnabled ? 'ON' : 'OFF';
+    }
+    window.dispatchEvent(
+      new CustomEvent('bookshelf:soundChanged', {
+        detail: { enabled: state.soundEnabled },
+      })
+    );
   }
 
   function applyTheme(theme) {
@@ -2742,11 +2782,21 @@
     });
   }
 
-  soundToggleBtn.addEventListener('click', function () {
-    state.soundEnabled = !state.soundEnabled;
+  if (soundToggleBtn) {
+    soundToggleBtn.addEventListener('click', function () {
+      state.soundEnabled = !state.soundEnabled;
+      saveSoundPreference(state.soundEnabled);
+      syncSoundToggleUI();
+      if (state.soundEnabled) SoundFX.playHover();
+    });
+  }
+
+  window.addEventListener('bookshelf:setSoundEnabled', function (event) {
+    const enabled = Boolean(event && event.detail && event.detail.enabled);
+    if (state.soundEnabled === enabled) return;
+    state.soundEnabled = enabled;
     saveSoundPreference(state.soundEnabled);
     syncSoundToggleUI();
-    if (state.soundEnabled) SoundFX.playHover();
   });
 
   // JSONバックアップモーダル操作
