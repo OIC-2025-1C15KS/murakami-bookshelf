@@ -1203,6 +1203,553 @@ body.is-decor-mode .decor-toast.is-fixed-bottom {
   }
 }
 
+/* ==========================================================================
+   新規5小物の通常タップ演出（transform / opacity のみ・filter不使用）
+   ========================================================================== */
+
+/* 1. ぜんまい鳥の置物：軽く揺れて背中のぜんまい鍵が少し回る */
+.shelf-decor.decor-action--wind.is-acting .decor-windup-body {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: decorWindBirdRock 0.9s ease-in-out;
+}
+
+.shelf-decor.decor-action--wind.is-acting .decor-windup-key {
+  transform-box: fill-box;
+  transform-origin: 58% 72%;
+  animation: decorWindKeyTurn 0.95s ease-in-out;
+}
+
+@keyframes decorWindBirdRock {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  28% {
+    transform: rotate(-4deg);
+  }
+  62% {
+    transform: rotate(3deg);
+  }
+}
+
+@keyframes decorWindKeyTurn {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(180deg);
+  }
+}
+
+/* 2. 真鍮の小さな鈴：左右に小さく揺れる */
+.shelf-decor.decor-action--ring.is-acting .decor-bell-body {
+  transform-box: fill-box;
+  transform-origin: 50% 18%;
+  animation: decorBellSwing 0.92s ease-in-out;
+}
+
+@keyframes decorBellSwing {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  18% {
+    transform: rotate(-9deg);
+  }
+  38% {
+    transform: rotate(8deg);
+  }
+  58% {
+    transform: rotate(-5deg);
+  }
+  78% {
+    transform: rotate(3deg);
+  }
+}
+
+/* 3. 白磁の一角獣：淡く光沢が瞬く */
+.shelf-decor.decor-action--shimmer.is-acting .decor-unicorn-glint {
+  animation: decorUnicornGlint 1s ease-in-out;
+}
+
+.shelf-decor.decor-action--shimmer.is-acting .decor-unicorn-body {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: decorGentleHop 0.85s ease-in-out;
+}
+
+@keyframes decorUnicornGlint {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  45% {
+    opacity: 1;
+  }
+}
+
+/* 4. カセットテープ：左右（上下）のリールがくるっと回る */
+.shelf-decor.decor-action--reel.is-acting .decor-tape-reel {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: decorTapeReelSpin 1.05s cubic-bezier(0.25, 0.7, 0.35, 1);
+}
+
+@keyframes decorTapeReelSpin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+/* 5. 小皿のドーナツ：軽く弾む */
+.shelf-decor.decor-action--hop.is-acting .decor-donuts {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: decorDonutHop 0.72s cubic-bezier(0.28, 1.32, 0.5, 1);
+}
+
+@keyframes decorDonutHop {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  38% {
+    transform: translate3d(0, -4.5px, 0) scale(1.03);
+  }
+  70% {
+    transform: translate3d(0, 0.5px, 0) scale(0.99);
+  }
+}
+
+/* ==========================================================================
+   シークレット・ペアリング（全11種類）— 成立時微光・常駐変化・一言トースト
+   - transform / opacity / 軽量 radial-gradient のみ（filter・backdrop-filter不使用）
+   - 画面外時は .is-offscreen-paused により自動一時停止
+   ========================================================================== */
+
+/* 新規成立時の上品な微光（約0.95秒） */
+.shelf-decor.is-pair-triggered::before {
+  content: "";
+  position: absolute;
+  inset: -10px -10px -4px -10px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(246, 214, 134, 0.52) 0%,
+    rgba(232, 194, 108, 0.2) 48%,
+    transparent 74%
+  );
+  opacity: 0;
+  animation: decorPairTriggeredGlow 0.95s ease-out forwards;
+}
+
+[data-theme="night"] .shelf-decor.is-pair-triggered::before {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 226, 152, 0.58) 0%,
+    rgba(242, 198, 112, 0.22) 50%,
+    transparent 76%
+  );
+}
+
+@keyframes decorPairTriggeredGlow {
+  0% {
+    opacity: 0;
+    transform: scale(0.76);
+  }
+  35% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.18);
+  }
+}
+
+/* 通常モードのペアリング特別タップ時のわずかな余韻 */
+.shelf-decor.is-pair-acting::before {
+  content: "";
+  position: absolute;
+  inset: -8px -8px -2px -8px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(244, 214, 140, 0.36) 0%,
+    transparent 72%
+  );
+  opacity: 0;
+  animation: decorPairTriggeredGlow 1.05s ease-out forwards;
+}
+
+/* 1. 星の羊（sheep-star）：背中の星印が淡い金色で静かに脈打つ */
+.shelf-decor.is-paired[data-pair-id="sheep-star"] .decor-sheep-star {
+  fill: #e8be5f;
+  stroke: #8c621c;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pairStarPulse 3.6s ease-in-out infinite;
+}
+
+[data-theme="night"] .shelf-decor.is-paired[data-pair-id="sheep-star"] .decor-sheep-star {
+  fill: #ffe28c;
+  stroke: #b9862a;
+}
+
+@keyframes pairStarPulse {
+  0%,
+  100% {
+    opacity: 0.68;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+}
+
+/* 2. アイラのウイスキー（whiskey-islay）：琥珀色の艶と氷の小さな瞬き */
+.shelf-decor.is-paired[data-pair-id="whiskey-islay"] .decor-whiskey-amber {
+  animation: pairAmberBreath 4.2s ease-in-out infinite;
+}
+
+.shelf-decor.is-paired[data-pair-id="whiskey-islay"] .decor-ice-sparkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pairIceTwinkle 4.4s ease-in-out infinite;
+}
+
+@keyframes pairAmberBreath {
+  0%,
+  100% {
+    opacity: 0.86;
+  }
+  50% {
+    opacity: 0.98;
+  }
+}
+
+@keyframes pairIceTwinkle {
+  0%,
+  68%,
+  100% {
+    opacity: 0;
+    transform: scale(0.6) rotate(0deg);
+  }
+  80% {
+    opacity: 0.88;
+    transform: scale(1.06) rotate(18deg);
+  }
+  90% {
+    opacity: 0.2;
+    transform: scale(0.8) rotate(28deg);
+  }
+}
+
+/* 3. 世界のねじ（windup-chronicle）：背中のぜんまい鍵が数秒おきにゆっくり半回転 */
+.shelf-decor.is-paired[data-pair-id="windup-chronicle"] .decor-windup-key {
+  transform-box: fill-box;
+  transform-origin: 58% 72%;
+  animation: pairWindKeySlow 6.8s ease-in-out infinite;
+}
+
+@keyframes pairWindKeySlow {
+  0%,
+  56% {
+    transform: rotate(0deg);
+  }
+  72%,
+  100% {
+    transform: rotate(180deg);
+  }
+}
+
+/* 4. イデアの鈴（bell-commendatore）：真鍮の淡いハイライトが静かに瞬く */
+.shelf-decor.is-paired[data-pair-id="bell-commendatore"] .decor-bell-sheen {
+  animation: pairBellSheen 4s ease-in-out infinite;
+}
+
+@keyframes pairBellSheen {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* 5. 古い夢の一角獣（unicorn-dream）：背後に淡い銀白の微光が静かに息づく */
+.shelf-decor.is-paired[data-pair-id="unicorn-dream"]:not(.is-pair-triggered)::before {
+  content: "";
+  position: absolute;
+  inset: -6px -8px 2px -8px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(
+    ellipse at 50% 46%,
+    rgba(232, 240, 250, 0.44) 0%,
+    rgba(216, 228, 242, 0.16) 52%,
+    transparent 76%
+  );
+  animation: pairUnicornAura 5.2s ease-in-out infinite;
+}
+
+[data-theme="night"] .shelf-decor.is-paired[data-pair-id="unicorn-dream"]:not(.is-pair-triggered)::before {
+  background: radial-gradient(
+    ellipse at 50% 46%,
+    rgba(234, 242, 255, 0.42) 0%,
+    rgba(196, 214, 238, 0.14) 54%,
+    transparent 78%
+  );
+}
+
+@keyframes pairUnicornAura {
+  0%,
+  100% {
+    opacity: 0.32;
+    transform: scale(0.95);
+  }
+  50% {
+    opacity: 0.86;
+    transform: scale(1.04);
+  }
+}
+
+/* 6. 懐かしいテープ（cassette-memory）：リールがごくゆっくり回り続ける */
+.shelf-decor.is-paired[data-pair-id="cassette-memory"] .decor-tape-reel {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pairTapeSlowSpin 8.5s linear infinite;
+}
+
+@keyframes pairTapeSlowSpin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+/* 7. ジャズ・セッション（jazz-session）：極小の音符 ♪ がときどきふわりと昇る */
+.shelf-decor.is-paired[data-pair-id="jazz-session"] .decor-lp-note,
+.shelf-decor.is-paired[data-pair-id="jazz-session"] .decor-gramo-notes {
+  animation: pairQuietNoteFloat 5.6s ease-out infinite;
+}
+
+@keyframes pairQuietNoteFloat {
+  0%,
+  52% {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0) scale(0.82);
+  }
+  66% {
+    opacity: 0.82;
+    transform: translate3d(2px, -2px, 0) scale(0.98);
+  }
+  92%,
+  100% {
+    opacity: 0;
+    transform: translate3d(5px, -13px, 0) scale(1.05);
+  }
+}
+
+/* 8. ふたつの時間（hourglass-time）：砂時計のくびれに微細な光の粒が静かに落ちる */
+.shelf-decor.is-paired[data-pair-id="hourglass-time"] .shelf-decor-body::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 2.5px;
+  height: 2.5px;
+  margin-left: -1.25px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: #f5dfb0;
+  animation: pairHourglassGrain 2.4s linear infinite;
+}
+
+[data-theme="night"] .shelf-decor.is-paired[data-pair-id="hourglass-time"] .shelf-decor-body::after {
+  background: #ffe9b8;
+}
+
+@keyframes pairHourglassGrain {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -2px, 0);
+  }
+  18% {
+    opacity: 0.92;
+  }
+  78% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+  }
+}
+
+/* 9. 深夜の原稿（typewriter-coffee）：コーヒーの湯気と紙面が穏やかに呼吸する */
+.shelf-decor.is-paired[data-pair-id="typewriter-coffee"] .decor-tw-paper {
+  animation: pairPaperBreathe 4.8s ease-in-out infinite;
+}
+
+.shelf-decor.is-paired[data-pair-id="typewriter-coffee"] .decor-steam {
+  animation: pairGentleSteam 3.6s ease-in-out infinite;
+}
+
+@keyframes pairPaperBreathe {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -1.6px, 0);
+  }
+}
+
+/* 10. 完璧な午後（coffee-donut）：コーヒーの湯気が穏やかに立ち上り続ける */
+.shelf-decor.is-paired[data-pair-id="coffee-donut"] .decor-steam {
+  animation: pairGentleSteam 3.4s ease-in-out infinite;
+}
+
+.shelf-decor.is-paired[data-pair-id="coffee-donut"] .decor-steam-2 {
+  animation-delay: 0.6s;
+}
+
+.shelf-decor.is-paired[data-pair-id="coffee-donut"] .decor-steam-3 {
+  animation-delay: 1.2s;
+}
+
+.shelf-decor.is-paired[data-pair-id="coffee-donut"] .decor-donuts {
+  animation: pairDonutWarmth 4.6s ease-in-out infinite;
+}
+
+@keyframes pairGentleSteam {
+  0% {
+    opacity: 0.25;
+    transform: translate3d(0, 3px, 0);
+  }
+  50% {
+    opacity: 0.78;
+    transform: translate3d(0, -2.5px, 0);
+  }
+  100% {
+    opacity: 0.25;
+    transform: translate3d(0, -6px, 0);
+  }
+}
+
+@keyframes pairDonutWarmth {
+  0%,
+  100% {
+    opacity: 0.94;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* 11. ピーター・キャットの夜（cat-jazz）：黒猫の尻尾がゆったり揺れ、ときどき ♪ が浮かぶ */
+.shelf-decor.is-paired[data-pair-id="cat-jazz"] .decor-cat-tail {
+  animation: decorTailSway 4.2s ease-in-out infinite;
+}
+
+.shelf-decor.is-paired[data-pair-id="cat-jazz"] .shelf-decor-body::before {
+  content: "♪";
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  font-family: var(--font-serif, serif);
+  font-size: 11px;
+  line-height: 1;
+  color: #b7893a;
+  pointer-events: none;
+  opacity: 0;
+  animation: pairQuietNoteFloat 5.8s ease-out infinite;
+}
+
+[data-theme="night"] .shelf-decor.is-paired[data-pair-id="cat-jazz"] .shelf-decor-body::before {
+  color: #ecd08d;
+}
+
+/* ---------- ペアリング新規成立時の控えめな明朝体トースト ---------- */
+.decor-pair-toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  transform: translate3d(-50%, 0, 0);
+  z-index: 95;
+  max-width: min(440px, calc(100vw - 24px));
+  padding: 0.54rem 1.15rem;
+  border-radius: 6px;
+  border: 1px solid rgba(215, 182, 120, 0.45);
+  background: rgba(31, 20, 13, 0.94);
+  color: #f4e8d2;
+  font-family: var(--font-serif, "Shippori Mincho", serif);
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  line-height: 1.5;
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+  opacity: 0;
+  animation: decorPairToastLife 3.05s ease forwards;
+}
+
+body.is-decor-mode .decor-pair-toast {
+  bottom: calc(11.4rem + env(safe-area-inset-bottom));
+}
+
+[data-theme="night"] .decor-pair-toast {
+  background: rgba(20, 15, 11, 0.96);
+  border-color: rgba(232, 198, 134, 0.52);
+  color: #f6ead4;
+}
+
+@keyframes decorPairToastLife {
+  0% {
+    opacity: 0;
+    transform: translate3d(-50%, 8px, 0);
+  }
+  14% {
+    opacity: 0.96;
+    transform: translate3d(-50%, 0, 0);
+  }
+  82% {
+    opacity: 0.96;
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-50%, -4px, 0);
+  }
+}
+
+@media (max-width: 768px) {
+  .decor-pair-toast {
+    width: calc(100vw - 24px);
+    max-width: none;
+    text-align: center;
+    font-size: 0.76rem;
+    padding: 0.52rem 0.9rem;
+  }
+
+  body.is-decor-mode .decor-pair-toast {
+    bottom: calc(10.8rem + env(safe-area-inset-bottom));
+  }
+}
+
 /* ---------- 視差・モーション低減設定 ---------- */
 @media (prefers-reduced-motion: reduce) {
   .decor-steam,
@@ -1210,7 +1757,11 @@ body.is-decor-mode .decor-toast.is-fixed-bottom {
   .decor-hg-stream,
   .decor-drop-indicator,
   .shelf-decor.is-just-placed,
-  .shelf-decor.is-acting * {
+  .shelf-decor.is-acting *,
+  .shelf-decor.is-paired *,
+  .shelf-decor.is-paired::before,
+  .shelf-decor.is-paired .shelf-decor-body::before,
+  .shelf-decor.is-paired .shelf-decor-body::after {
     animation: none !important;
   }
 }

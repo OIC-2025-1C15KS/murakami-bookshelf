@@ -1,0 +1,806 @@
+/* ==========================================================================
+   作品別の隠し演出（イースターエッグ 5種）スタイルシート
+   - 通常時はDOMゼロ・アニメーションゼロ・GPU負荷ゼロ
+   - backdrop-filter / 重い filter: blur() / SVGフィルター不使用
+   - transform / opacity / 軽量 radial-gradient のみで構成（昼夜テーマ両対応）
+   ========================================================================== */
+
+/* ==========================================================================
+   1. 『海辺のカフカ』— 空から降る魚
+   ========================================================================== */
+.ee-kafka-rain {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  pointer-events: none;
+  overflow: hidden;
+  contain: layout style paint;
+}
+
+.ee-kafka-fish-fall {
+  position: absolute;
+  top: -72px;
+  left: var(--ee-fish-x, 50%);
+  width: var(--ee-fish-w, 44px);
+  height: auto;
+  pointer-events: none;
+  opacity: 0;
+  color: var(--ee-fish-color, #5c7082);
+  will-change: transform, opacity;
+  animation: eeKafkaFall var(--ee-fish-dur, 3.2s) linear var(--ee-fish-delay, 0ms) forwards;
+}
+
+.ee-kafka-fish-sway {
+  display: block;
+  width: 100%;
+  transform-origin: center center;
+  animation: eeKafkaSway var(--ee-sway-dur, 1.8s) ease-in-out var(--ee-fish-delay, 0ms) infinite alternate;
+}
+
+.ee-kafka-fish-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  transform: rotate(var(--ee-fish-tilt, 14deg)) scaleX(var(--ee-fish-flip, 1));
+}
+
+[data-theme="night"] .ee-kafka-fish-fall {
+  color: var(--ee-fish-night-color, #d0dfee);
+}
+
+@keyframes eeKafkaFall {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0);
+  }
+  12% {
+    opacity: var(--ee-fish-alpha, 0.44);
+  }
+  72% {
+    opacity: var(--ee-fish-alpha, 0.44);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--ee-fish-drift, 24px), calc(100vh + 110px), 0);
+  }
+}
+
+@keyframes eeKafkaSway {
+  0% {
+    transform: translate3d(calc(var(--ee-sway-amp, 12px) * -1), 0, 0) rotate(-4deg);
+  }
+  100% {
+    transform: translate3d(var(--ee-sway-amp, 12px), 0, 0) rotate(5deg);
+  }
+}
+
+/* ==========================================================================
+   2. 『騎士団長殺し』— 遠くで鳴る鈴の音（極控えめな明朝体トースト補助）
+   ========================================================================== */
+.ee-bell-toast {
+  position: fixed;
+  right: 20px;
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  z-index: 105;
+  pointer-events: none;
+  padding: 0.48rem 0.92rem;
+  border-radius: 6px;
+  border: 1px solid rgba(224, 198, 142, 0.34);
+  background: rgba(18, 14, 11, 0.92);
+  color: #e8dcc4;
+  font-family: var(--font-serif, "Shippori Mincho", serif);
+  font-size: 0.76rem;
+  letter-spacing: 0.08em;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  transform: translate3d(0, 8px, 0);
+  animation: eeBellToastLife 3.4s ease forwards;
+}
+
+@keyframes eeBellToastLife {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  16% {
+    opacity: 0.92;
+    transform: translate3d(0, 0, 0);
+  }
+  78% {
+    opacity: 0.92;
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -4px, 0);
+  }
+}
+
+/* ==========================================================================
+   3. 『ねじまき鳥クロニクル』— ぜんまい鳥の鳴き声と井戸の底
+   ========================================================================== */
+.ee-well-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 46;
+  pointer-events: none;
+  opacity: 0;
+  transform-origin: 50% 42%;
+  will-change: transform, opacity;
+  background: radial-gradient(
+    circle at 50% 42%,
+    rgba(226, 234, 244, 0.06) 0%,
+    transparent 18%,
+    rgba(6, 8, 12, 0.56) 47%,
+    rgba(3, 4, 7, 0.92) 78%
+  );
+  animation: eeWellLight 3.25s ease-in-out forwards;
+}
+
+[data-theme="night"] .ee-well-overlay {
+  background: radial-gradient(
+    circle at 50% 42%,
+    rgba(218, 228, 244, 0.11) 0%,
+    transparent 19%,
+    rgba(4, 6, 10, 0.64) 48%,
+    rgba(2, 3, 5, 0.95) 79%
+  );
+}
+
+@keyframes eeWellLight {
+  0% {
+    opacity: 0;
+    transform: scale(1.08);
+  }
+  22% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  59% {
+    opacity: 0.96;
+    transform: scale(0.99);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.05);
+  }
+}
+
+/* ==========================================================================
+   4. 『羊をめぐる冒険』— 星形の斑紋を持つ羊
+   ========================================================================== */
+.ee-sheep-track {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 22px;
+  height: 54px;
+  z-index: 12;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.ee-sheep-walker {
+  position: absolute;
+  left: 0;
+  bottom: 3px;
+  width: 52px;
+  height: 38px;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: eeSheepCross var(--ee-sheep-dur, 3.8s) linear forwards;
+}
+
+/* 棚板に落ちる軽量な楕円接地影（filter不使用） */
+.ee-sheep-walker::after {
+  content: "";
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: -2px;
+  height: 5px;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(18, 10, 4, 0.45) 0%,
+    rgba(18, 10, 4, 0) 74%
+  );
+}
+
+.ee-sheep-bob {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: center bottom;
+  animation: eeSheepBob 0.36s ease-in-out infinite;
+}
+
+.ee-sheep-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform: scaleX(var(--ee-sheep-dir, 1));
+}
+
+.ee-sheep-wool {
+  fill: #f4eee1;
+  stroke: #cfc4ae;
+  stroke-width: 0.9;
+}
+
+.ee-sheep-wool-shade {
+  fill: #e3dac6;
+}
+
+.ee-sheep-face,
+.ee-sheep-ear,
+.ee-sheep-leg {
+  fill: #3e342c;
+}
+
+.ee-sheep-eye {
+  fill: #f7f2e6;
+}
+
+.ee-sheep-star {
+  fill: #9b6c34;
+}
+
+.ee-sheep-star-halo {
+  fill: rgba(246, 214, 130, 0);
+}
+
+.ee-sheep-leg {
+  transform-box: fill-box;
+  transform-origin: 50% 6%;
+}
+
+.ee-sheep-leg--a {
+  animation: eeSheepLegA 0.36s ease-in-out infinite;
+}
+
+.ee-sheep-leg--b {
+  animation: eeSheepLegB 0.36s ease-in-out infinite;
+}
+
+/* 夜モード：乳白色のシルエットに、背中の星印だけがほのかに光る */
+[data-theme="night"] .ee-sheep-wool {
+  fill: #ddd5c4;
+  stroke: rgba(255, 240, 206, 0.32);
+}
+
+[data-theme="night"] .ee-sheep-wool-shade {
+  fill: #bfb49e;
+}
+
+[data-theme="night"] .ee-sheep-face,
+[data-theme="night"] .ee-sheep-ear,
+[data-theme="night"] .ee-sheep-leg {
+  fill: #241d18;
+}
+
+[data-theme="night"] .ee-sheep-star {
+  fill: #f8dd8e;
+}
+
+[data-theme="night"] .ee-sheep-star-halo {
+  fill: rgba(255, 224, 132, 0.32);
+}
+
+@keyframes eeSheepCross {
+  0% {
+    opacity: 0;
+    transform: translate3d(var(--ee-sheep-from, -56px), 0, 0);
+  }
+  12% {
+    opacity: 0.96;
+  }
+  86% {
+    opacity: 0.96;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--ee-sheep-to, 360px), 0, 0);
+  }
+}
+
+@keyframes eeSheepBob {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -2.5px, 0);
+  }
+}
+
+@keyframes eeSheepLegA {
+  0%,
+  100% {
+    transform: rotate(-16deg);
+  }
+  50% {
+    transform: rotate(16deg);
+  }
+}
+
+@keyframes eeSheepLegB {
+  0%,
+  100% {
+    transform: rotate(16deg);
+  }
+  50% {
+    transform: rotate(-16deg);
+  }
+}
+
+/* ==========================================================================
+   5. 『世界の終りとハードボイルド・ワンダーランド』／『街とその不確かな壁』— 離れる影
+   ========================================================================== */
+.book-spine.ee-shadow-owner {
+  z-index: 6;
+}
+
+.ee-detached-book-shadow {
+  position: absolute;
+  z-index: 5;
+  pointer-events: none;
+  border-radius: 3px 3px 1px 1px;
+  background: linear-gradient(
+    180deg,
+    rgba(20, 18, 16, 0.42) 0%,
+    rgba(18, 15, 13, 0.36) 70%,
+    rgba(14, 11, 9, 0.46) 100%
+  );
+  box-shadow: 0 2px 8px rgba(15, 12, 10, 0.22);
+  transform-origin: bottom center;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: eeBookShadowDetach 4.8s cubic-bezier(0.32, 0.08, 0.22, 1) forwards;
+}
+
+[data-theme="night"] .ee-detached-book-shadow {
+  background: linear-gradient(
+    180deg,
+    rgba(2, 2, 3, 0.78) 0%,
+    rgba(0, 0, 0, 0.72) 72%,
+    rgba(0, 0, 0, 0.84) 100%
+  );
+  border: 1px solid rgba(232, 206, 156, 0.16);
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.62);
+}
+
+@keyframes eeBookShadowDetach {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) skewX(0deg);
+  }
+  6% {
+    opacity: 1;
+    transform: translate3d(1px, 0, 0) skewX(-0.5deg);
+  }
+  33% {
+    opacity: 1;
+    transform: translate3d(var(--ee-shadow-dx, 14px), 3px, 0) skewX(var(--ee-shadow-skew, -6deg));
+  }
+  52% {
+    opacity: 0.96;
+    transform: translate3d(calc(var(--ee-shadow-dx, 14px) + 1.5px), 2.5px, 0) skewX(var(--ee-shadow-skew, -6deg));
+  }
+  71% {
+    opacity: 0.98;
+    transform: translate3d(var(--ee-shadow-dx, 14px), 3px, 0) skewX(var(--ee-shadow-skew, -6deg));
+  }
+  94% {
+    opacity: 0.65;
+    transform: translate3d(1px, 0, 0) skewX(-0.5deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) skewX(0deg);
+  }
+}
+
+/* 書斎の猫と連動する「離れる猫の影」（.study-cat のスタッキングコンテキスト内で猫本体の背後に配置） */
+.ee-detached-cat-shadow {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  color: rgba(18, 16, 14, 0.42);
+  transform-origin: bottom center;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: eeCatShadowDetach 4.8s cubic-bezier(0.32, 0.08, 0.22, 1) forwards;
+}
+
+.ee-detached-cat-shadow svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.ee-detached-cat-shadow svg * {
+  fill: currentColor !important;
+  stroke: currentColor !important;
+  animation: none !important;
+  opacity: 1 !important;
+}
+
+/* 元のSVG内の薄い接地影楕円は二重になるため影シルエットからは隠す */
+.ee-detached-cat-shadow svg ellipse[opacity] {
+  opacity: 0 !important;
+}
+
+[data-theme="night"] .ee-detached-cat-shadow {
+  color: rgba(0, 0, 0, 0.72);
+}
+
+@keyframes eeCatShadowDetach {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) skewX(0deg);
+  }
+  8% {
+    opacity: 0.92;
+    transform: translate3d(1px, 0, 0) skewX(-1deg);
+  }
+  34% {
+    opacity: 0.95;
+    transform: translate3d(9px, 2px, 0) skewX(-6deg);
+  }
+  70% {
+    opacity: 0.92;
+    transform: translate3d(10px, 2px, 0) skewX(-6deg);
+  }
+  94% {
+    opacity: 0.55;
+    transform: translate3d(1px, 0, 0) skewX(-1deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) skewX(0deg);
+  }
+}
+
+/* ==========================================================================
+   6. 検索ワード隠し応答（やれやれ／スパゲッティ／いるかホテル／井戸／1973・ピンボール）
+   ========================================================================== */
+
+/* 静かな明朝体メッセージ（0件エリア差し替え） */
+.empty-state.ee-empty-literary {
+  padding: 4.4rem 1.6rem 3.4rem;
+}
+
+.empty-state.ee-empty-literary .empty-state-title {
+  margin: 0 auto 1.45rem;
+  font-family: var(--font-serif, "Shippori Mincho", serif);
+  font-size: 1.06rem;
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  line-height: 1.95;
+  color: #f0e4ce;
+  animation: eeLiteraryFade 0.45s ease both;
+}
+
+@keyframes eeLiteraryFade {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 4px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* ヒット本がある場合（いるかホテル等）に書架上へ控えめに添える明朝体の一言 */
+.ee-search-whisper {
+  margin: 0 auto 0.9rem;
+  padding: 0.55rem 1rem;
+  text-align: center;
+  font-family: var(--font-serif, "Shippori Mincho", serif);
+  font-size: 0.9rem;
+  letter-spacing: 0.12em;
+  color: #5c4632;
+  animation: eeLiteraryFade 0.45s ease both;
+}
+
+[data-theme="night"] .ee-search-whisper {
+  color: #d6c5a8;
+}
+
+/* 極小7分スパゲッティタイマー */
+.ee-spaghetti-timer {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.65rem;
+  margin: 0.15rem auto 1.7rem;
+  padding: 0.72rem 1.25rem;
+  border-radius: 6px;
+  border: 1px solid rgba(215, 182, 120, 0.24);
+  background: rgba(16, 10, 6, 0.42);
+  animation: eeLiteraryFade 0.48s ease both;
+}
+
+.ee-spaghetti-readout {
+  font-family: var(--font-en, "Cormorant Garamond", Georgia, serif);
+  font-size: 1.55rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: #e8cf9b;
+}
+
+.ee-spaghetti-timer.is-running .ee-spaghetti-readout {
+  color: #f8e5bd;
+}
+
+.ee-spaghetti-timer.is-done .ee-spaghetti-readout {
+  color: #c8d6a8;
+}
+
+.ee-spaghetti-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.48rem;
+}
+
+.ee-spaghetti-btn {
+  appearance: none;
+  padding: 0.28rem 0.78rem;
+  border-radius: 999px;
+  border: 1px solid rgba(215, 182, 120, 0.34);
+  background: rgba(46, 30, 18, 0.78);
+  color: #e6d8be;
+  font-family: var(--font-serif, "Shippori Mincho", serif);
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.ee-spaghetti-btn:hover {
+  background: rgba(74, 48, 28, 0.92);
+  border-color: rgba(228, 198, 138, 0.62);
+  color: #fff6e6;
+}
+
+.ee-spaghetti-btn--primary {
+  background: rgba(94, 62, 34, 0.85);
+  border-color: rgba(228, 198, 138, 0.48);
+}
+
+/* いるかホテル：画面の隅から一瞬そっと覗き込む白い羊 */
+.ee-corner-sheep {
+  position: fixed;
+  right: 16px;
+  bottom: 0;
+  width: 78px;
+  height: 68px;
+  z-index: 48;
+  pointer-events: none;
+  opacity: 0;
+  transform-origin: center bottom;
+  will-change: transform, opacity;
+  animation: eeCornerSheepPeek 2.75s cubic-bezier(0.25, 0.6, 0.32, 1) forwards;
+}
+
+.ee-corner-sheep-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.ee-cs-wool {
+  fill: #f5efe2;
+  stroke: #cbbda6;
+  stroke-width: 1.1;
+}
+
+.ee-cs-wool-shade {
+  fill: #e2d7c2;
+}
+
+.ee-cs-face,
+.ee-cs-ear {
+  fill: #3d332a;
+}
+
+.ee-cs-eye {
+  fill: #f4eedf;
+}
+
+.ee-cs-eye-dot {
+  fill: #231c17;
+}
+
+.ee-cs-muzzle {
+  stroke: #c4b59e;
+}
+
+[data-theme="night"] .ee-cs-wool {
+  fill: #dcd3c1;
+  stroke: rgba(255, 238, 202, 0.32);
+}
+
+[data-theme="night"] .ee-cs-wool-shade {
+  fill: #bfb39c;
+}
+
+[data-theme="night"] .ee-cs-face,
+[data-theme="night"] .ee-cs-ear {
+  fill: #241d18;
+}
+
+[data-theme="night"] .ee-cs-eye {
+  fill: #efe2c4;
+}
+
+@keyframes eeCornerSheepPeek {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 74px, 0) rotate(-4deg);
+  }
+  18% {
+    opacity: 0.96;
+    transform: translate3d(0, 6px, 0) rotate(-2deg);
+  }
+  44% {
+    opacity: 0.98;
+    transform: translate3d(0, 4px, 0) rotate(1.5deg);
+  }
+  78% {
+    opacity: 0.96;
+    transform: translate3d(0, 6px, 0) rotate(-1deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 76px, 0) rotate(-5deg);
+  }
+}
+
+/* 井戸：昼夜問わず一瞬だけ落ちる深い暗がりと一筋の縦の光 */
+.ee-search-well-shaft {
+  position: fixed;
+  inset: 0;
+  z-index: 47;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform, opacity;
+  background:
+    radial-gradient(
+      ellipse 22% 46% at 50% 0%,
+      rgba(232, 240, 250, 0.24) 0%,
+      rgba(204, 218, 236, 0.09) 46%,
+      transparent 78%
+    ),
+    linear-gradient(
+      90deg,
+      rgba(4, 6, 10, 0.88) 0%,
+      rgba(4, 6, 10, 0.85) 36%,
+      rgba(8, 12, 18, 0.36) 45%,
+      rgba(230, 238, 248, 0.14) 50%,
+      rgba(8, 12, 18, 0.36) 55%,
+      rgba(4, 6, 10, 0.85) 64%,
+      rgba(4, 6, 10, 0.88) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(220, 232, 246, 0.08) 0%,
+      rgba(5, 8, 13, 0.16) 54%,
+      rgba(3, 4, 8, 0.72) 100%
+    );
+  animation: eeSearchWellShaft 3.2s ease-in-out forwards;
+}
+
+@keyframes eeSearchWellShaft {
+  0% {
+    opacity: 0;
+    transform: scaleY(1.03);
+  }
+  19% {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+  60% {
+    opacity: 0.96;
+    transform: scaleY(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scaleY(1.02);
+  }
+}
+
+/* 1973 / ピンボール：ヘッダー年号の電光スコア風ハイライト */
+.ee-pinball-digits {
+  display: inline-block;
+  font-variant-numeric: tabular-nums;
+  padding: 0.04em 0.32em;
+  border-radius: 3px;
+  background: rgba(24, 15, 8, 0.82);
+  color: #f4bf52;
+  letter-spacing: 0.14em;
+  text-shadow:
+    0 0 6px rgba(255, 198, 86, 0.72),
+    0 0 12px rgba(255, 158, 46, 0.42);
+  box-shadow:
+    inset 0 0 0 1px rgba(248, 198, 96, 0.42),
+    0 0 10px rgba(255, 184, 68, 0.25);
+  transition: color 0.12s ease, text-shadow 0.12s ease, transform 0.12s ease;
+}
+
+.ee-pinball-digits.is-locked {
+  color: #fff0be;
+  background: rgba(34, 20, 8, 0.92);
+  text-shadow:
+    0 0 8px rgba(255, 224, 132, 0.95),
+    0 0 16px rgba(255, 176, 56, 0.65);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 226, 146, 0.75),
+    0 0 14px rgba(255, 192, 76, 0.46);
+  transform: scale(1.05);
+}
+
+/* ==========================================================================
+   モバイル調整・モーション軽減設定
+   ========================================================================== */
+@media (max-width: 768px) {
+  .ee-sheep-track {
+    bottom: 19px;
+    height: 48px;
+  }
+
+  .ee-sheep-walker {
+    width: 44px;
+    height: 32px;
+  }
+
+  .ee-corner-sheep {
+    right: 10px;
+    width: 66px;
+    height: 58px;
+  }
+
+  .ee-bell-toast {
+    left: 12px;
+    right: 12px;
+    text-align: center;
+    font-size: 0.74rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ee-kafka-fish-sway,
+  .ee-sheep-bob,
+  .ee-sheep-leg--a,
+  .ee-sheep-leg--b {
+    animation: none !important;
+  }
+
+  .ee-kafka-fish-fall {
+    animation-duration: 1.4s !important;
+  }
+
+  .ee-well-overlay,
+  .ee-search-well-shaft {
+    animation-duration: 1.8s !important;
+  }
+
+  .ee-sheep-walker,
+  .ee-corner-sheep {
+    animation-duration: 1.8s !important;
+  }
+
+  .ee-detached-book-shadow,
+  .ee-detached-cat-shadow {
+    animation-duration: 2.2s !important;
+  }
+}

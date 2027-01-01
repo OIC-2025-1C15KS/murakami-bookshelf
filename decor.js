@@ -313,6 +313,142 @@
         '  <circle cx="75" cy="83" r="2.2" fill="#3a2112" stroke="#c9a259" stroke-width="1"/>' +
         '</svg>',
     },
+    {
+      id: 'windup-bird',
+      name: 'ぜんまい鳥の置物',
+      width: 72,
+      height: 76,
+      actionType: 'wind',
+      caption: 'どこかでぜんまいを巻く音がする',
+      svg:
+        '<svg viewBox="0 0 72 76" class="decor-svg decor-svg--windup-bird" aria-hidden="true">' +
+        '  <ellipse cx="36" cy="73.6" rx="23" ry="2.3" fill="rgba(14,8,4,0.38)"/>' +
+        '  <g class="decor-windup-body">' +
+        '    <g class="decor-windup-key">' +
+        '      <line class="decor-brass-part" x1="33" y1="27" x2="29" y2="17" stroke="#c89e52" stroke-width="2.2" stroke-linecap="round"/>' +
+        '      <circle class="decor-brass-part" cx="25.5" cy="14.5" r="4.2" fill="none" stroke="#cfa559" stroke-width="2"/>' +
+        '      <circle class="decor-brass-part" cx="32.5" cy="13" r="4.2" fill="none" stroke="#cfa559" stroke-width="2"/>' +
+        '      <circle cx="29" cy="16" r="1.4" fill="#9a722d"/>' +
+        '    </g>' +
+        '    <path d="M16 51 L6 43 L11 55 L19 56 Z" fill="#1e344b" stroke="#101d2b" stroke-width="1.2" stroke-linejoin="round"/>' +
+        '    <path d="M29 58 L27 70 M32 70 L23 70 M41 58 L43 70 M47 70 L39 70" stroke="#7d5c2b" stroke-width="1.8" stroke-linecap="round"/>' +
+        '    <path d="M17 48 C17 34, 29 25, 43 26 C50 26.5, 56 31, 58 37 C60 44, 57 54, 48 58 C38 62, 23 60, 17 48 Z" fill="#2b4866" stroke="#132333" stroke-width="1.35"/>' +
+        '    <path d="M25 46 C31 39, 41 38, 48 44 C44 51, 33 53, 25 46 Z" fill="#20374f" stroke="#142536" stroke-width="1.05"/>' +
+        '    <path d="M26 35 Q36 29 47 32" fill="none" stroke="rgba(222,238,252,0.34)" stroke-width="1.6" stroke-linecap="round"/>' +
+        '    <circle cx="52" cy="30" r="8.6" fill="#2f4f70" stroke="#132333" stroke-width="1.3"/>' +
+        '    <polygon points="59.5,28.5 67,31.2 59.5,33.6" fill="#c79b4b" stroke="#6c4d1d" stroke-width="1" stroke-linejoin="round"/>' +
+        '    <circle cx="54.2" cy="28.6" r="1.45" fill="#f6efe0"/>' +
+        '    <circle cx="54.4" cy="28.6" r="0.7" fill="#121820"/>' +
+        '    <path d="M20 70.5 H52 C53 70.5 53.6 71.2 53.6 72.2 C53.6 73 53 73.6 52 73.6 H20 C19 73.6 18.4 73 18.4 72.2 C18.4 71.2 19 70.5 20 70.5 Z" fill="#4f3320" stroke="#24140b" stroke-width="1.1"/>' +
+        '  </g>' +
+        '</svg>',
+    },
+    {
+      id: 'brass-bell',
+      name: '真鍮の小さな鈴',
+      width: 56,
+      height: 72,
+      actionType: 'ring',
+      caption: '静かな夜ほど、よく響く',
+      svg:
+        '<svg viewBox="0 0 56 72" class="decor-svg decor-svg--brass-bell" aria-hidden="true">' +
+        '  <ellipse cx="28" cy="69.5" rx="20" ry="2.3" fill="rgba(16,9,4,0.38)"/>' +
+        '  <rect x="9" y="64" width="38" height="5" rx="2" fill="#4c2e1c" stroke="#231309" stroke-width="1.2"/>' +
+        '  <g class="decor-bell-body">' +
+        '    <circle cx="28" cy="12" r="4.2" fill="#5b3720" stroke="#2a160b" stroke-width="1.15"/>' +
+        '    <path d="M25.6 15.5 L30.4 15.5 L29.6 29.5 L26.4 29.5 Z" fill="#6b4227" stroke="#2a160b" stroke-width="1.15"/>' +
+        '    <rect class="decor-brass-part" x="24" y="29" width="8" height="3.2" rx="1.4" fill="#d5ae65" stroke="#6c4d1e" stroke-width="1"/>' +
+        '    <path class="decor-brass-part" d="M28 32 C19 32, 16.5 41, 15 51 L11.5 60.5 C11.1 61.8 12.2 63 13.6 63 L42.4 63 C43.8 63 44.9 61.8 44.5 60.5 L41 51 C39.5 41, 37 32, 28 32 Z" fill="#cfa558" stroke="#6a4b1d" stroke-width="1.35" stroke-linejoin="round"/>' +
+        '    <ellipse cx="28" cy="62.2" rx="14.5" ry="2.1" fill="#8b6224" stroke="#5d3f14" stroke-width="0.9"/>' +
+        '    <circle class="decor-bell-clapper" cx="28" cy="63.4" r="2.7" fill="#b8893b" stroke="#5d3f14" stroke-width="0.9"/>' +
+        '    <path class="decor-bell-sheen" d="M21 38 C19.5 44, 18.5 51, 16.8 57" fill="none" stroke="rgba(255,248,218,0.68)" stroke-width="2.1" stroke-linecap="round"/>' +
+        '    <path d="M14.2 57.5 Q28 60 41.8 57.5" fill="none" stroke="#8f6626" stroke-width="1" opacity="0.7"/>' +
+        '  </g>' +
+        '</svg>',
+    },
+    {
+      id: 'unicorn-statue',
+      name: '白磁の一角獣',
+      width: 68,
+      height: 92,
+      actionType: 'shimmer',
+      caption: '古い夢を覚えているようだ',
+      svg:
+        '<svg viewBox="0 0 68 92" class="decor-svg decor-svg--unicorn" aria-hidden="true">' +
+        '  <ellipse cx="34" cy="89.5" rx="24" ry="2.3" fill="rgba(16,9,4,0.36)"/>' +
+        '  <g class="decor-unicorn-body">' +
+        '    <path d="M13 83.5 C13 81.5 22 80 34 80 C46 80 55 81.5 55 83.5 L53.5 87.5 C53.5 88.8 45 89.8 34 89.8 C23 89.8 14.5 88.8 14.5 87.5 Z" fill="#e6dece" stroke="#8b7d68" stroke-width="1.2"/>' +
+        '    <path d="M17 61 C12 63, 10 70, 14 76 C12 73, 14 68, 18 67 Z" fill="#e8e0d0" stroke="#948671" stroke-width="1"/>' +
+        '    <path d="M23 63 L21.5 82 M29 64 L29 82 M42 63 L43.5 82 M48 61 L51 82" stroke="#dcd3c2" stroke-width="3.4" stroke-linecap="round"/>' +
+        '    <path d="M23 63 L21.5 82 M29 64 L29 82 M42 63 L43.5 82 M48 61 L51 82" stroke="#8d7f6a" stroke-width="1" stroke-linecap="round"/>' +
+        '    <path d="M18 57 C18 48, 28 45, 39 46 C43 38, 43 29, 46 23 C48 20, 52 19, 55 21 L60 27 C61 28.5 59.5 31 57 31.2 L51.5 30.8 C51 37, 52 46, 51 56 C50.5 63, 45 66, 36 66 C26 66, 18 64, 18 57 Z" fill="#f5efe3" stroke="#8b7d68" stroke-width="1.3" stroke-linejoin="round"/>' +
+        '    <path d="M44 25 C40 28, 39 34, 41 40 C38 38, 36 33, 39 27 C40.5 24, 43 23, 44 25 Z" fill="#e5dcc9" stroke="#948671" stroke-width="0.95"/>' +
+        '    <polygon class="decor-unicorn-horn" points="51.2,20.2 61.5,7.5 54.4,22" fill="#e5c884" stroke="#8d6c31" stroke-width="0.95" stroke-linejoin="round"/>' +
+        '    <circle cx="52.2" cy="24.5" r="1.05" fill="#5e5143"/>' +
+        '    <path class="decor-unicorn-glint" d="M24 53 Q34 49 44 52 M46 31 Q47 38 46.5 45" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" opacity="0.65"/>' +
+        '  </g>' +
+        '</svg>',
+    },
+    {
+      id: 'cassette-tape',
+      name: 'カセットテープ',
+      width: 66,
+      height: 82,
+      actionType: 'reel',
+      caption: 'A面にはお気に入りの曲が入っている',
+      svg:
+        '<svg viewBox="0 0 66 82" class="decor-svg decor-svg--cassette" aria-hidden="true">' +
+        '  <ellipse cx="33" cy="79.6" rx="24" ry="2.2" fill="rgba(14,8,4,0.38)"/>' +
+        '  <g class="decor-cassette-shell" transform="rotate(-3 33 78)">' +
+        '    <rect x="10" y="10" width="46" height="68" rx="4" fill="#272527" stroke="#100f10" stroke-width="1.35"/>' +
+        '    <rect x="14" y="14" width="38" height="50" rx="2" fill="#efe4cc" stroke="#9b8a6f" stroke-width="0.95"/>' +
+        '    <rect x="14" y="14" width="38" height="9" rx="1.2" fill="#9a3a2f"/>' +
+        '    <line x1="18" y1="18.5" x2="36" y2="18.5" stroke="#f5ebd7" stroke-width="1.4" stroke-linecap="round"/>' +
+        '    <text x="43" y="21" font-size="6.5" font-family="serif" fill="#f5ebd7">A</text>' +
+        '    <rect x="19" y="28" width="28" height="31" rx="3" fill="#1d1b1d" stroke="#5c544b" stroke-width="1"/>' +
+        '    <g class="decor-tape-reel decor-tape-reel-1">' +
+        '      <circle cx="33" cy="36.5" r="5.5" fill="#e6dcc6" stroke="#453f3b" stroke-width="1"/>' +
+        '      <line x1="33" y1="32" x2="33" y2="41" stroke="#302b28" stroke-width="1.1"/>' +
+        '      <line x1="28.5" y1="36.5" x2="37.5" y2="36.5" stroke="#302b28" stroke-width="1.1"/>' +
+        '      <circle cx="33" cy="36.5" r="1.8" fill="#1d1b1d"/>' +
+        '    </g>' +
+        '    <g class="decor-tape-reel decor-tape-reel-2">' +
+        '      <circle cx="33" cy="51.5" r="5.5" fill="#e6dcc6" stroke="#453f3b" stroke-width="1"/>' +
+        '      <line x1="33" y1="47" x2="33" y2="56" stroke="#302b28" stroke-width="1.1"/>' +
+        '      <line x1="28.5" y1="51.5" x2="37.5" y2="51.5" stroke="#302b28" stroke-width="1.1"/>' +
+        '      <circle cx="33" cy="51.5" r="1.8" fill="#1d1b1d"/>' +
+        '    </g>' +
+        '    <polygon points="18,78 22,68 44,68 48,78" fill="#363235" stroke="#141214" stroke-width="1"/>' +
+        '    <circle cx="25" cy="73.5" r="1.6" fill="#161416"/>' +
+        '    <circle cx="41" cy="73.5" r="1.6" fill="#161416"/>' +
+        '  </g>' +
+        '</svg>',
+    },
+    {
+      id: 'donut-plate',
+      name: '小皿のドーナツ',
+      width: 72,
+      height: 58,
+      actionType: 'hop',
+      caption: '揚げたての甘い香りがする',
+      svg:
+        '<svg viewBox="0 0 72 58" class="decor-svg decor-svg--donut" aria-hidden="true">' +
+        '  <ellipse cx="36" cy="55.6" rx="28" ry="2.2" fill="rgba(16,9,4,0.36)"/>' +
+        '  <path d="M8 47 Q36 54 64 47 L59 53 Q36 57.5 13 53 Z" fill="#cfc5b4" stroke="#6f604e" stroke-width="1.2"/>' +
+        '  <ellipse cx="36" cy="47" rx="28" ry="4.4" fill="#ece4d6" stroke="#7c6c58" stroke-width="1.15"/>' +
+        '  <ellipse cx="36" cy="47" rx="22" ry="2.7" fill="none" stroke="#5b707d" stroke-width="0.9" opacity="0.68"/>' +
+        '  <g class="decor-donuts">' +
+        '    <ellipse cx="43" cy="39.5" rx="14.5" ry="7.4" fill="#b47233" stroke="#6c3e16" stroke-width="1.2"/>' +
+        '    <ellipse cx="43" cy="38.2" rx="13" ry="5.4" fill="#c98842"/>' +
+        '    <ellipse cx="43" cy="38.2" rx="4.4" ry="1.9" fill="#ece4d6" stroke="#7a481c" stroke-width="0.95"/>' +
+        '    <path d="M34 36.2 Q43 33.4 51.5 36.5" fill="none" stroke="rgba(255,238,205,0.48)" stroke-width="1.5" stroke-linecap="round"/>' +
+        '    <ellipse cx="29.5" cy="42.5" rx="14.5" ry="7.4" fill="#bd7936" stroke="#6c3e16" stroke-width="1.2"/>' +
+        '    <ellipse cx="29.5" cy="41.2" rx="13" ry="5.4" fill="#d4944c"/>' +
+        '    <ellipse cx="29.5" cy="41.2" rx="4.4" ry="1.9" fill="#ece4d6" stroke="#7a481c" stroke-width="0.95"/>' +
+        '    <path d="M20.5 39.2 Q29.5 36.4 38 39.5" fill="none" stroke="rgba(255,240,210,0.52)" stroke-width="1.5" stroke-linecap="round"/>' +
+        '  </g>' +
+        '</svg>',
+    },
   ];
 
   const TRASH_SVG =
@@ -619,8 +755,48 @@
           osc.start(now + offset);
           osc.stop(now + offset + 0.032);
         });
+      } else if (actionType === 'ring') {
+        [2480, 3720].forEach(function (freq, i) {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(i === 0 ? 0.028 : 0.012, now + 0.005);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.45);
+        });
+      } else if (actionType === 'wind' || actionType === 'reel') {
+        [0, 0.055, 0.11].forEach(function (offset, idx) {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(actionType === 'wind' ? 1180 + idx * 140 : 620 + idx * 60, now + offset);
+          gain.gain.setValueAtTime(0.0001, now + offset);
+          gain.gain.linearRampToValueAtTime(0.02, now + offset + 0.004);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.036);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + offset);
+          osc.stop(now + offset + 0.04);
+        });
+      } else if (actionType === 'shimmer') {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(1568, now);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(0.024, now + 0.018);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.45);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.48);
       } else {
-        playWoodCeramicKnock(ctx, now, actionType === 'steam' ? 480 : 390);
+        playWoodCeramicKnock(ctx, now, actionType === 'steam' || actionType === 'hop' ? 480 : 390);
       }
     } catch (_err) {
       // 無視
@@ -689,6 +865,14 @@
     }, 550);
   }
 
+  function notifyBeforePlacementRender(detail) {
+    window.dispatchEvent(new CustomEvent('decor:beforePlacementRender', { detail: detail || {} }));
+  }
+
+  function notifyPlacementChanged(detail) {
+    window.dispatchEvent(new CustomEvent('decor:placementChanged', { detail: detail || {} }));
+  }
+
   function addPlacement(itemId, era, position) {
     if (!CATALOG_MAP.has(itemId) || !era) return null;
     const item = CATALOG_MAP.get(itemId);
@@ -699,12 +883,15 @@
       position: isValidPosition(position) ? position : 'end',
       flipped: false,
     };
+    const detail = { action: 'add', instanceId: entry.instanceId, itemId: entry.itemId };
     placements.push(entry);
     markJustPlaced(entry.instanceId);
     savePlacements();
     playDecorSound('place');
     syncTrayUI();
+    notifyBeforePlacementRender(detail);
     hooks.rerender();
+    notifyPlacementChanged(detail);
     return { placement: entry, item: item };
   }
 
@@ -722,11 +909,14 @@
     placements.splice(idx, 1);
     placements.push(target);
 
+    const detail = { action: 'relocate', instanceId: instanceId, itemId: target.itemId };
     markJustPlaced(instanceId);
     savePlacements();
     playDecorSound('place');
     syncTrayUI();
+    notifyBeforePlacementRender(detail);
     hooks.rerender();
+    notifyPlacementChanged(detail);
     return true;
   }
 
@@ -755,6 +945,7 @@
     if (!silent) playDecorSound('trash');
     syncTrayUI();
     hooks.rerender();
+    notifyPlacementChanged({ action: 'remove', instanceId: instanceId });
     return removed || true;
   }
 
@@ -766,6 +957,7 @@
     playDecorSound('place');
     syncTrayUI();
     hooks.rerender();
+    notifyPlacementChanged({ action: 'reset' });
     showToast('書斎のおすすめ配置に戻しました。');
   }
 
@@ -775,6 +967,7 @@
     playDecorSound('trash');
     syncTrayUI();
     hooks.rerender();
+    notifyPlacementChanged({ action: 'clear' });
     showToast('書架の小物をすべて片付けました。');
   }
 
@@ -891,7 +1084,7 @@
   // ==================== 通常モードのタップ演出 ====================
   function triggerDecorAction(wrapEl, item) {
     if (!wrapEl || !item) return;
-    wrapEl.classList.remove('is-acting');
+    wrapEl.classList.remove('is-acting', 'is-pair-acting');
     void wrapEl.offsetWidth;
     wrapEl.classList.add('is-acting');
 
@@ -899,13 +1092,22 @@
       wrapEl.classList.toggle('is-hourglass-inverted');
     }
 
-    playDecorSound(item.actionType);
-    showToast(item.caption, wrapEl);
+    const handledByPairing =
+      window.MURAKAMI_DECOR_PAIRINGS &&
+      typeof window.MURAKAMI_DECOR_PAIRINGS.handleDecorTap === 'function' &&
+      window.MURAKAMI_DECOR_PAIRINGS.handleDecorTap(wrapEl, item, showToast);
+
+    if (handledByPairing) {
+      wrapEl.classList.add('is-pair-acting');
+    } else {
+      playDecorSound(item.actionType);
+      showToast(item.caption, wrapEl);
+    }
 
     window.clearTimeout(wrapEl._decorActTimer);
     wrapEl._decorActTimer = window.setTimeout(function () {
-      wrapEl.classList.remove('is-acting');
-    }, 1250);
+      wrapEl.classList.remove('is-acting', 'is-pair-acting');
+    }, 1350);
   }
 
   // ==================== Pointer Events カスタムドラッグ＆ドロップ ====================
