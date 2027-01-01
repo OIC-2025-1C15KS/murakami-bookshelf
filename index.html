@@ -2,20 +2,52 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>村上春樹 全著作年表 — 書斎の本棚</title>
   <meta name="description" content="村上春樹の小説・全作品・エッセイ・ノンフィクション・翻訳書232冊を、年代別の木製書架と年表リスト、開いたハードカバー見開きビューで辿る全著作年表。">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Shippori+Mincho:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <script>
+    (function () {
+      try {
+        if (window.localStorage.getItem('murakami_bookshelf_theme_v1') === 'night') {
+          document.documentElement.setAttribute('data-theme', 'night');
+        }
+      } catch (_e) {}
+    })();
+  </script>
 </head>
 <body>
   <div class="study-ambient" aria-hidden="true"></div>
+  <!-- 夜の書斎専用：電球色の円錐光＆周辺減光オーバーレイ（pointer-events: none） -->
+  <div class="night-lighting-overlay" aria-hidden="true"></div>
 
   <div class="page-wrapper">
+    <!-- 夜の書斎専用：CSSで描くアンティーク真鍮のペンダントランプ -->
+    <div class="night-pendant-lamp" aria-hidden="true">
+      <span class="lamp-cord"></span>
+      <span class="lamp-cap"></span>
+      <span class="lamp-shade"></span>
+      <span class="lamp-bulb"></span>
+      <span class="lamp-bloom"></span>
+    </div>
+
     <!-- ヘッダー（書斎・ジャズ喫茶風） -->
     <header class="site-header">
+      <div class="header-theme-slot">
+        <button
+          type="button"
+          id="theme-toggle-btn"
+          class="theme-toggle-btn"
+          aria-pressed="false"
+          title="クリックして夜の書斎（ランプ照明）へ切り替え"
+        >
+          <span id="theme-toggle-icon" class="theme-toggle-icon" aria-hidden="true">☀</span>
+          <span id="theme-toggle-label">昼の書斎</span>
+        </button>
+      </div>
       <div class="header-ornament" aria-hidden="true">
         <span class="ornament-line"></span>
         <span class="ornament-vinyl"></span>
@@ -27,8 +59,46 @@
     </header>
 
     <!-- 絞り込み・検索・読書ステータス・表示切替ツールバー -->
-    <section class="control-bar" aria-label="著作の絞り込みと本棚操作">
-      <!-- 1段目：カテゴリ絞り込み＋表示件数＆クリック可能な統計バッジ -->
+    <section id="control-bar" class="control-bar" aria-label="著作の絞り込みと本棚操作">
+      <!-- スマホ常時表示のコンパクトバー（PC時は検索欄を通常フローに統合） -->
+      <div class="mobile-utility-row">
+        <div class="search-box">
+          <span class="search-icon" aria-hidden="true"></span>
+          <label for="search-input" class="visually-hidden">作品名・原作者・共著者・出版社などで検索</label>
+          <input
+            type="search"
+            id="search-input"
+            class="search-input"
+            placeholder="タイトル・原作者・出版社で検索…"
+            autocomplete="off"
+          >
+          <button type="button" id="search-clear" class="search-clear" aria-label="検索をクリア" hidden>×</button>
+        </div>
+
+        <button
+          type="button"
+          id="mobile-theme-btn"
+          class="mobile-icon-btn mobile-theme-btn"
+          aria-pressed="false"
+          aria-label="昼の書斎・夜の書斎を切り替え"
+        >
+          <span id="mobile-theme-icon" class="theme-toggle-icon" aria-hidden="true">☀</span>
+        </button>
+
+        <button
+          type="button"
+          id="mobile-drawer-toggle"
+          class="mobile-drawer-toggle"
+          aria-expanded="false"
+          aria-controls="control-drawer"
+        >
+          <span>絞り込み</span>
+          <span id="mobile-filter-badge" class="mobile-filter-badge" hidden></span>
+          <span class="drawer-caret" aria-hidden="true">▾</span>
+        </button>
+      </div>
+
+      <!-- カテゴリ絞り込み行（スマホ時は横スクロール1行チップバーとして常時表示） -->
       <div class="control-row control-row--top">
         <div class="filter-group" role="group" aria-label="カテゴリで絞り込む">
           <button type="button" class="filter-btn is-active" data-category="all" aria-pressed="true">すべて</button>
@@ -38,7 +108,7 @@
           <button type="button" class="filter-btn" data-category="翻訳書" aria-pressed="false">翻訳書</button>
         </div>
 
-        <div class="status-actions">
+        <div class="status-actions status-actions--desktop">
           <p id="result-count" class="result-count" aria-live="polite"></p>
           <div class="stat-badges" role="group" aria-label="読書統計からワンクリック絞り込み">
             <button
@@ -65,78 +135,95 @@
         </div>
       </div>
 
-      <!-- 2段目：読書ステータスフィルター＋表示形式（本棚／年表リスト）切替 -->
-      <div class="control-row control-row--status">
-        <div class="status-filter-wrap">
-          <span class="control-label">読書ステータス</span>
-          <div class="status-filter-group" role="group" aria-label="読書ステータスで絞り込む">
-            <button type="button" class="status-filter-btn is-active" data-status="all" aria-pressed="true">すべて</button>
-            <button type="button" class="status-filter-btn status-filter-btn--want" data-status="want" aria-pressed="false">読みたい (0)</button>
-            <button type="button" class="status-filter-btn status-filter-btn--read" data-status="read" aria-pressed="false">読了 (0)</button>
-            <button type="button" class="status-filter-btn" data-status="unread" aria-pressed="false">未読</button>
+      <!-- 開閉式パネル（PC時は常時表示・スマホ時はデフォルト閉じ） -->
+      <div id="control-drawer" class="control-drawer">
+        <!-- 読書ステータスフィルター＋表示形式（本棚／年表リスト）切替 -->
+        <div class="control-row control-row--status">
+          <div class="status-filter-wrap">
+            <span class="control-label">読書ステータス</span>
+            <div class="status-filter-group" role="group" aria-label="読書ステータスで絞り込む">
+              <button type="button" class="status-filter-btn is-active" data-status="all" aria-pressed="true">すべて</button>
+              <button type="button" class="status-filter-btn status-filter-btn--want" data-status="want" aria-pressed="false">読みたい (0)</button>
+              <button type="button" class="status-filter-btn status-filter-btn--read" data-status="read" aria-pressed="false">読了 (0)</button>
+              <button type="button" class="status-filter-btn" data-status="unread" aria-pressed="false">未読</button>
+            </div>
+          </div>
+
+          <div class="view-mode-group" role="group" aria-label="表示形式の切り替え">
+            <button type="button" class="view-mode-btn is-active" data-view="shelf" aria-pressed="true">本棚ビュー</button>
+            <button type="button" class="view-mode-btn" data-view="list" aria-pressed="false">年表リスト</button>
           </div>
         </div>
 
-        <div class="view-mode-group" role="group" aria-label="表示形式の切り替え">
-          <button type="button" class="view-mode-btn is-active" data-view="shelf" aria-pressed="true">本棚ビュー</button>
-          <button type="button" class="view-mode-btn" data-view="list" aria-pressed="false">年表リスト</button>
-        </div>
-      </div>
+        <!-- 小ジャンル・ランダム一冊・効果音（PC時はここに検索欄を並べる） -->
+        <div class="control-row control-row--middle">
+          <div class="subgenre-wrap">
+            <label for="subgenre-select" class="visually-hidden">小ジャンルで絞り込む</label>
+            <select id="subgenre-select" class="subgenre-select">
+              <option value="all">すべての小ジャンル</option>
+            </select>
+          </div>
 
-      <!-- 3段目：小ジャンル・検索・ランダム一冊・効果音 -->
-      <div class="control-row control-row--middle">
-        <div class="subgenre-wrap">
-          <label for="subgenre-select" class="visually-hidden">小ジャンルで絞り込む</label>
-          <select id="subgenre-select" class="subgenre-select">
-            <option value="all">すべての小ジャンル</option>
-          </select>
-        </div>
+          <div id="desktop-search-slot" class="desktop-search-slot"></div>
 
-        <div class="search-box">
-          <span class="search-icon" aria-hidden="true"></span>
-          <label for="search-input" class="visually-hidden">作品名・原作者・共著者などで検索</label>
-          <input
-            type="search"
-            id="search-input"
-            class="search-input"
-            placeholder="タイトル・原作者・共著者・年代で検索…"
-            autocomplete="off"
-          >
-          <button type="button" id="search-clear" class="search-clear" aria-label="検索をクリア" hidden>×</button>
-        </div>
+          <div class="fun-actions">
+            <button type="button" id="random-book-btn" class="action-btn action-btn--random">
+              <span class="action-icon-dice" aria-hidden="true"></span>
+              <span id="random-book-label">ランダムで一冊引く</span>
+            </button>
 
-        <div class="fun-actions">
-          <button type="button" id="random-book-btn" class="action-btn action-btn--random">
-            <span class="action-icon-dice" aria-hidden="true"></span>
-            <span id="random-book-label">ランダムで一冊引く</span>
-          </button>
-
-          <button
-            type="button"
-            id="sound-toggle-btn"
-            class="action-btn action-btn--sound"
-            aria-pressed="false"
-            aria-label="効果音のオン・オフを切り替え"
-          >
-            <span class="action-icon-sound" aria-hidden="true"></span>
-            <span id="sound-toggle-label">音 OFF</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- 4段目：年代ジャンプナビ（または読みたい専用棚のまとめ表示切替） -->
-      <div class="control-row control-row--bottom">
-        <div id="want-layout-bar" class="want-layout-bar" hidden>
-          <span class="want-layout-caption">「読みたい」リストの並べ方：</span>
-          <div class="want-layout-toggle" role="group" aria-label="読みたい本の並べ方">
-            <button type="button" class="want-layout-btn is-active" data-want-layout="unified" aria-pressed="true">あなたの読みたい本棚にまとめる</button>
-            <button type="button" class="want-layout-btn" data-want-layout="by-era" aria-pressed="false">年代別の書架に分ける</button>
+            <button
+              type="button"
+              id="sound-toggle-btn"
+              class="action-btn action-btn--sound"
+              aria-pressed="false"
+              aria-label="効果音のオン・オフを切り替え"
+            >
+              <span class="action-icon-sound" aria-hidden="true"></span>
+              <span id="sound-toggle-label">音 OFF</span>
+            </button>
           </div>
         </div>
 
-        <nav id="era-jump-nav" class="era-jump-nav" aria-label="年代の書架へ移動">
-          <!-- script.js によって5年代書架へのショートカットを生成 -->
-        </nav>
+        <!-- スマホ時のみパネル内に表示する統計バー -->
+        <div class="control-row control-row--mobile-stats">
+          <p id="mobile-result-count" class="result-count"></p>
+          <div class="stat-badges" role="group" aria-label="読書統計からワンクリック絞り込み">
+            <button
+              type="button"
+              id="mobile-stat-read-btn"
+              class="stat-badge stat-badge--read"
+              data-stat-status="read"
+              aria-pressed="false"
+            >
+              読了：0冊
+            </button>
+            <button
+              type="button"
+              id="mobile-stat-want-btn"
+              class="stat-badge stat-badge--want"
+              data-stat-status="want"
+              aria-pressed="false"
+            >
+              読みたい：0冊
+            </button>
+          </div>
+        </div>
+
+        <!-- 年代ジャンプナビ（または読みたい専用棚のまとめ表示切替） -->
+        <div class="control-row control-row--bottom">
+          <div id="want-layout-bar" class="want-layout-bar" hidden>
+            <span class="want-layout-caption">「読みたい」リストの並べ方：</span>
+            <div class="want-layout-toggle" role="group" aria-label="読みたい本の並べ方">
+              <button type="button" class="want-layout-btn is-active" data-want-layout="unified" aria-pressed="true">あなたの読みたい本棚にまとめる</button>
+              <button type="button" class="want-layout-btn" data-want-layout="by-era" aria-pressed="false">年代別の書架に分ける</button>
+            </div>
+          </div>
+
+          <nav id="era-jump-nav" class="era-jump-nav" aria-label="年代の書架へ移動">
+            <!-- script.js によって5年代書架へのショートカットを生成 -->
+          </nav>
+        </div>
       </div>
     </section>
 
@@ -160,14 +247,39 @@
     <!-- フッター -->
     <footer class="site-footer">
       <p class="footer-hint">背表紙の赤い紐しおりは「読了」、浅葱色の付箋タグは「読みたい」の目印です。</p>
-      <p class="footer-note">見開き表示中は「←」「→」キーでページめくり、「Esc」キーで閉じることができます。読書記録はブラウザに自動保存されます。</p>
+      <p class="footer-note">読書記録やテーマはブラウザに自動保存されます。</p>
     </footer>
   </div>
 
-  <!-- 背表紙ホバー時のフローティング吹き出しタグ -->
+  <!-- スマホ用フローティング縦スクロール補助ナビ（トップへ戻る＋年代ミニメニュー） -->
+  <div id="mobile-fab-wrap" class="mobile-fab-wrap" aria-hidden="true">
+    <div id="fab-era-menu" class="fab-era-menu" role="menu" aria-label="年代へジャンプ" hidden></div>
+    <div class="mobile-fab-buttons">
+      <button
+        type="button"
+        id="fab-era-btn"
+        class="mobile-fab-btn mobile-fab-btn--era"
+        aria-expanded="false"
+        aria-controls="fab-era-menu"
+        aria-label="年代ジャンプメニューを開く"
+      >
+        年代
+      </button>
+      <button
+        type="button"
+        id="fab-top-btn"
+        class="mobile-fab-btn mobile-fab-btn--top"
+        aria-label="ページ上部へ戻る"
+      >
+        ↑
+      </button>
+    </div>
+  </div>
+
+  <!-- 背表紙ホバー時のフローティング吹き出しタグ（PCポインタ専用） -->
   <div id="spine-tooltip" class="spine-tooltip" role="tooltip" aria-hidden="true"></div>
 
-  <!-- 見開きブック型・作品詳細モーダル -->
+  <!-- 見開きブック型・作品詳細モーダル（スマホ時は縦1列ボトムシート＋固定アクションバー） -->
   <div
     id="book-modal"
     class="modal-overlay"
@@ -209,6 +321,9 @@
                   <p id="modal-credit-row" class="jacket-credit" hidden>
                     <span id="modal-credit"></span>
                   </p>
+                  <p id="modal-publisher-row" class="jacket-publisher" hidden>
+                    <span id="modal-publisher"></span>
+                  </p>
                   <p class="jacket-author">HARUKI MURAKAMI</p>
                 </div>
               </div>
@@ -216,11 +331,14 @@
           </div>
         </section>
 
-        <!-- 右ページ：生成り紙の解説・読書スタンプ・棚位置 -->
+        <!-- 右ページ：生成り紙の解説・読書スタンプ・棚位置・外部検索 -->
         <section class="spread-page spread-page--right" aria-label="作品解説と読書記録">
           <div class="page-sheet page-sheet--right">
             <header class="right-page-header">
-              <span id="modal-shelf-position" class="shelf-position-label"></span>
+              <div class="right-page-meta">
+                <span id="modal-shelf-position" class="shelf-position-label"></span>
+                <span id="modal-publisher-meta" class="publisher-meta-label" hidden></span>
+              </div>
               <span id="modal-counter" class="modal-counter" aria-live="polite"></span>
             </header>
 
@@ -252,7 +370,7 @@
               </div>
             </div>
 
-            <!-- ページめくりナビゲーション -->
+            <!-- PC用：見開き内ページめくりナビゲーション -->
             <nav class="spread-nav" aria-label="前後の本へページをめくる">
               <button type="button" id="modal-prev" class="spread-nav-btn spread-nav-btn--prev">
                 <span class="spread-nav-arrow" aria-hidden="true">◀</span>
@@ -270,9 +388,49 @@
                 <span class="spread-nav-arrow" aria-hidden="true">▶</span>
               </button>
             </nav>
+
+            <!-- 奥付風：外部購入・出版社公式・図書館検索リンク -->
+            <footer class="book-lookup-section" aria-label="この本を外部サイトで探す">
+              <span class="book-lookup-label">この本を探す</span>
+              <ul class="book-lookup-links">
+                <li>
+                  <a id="lookup-amazon" class="book-lookup-link" href="#" target="_blank" rel="noopener noreferrer">
+                    <span class="lookup-text">Amazonで探す</span><span class="lookup-arrow" aria-hidden="true">↗</span>
+                  </a>
+                </li>
+                <li>
+                  <a id="lookup-calil" class="book-lookup-link" href="#" target="_blank" rel="noopener noreferrer">
+                    <span class="lookup-text">カーリル（近くの図書館）</span><span class="lookup-arrow" aria-hidden="true">↗</span>
+                  </a>
+                </li>
+                <li id="lookup-publisher-item">
+                  <a id="lookup-publisher" class="book-lookup-link" href="#" target="_blank" rel="noopener noreferrer">
+                    <span id="lookup-publisher-text" class="lookup-text">出版社公式で探す</span><span class="lookup-arrow" aria-hidden="true">↗</span>
+                  </a>
+                </li>
+                <li>
+                  <a id="lookup-ndl" class="book-lookup-link" href="#" target="_blank" rel="noopener noreferrer">
+                    <span class="lookup-text">国立国会図書館サーチ</span><span class="lookup-arrow" aria-hidden="true">↗</span>
+                  </a>
+                </li>
+              </ul>
+            </footer>
           </div>
         </section>
       </div>
+
+      <!-- スマホ専用：モーダル最下部固定アクションバー（親指操作＋safe-area対応） -->
+      <nav class="mobile-modal-bar" aria-label="モバイル用本ページ操作">
+        <button type="button" id="mobile-modal-prev" class="mobile-bar-btn">
+          <span aria-hidden="true">◀</span> 前の本
+        </button>
+        <button type="button" id="mobile-modal-close" class="mobile-bar-btn mobile-bar-btn--close">
+          本棚へ戻す
+        </button>
+        <button type="button" id="mobile-modal-next" class="mobile-bar-btn">
+          次の本 <span aria-hidden="true">▶</span>
+        </button>
+      </nav>
     </div>
   </div>
 

@@ -9,6 +9,7 @@
     readingStatus: 'murakami_bookshelf_reading_status_v1',
     soundEnabled: 'murakami_bookshelf_sound_v1',
     wantLayout: 'murakami_bookshelf_want_layout_v1',
+    theme: 'murakami_bookshelf_theme_v1',
   };
 
   // 年代区分（5つの独立した木製書架）
@@ -19,6 +20,32 @@
     { id: '2010年代', label: '2010s', jpLabel: '2010年代' },
     { id: '2020年代', label: '2020s', jpLabel: '2020年代' },
   ];
+
+  // 出版社 → 公式ドメインの対応マップ
+  const PUBLISHER_DOMAINS = {
+    新潮社: 'shinchosha.co.jp',
+    講談社: 'kodansha.co.jp',
+    文藝春秋: 'bunshun.co.jp',
+    中央公論新社: 'chuko.co.jp',
+    中央公論社: 'chuko.co.jp',
+    平凡社: 'heibonsha.co.jp',
+    早川書房: 'hayakawa-online.co.jp',
+    河出書房新社: 'kawade.co.jp',
+    あすなろ書房: 'asunaroshobo.co.jp',
+    白水社: 'hakusuisha.co.jp',
+    朝日新聞出版: 'publications.asahi.com',
+    朝日新聞社: 'publications.asahi.com',
+    ポプラ社: 'poplar.co.jp',
+    'スイッチ・パブリッシング': 'switch-pub.co.jp',
+    マガジンハウス: 'magazineworld.jp',
+    光文社: 'kobunsha.com',
+    作品社: 'sakuhinsha.com',
+    'ハーパーコリンズ・ジャパン': 'harpercollins.co.jp',
+    実業之日本社: 'j-n.co.jp',
+    岩波書店: 'iwanami.co.jp',
+    文化出版局: 'books.bunka.ac.jp',
+    アルク: 'alc.co.jp',
+  };
 
   // ==================== DOM参照 ====================
   const bookshelfEl = document.getElementById('bookshelf');
@@ -33,16 +60,34 @@
   const wantLayoutButtons = Array.from(document.querySelectorAll('.want-layout-btn'));
   const statReadBtn = document.getElementById('stat-read-btn');
   const statWantBtn = document.getElementById('stat-want-btn');
+  const mobileStatReadBtn = document.getElementById('mobile-stat-read-btn');
+  const mobileStatWantBtn = document.getElementById('mobile-stat-want-btn');
   const subGenreSelectEl = document.getElementById('subgenre-select');
   const searchInputEl = document.getElementById('search-input');
+  const searchBoxEl = searchInputEl ? searchInputEl.closest('.search-box') : null;
+  const mobileUtilityRowEl = document.querySelector('.mobile-utility-row');
+  const desktopSearchSlotEl = document.getElementById('desktop-search-slot');
   const searchClearBtn = document.getElementById('search-clear');
   const resultCountEl = document.getElementById('result-count');
+  const mobileResultCountEl = document.getElementById('mobile-result-count');
   const eraJumpNavEl = document.getElementById('era-jump-nav');
   const resetFiltersBtn = document.getElementById('reset-filters-btn');
   const randomBookBtn = document.getElementById('random-book-btn');
   const randomBookLabelEl = document.getElementById('random-book-label');
   const soundToggleBtn = document.getElementById('sound-toggle-btn');
   const soundToggleLabelEl = document.getElementById('sound-toggle-label');
+  const themeToggleBtn = document.getElementById('theme-toggle-btn');
+  const themeToggleIconEl = document.getElementById('theme-toggle-icon');
+  const themeToggleLabelEl = document.getElementById('theme-toggle-label');
+  const mobileThemeBtn = document.getElementById('mobile-theme-btn');
+  const mobileThemeIconEl = document.getElementById('mobile-theme-icon');
+  const mobileDrawerToggleBtn = document.getElementById('mobile-drawer-toggle');
+  const mobileFilterBadgeEl = document.getElementById('mobile-filter-badge');
+  const controlDrawerEl = document.getElementById('control-drawer');
+  const mobileFabWrapEl = document.getElementById('mobile-fab-wrap');
+  const fabEraBtn = document.getElementById('fab-era-btn');
+  const fabEraMenuEl = document.getElementById('fab-era-menu');
+  const fabTopBtn = document.getElementById('fab-top-btn');
   const tooltipEl = document.getElementById('spine-tooltip');
 
   // 見開きモーダル要素
@@ -59,6 +104,9 @@
   const modalSubGenreEl = document.getElementById('modal-subgenre');
   const modalCreditRowEl = document.getElementById('modal-credit-row');
   const modalCreditEl = document.getElementById('modal-credit');
+  const modalPublisherRowEl = document.getElementById('modal-publisher-row');
+  const modalPublisherEl = document.getElementById('modal-publisher');
+  const modalPublisherMetaEl = document.getElementById('modal-publisher-meta');
   const modalShelfPositionEl = document.getElementById('modal-shelf-position');
   const modalCounterEl = document.getElementById('modal-counter');
   const modalDescEl = document.getElementById('modal-desc');
@@ -69,6 +117,15 @@
   const modalNextBtn = document.getElementById('modal-next');
   const modalPrevTitleEl = document.getElementById('modal-prev-title');
   const modalNextTitleEl = document.getElementById('modal-next-title');
+  const mobileModalPrevBtn = document.getElementById('mobile-modal-prev');
+  const mobileModalCloseBtn = document.getElementById('mobile-modal-close');
+  const mobileModalNextBtn = document.getElementById('mobile-modal-next');
+  const lookupAmazonEl = document.getElementById('lookup-amazon');
+  const lookupCalilEl = document.getElementById('lookup-calil');
+  const lookupPublisherItemEl = document.getElementById('lookup-publisher-item');
+  const lookupPublisherEl = document.getElementById('lookup-publisher');
+  const lookupPublisherTextEl = document.getElementById('lookup-publisher-text');
+  const lookupNdlEl = document.getElementById('lookup-ndl');
 
   // ==================== データ初期化 ====================
   window.MURAKAMI_BOOKS = window.MURAKAMI_BOOKS || [];
@@ -144,6 +201,22 @@
   function saveWantLayoutPreference(layout) {
     try {
       window.localStorage.setItem(STORAGE_KEYS.wantLayout, layout);
+    } catch (_err) {
+      // 無視
+    }
+  }
+
+  function loadThemePreference() {
+    try {
+      return window.localStorage.getItem(STORAGE_KEYS.theme) === 'night' ? 'night' : 'day';
+    } catch (_err) {
+      return 'day';
+    }
+  }
+
+  function saveThemePreference(theme) {
+    try {
+      window.localStorage.setItem(STORAGE_KEYS.theme, theme);
     } catch (_err) {
       // 無視
     }
@@ -308,11 +381,31 @@
       osc.stop(now + 0.065);
     }
 
+    function playLampSwitch() {
+      const audioCtx = ensureContext();
+      if (!audioCtx) return;
+
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(1150, now);
+      osc.frequency.exponentialRampToValueAtTime(340, now + 0.025);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(0.04, now + 0.002);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.028);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.03);
+    }
+
     return {
       playHover: playHover,
       playSlide: playSlide,
       playPageTurn: playPageTurn,
       playStamp: playStamp,
+      playLampSwitch: playLampSwitch,
     };
   })();
 
@@ -328,22 +421,120 @@
     modalBooks: [],
     readingStatus: loadReadingStatus(),
     soundEnabled: loadSoundPreference(),
+    theme: loadThemePreference(), // 'day' | 'night'
     currentModalIndex: -1,
     pulledBookId: null,
     needsRerenderOnClose: false,
     isBusy: false,
+    drawerOpen: false,
+    fabMenuOpen: false,
+    lockedScrollY: 0,
     lastRandomBookId: null,
     lastTriggerEl: null,
     lastMeasuredWidth: 0,
+    lastIsMobile: window.innerWidth <= 768,
     searchTimer: null,
     resizeTimer: null,
   };
 
   // ==================== ユーティリティ ====================
+  function isMobileViewport() {
+    return window.innerWidth <= 768;
+  }
+
+  function supportsFineHover() {
+    return Boolean(
+      window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches
+    );
+  }
+
   function prefersReducedMotion() {
     return Boolean(
       window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
     );
+  }
+
+  /**
+   * 検索ボックスを画面幅に応じて配置（PCは中段スロット、スマホは常時表示バー先頭）
+   */
+  function syncSearchBoxPlacement() {
+    if (!searchBoxEl || !mobileUtilityRowEl || !desktopSearchSlotEl) return;
+    if (isMobileViewport()) {
+      if (searchBoxEl.parentNode !== mobileUtilityRowEl) {
+        mobileUtilityRowEl.insertBefore(searchBoxEl, mobileUtilityRowEl.firstChild);
+      }
+    } else if (searchBoxEl.parentNode !== desktopSearchSlotEl) {
+      desktopSearchSlotEl.appendChild(searchBoxEl);
+    }
+  }
+
+  function setDrawerOpen(open) {
+    state.drawerOpen = Boolean(open);
+    if (controlDrawerEl) {
+      controlDrawerEl.classList.toggle('is-open', state.drawerOpen);
+    }
+    if (mobileDrawerToggleBtn) {
+      mobileDrawerToggleBtn.setAttribute('aria-expanded', String(state.drawerOpen));
+    }
+  }
+
+  function setFabMenuOpen(open) {
+    state.fabMenuOpen = Boolean(open);
+    if (fabEraMenuEl) {
+      fabEraMenuEl.hidden = !state.fabMenuOpen;
+    }
+    if (fabEraBtn) {
+      fabEraBtn.setAttribute('aria-expanded', String(state.fabMenuOpen));
+    }
+  }
+
+  function updateMobileFabVisibility() {
+    if (!mobileFabWrapEl) return;
+    const scrollY = window.scrollY || window.pageYOffset || 0;
+    const shouldShow = isMobileViewport() && scrollY > 260 && modalEl.hidden;
+    mobileFabWrapEl.classList.toggle('is-visible', shouldShow);
+    mobileFabWrapEl.setAttribute('aria-hidden', String(!shouldShow));
+    if (!shouldShow && state.fabMenuOpen) {
+      setFabMenuOpen(false);
+    }
+  }
+
+  /**
+   * 意図しないスムーズスクロールを絶対に発生させず、指定位置へ瞬間復元する
+   */
+  function restoreScrollInstant(targetY) {
+    const safeY = Math.max(0, Number(targetY) || 0);
+    const currentY = window.scrollY || window.pageYOffset || 0;
+    if (Math.abs(currentY - safeY) <= 1) return;
+
+    const rootStyle = document.documentElement.style;
+    const prevBehavior = rootStyle.scrollBehavior;
+    rootStyle.scrollBehavior = 'auto';
+
+    if (typeof window.scrollTo === 'function') {
+      try {
+        window.scrollTo({ top: safeY, left: 0, behavior: 'instant' });
+      } catch (_err) {
+        window.scrollTo(0, safeY);
+      }
+    }
+
+    window.requestAnimationFrame(function () {
+      rootStyle.scrollBehavior = prevBehavior || '';
+    });
+  }
+
+  function lockBodyScroll() {
+    state.lockedScrollY = window.scrollY || window.pageYOffset || 0;
+    document.documentElement.classList.add('modal-open');
+    document.body.classList.add('modal-open');
+  }
+
+  function unlockBodyScroll() {
+    const savedY = state.lockedScrollY;
+    document.documentElement.classList.remove('modal-open');
+    document.body.classList.remove('modal-open');
+    restoreScrollInstant(savedY);
   }
 
   function normalizeText(text) {
@@ -417,15 +608,25 @@
     return str;
   }
 
-  function resolveBookVisuals(book) {
+  function resolveBookVisuals(book, mobileMode) {
+    const isMobile = typeof mobileMode === 'boolean' ? mobileMode : isMobileViewport();
     const color = /^#[0-9a-fA-F]{6}$/.test(book.color || '') ? book.color : '#3b4d61';
     const lum = getHexLuminance(color);
     const isLight = lum > 0.36;
     const isRed = isReddishColor(color);
     const inkColor = isLight ? '#231811' : '#f5efe2';
     const accentColor = isLight ? '#7d5628' : '#d7b678';
-    const height = clamp(book.height, 175, 250, 210);
-    const width = clamp(book.width, 26, 62, 40);
+
+    const rawH = clamp(book.height, 175, 250, 210);
+    const rawW = clamp(book.width, 26, 62, 40);
+
+    // スマホ幅ではタップしやすい幅（36〜50px）と程よい高さ（155〜195px）に最適化
+    const height = isMobile
+      ? clamp(Math.round(158 + ((rawH - 180) / 55) * 36), 155, 195, 176)
+      : rawH;
+    const width = isMobile
+      ? clamp(Math.round(36 + ((rawW - 26) / 32) * 14), 36, 50, 41)
+      : rawW;
 
     const texturesByCategory = {
       小説: ['leather', 'cloth', 'paper'],
@@ -438,35 +639,35 @@
     const texPool = texturesByCategory[book.category] || ['cloth', 'linen', 'paper'];
     const texture = texPool[hash % texPool.length];
     const bandStyle =
-      book.category === '全作品' || width >= 50 ? 'framed' : bands[hash % bands.length];
+      book.category === '全作品' || rawW >= 50 ? 'framed' : bands[hash % bands.length];
 
     const title = String(book.title || '');
-    const isSlim = width <= 33;
+    const isSlim = width <= (isMobile ? 37 : 33);
     const isLatinShort = /^[A-Za-z0-9\s\-]+$/.test(title) && title.length <= 10;
-    const safeAvailH = Math.max(96, height * 0.92 - 48);
-    const availW = Math.max(18, width - (isSlim ? 4 : 8));
+    const safeAvailH = isMobile ? Math.max(82, height - 42) : Math.max(96, height * 0.92 - 48);
+    const availW = Math.max(20, width - (isSlim ? 4 : 8));
     const units = estimateVerticalUnits(title, isLatinShort);
 
-    let fontSize = 12.5;
-    let letterSpacing = '0.05em';
+    let fontSize = isMobile ? 11.5 : 12.5;
+    let letterSpacing = isMobile ? '0.03em' : '0.05em';
     let useWrap = false;
     let displayTitle = title;
     let isTruncated = false;
 
     if (isLatinShort) {
-      fontSize = isSlim ? 11.5 : 14;
-      letterSpacing = '0.12em';
-    } else if (units <= safeAvailH / (12.5 * 1.07)) {
-      fontSize = isSlim ? 11.5 : 13;
-      letterSpacing = '0.06em';
-    } else if (units <= safeAvailH / (10.5 * 1.05)) {
+      fontSize = isMobile ? 11.5 : isSlim ? 11.5 : 14;
+      letterSpacing = '0.1em';
+    } else if (units <= safeAvailH / ((isMobile ? 11.5 : 12.5) * 1.07)) {
+      fontSize = isMobile ? 11.5 : isSlim ? 11.5 : 13;
+      letterSpacing = isMobile ? '0.04em' : '0.06em';
+    } else if (units <= safeAvailH / (10.2 * 1.05)) {
       const fitted = Math.floor((safeAvailH / Math.max(units, 1) / 1.06) * 2) / 2;
-      fontSize = clamp(fitted, 10.5, isSlim ? 11.5 : 12.5, 11);
-      letterSpacing = '0.03em';
+      fontSize = clamp(fitted, 10, isMobile ? 11.5 : isSlim ? 11.5 : 12.5, 10.5);
+      letterSpacing = '0.02em';
     } else {
-      const multiFont = width >= 46 ? 10.5 : 10;
+      const multiFont = isMobile ? 9.8 : width >= 46 ? 10.5 : 10;
       const colPitch = multiFont * 1.22;
-      const maxCols = isSlim ? 1 : Math.min(3, Math.max(1, Math.floor(availW / colPitch)));
+      const maxCols = isSlim ? 1 : Math.min(isMobile ? 2 : 3, Math.max(1, Math.floor(availW / colPitch)));
       const unitsPerCol = Math.floor(safeAvailH / (multiFont * 1.04));
       const capacity = maxCols * unitsPerCol;
 
@@ -550,14 +751,30 @@
   function syncReadingCountsAndButtons() {
     const counts = getReadingCounts();
 
-    // 統計バッジの表示とアクティブ状態を更新
-    statReadBtn.textContent = '読了：' + counts.readCount + '冊';
-    statReadBtn.classList.toggle('is-active', state.status === 'read');
-    statReadBtn.setAttribute('aria-pressed', String(state.status === 'read'));
+    // 統計バッジの表示とアクティブ状態を更新（PC＆スマホ両方）
+    [statReadBtn, mobileStatReadBtn].forEach(function (btn) {
+      if (!btn) return;
+      btn.textContent = '読了：' + counts.readCount + '冊';
+      btn.classList.toggle('is-active', state.status === 'read');
+      btn.setAttribute('aria-pressed', String(state.status === 'read'));
+    });
 
-    statWantBtn.textContent = '読みたい：' + counts.wantCount + '冊';
-    statWantBtn.classList.toggle('is-active', state.status === 'want');
-    statWantBtn.setAttribute('aria-pressed', String(state.status === 'want'));
+    [statWantBtn, mobileStatWantBtn].forEach(function (btn) {
+      if (!btn) return;
+      btn.textContent = '読みたい：' + counts.wantCount + '冊';
+      btn.classList.toggle('is-active', state.status === 'want');
+      btn.setAttribute('aria-pressed', String(state.status === 'want'));
+    });
+
+    // スマホのフィルター開閉ボタンに適用中バッジを表示
+    if (mobileFilterBadgeEl) {
+      let activeDrawerFilters = 0;
+      if (state.status !== 'all') activeDrawerFilters += 1;
+      if (state.subGenre !== 'all') activeDrawerFilters += 1;
+      if (state.viewMode !== 'shelf') activeDrawerFilters += 1;
+      mobileFilterBadgeEl.textContent = String(activeDrawerFilters);
+      mobileFilterBadgeEl.hidden = activeDrawerFilters === 0;
+    }
 
     // 読書ステータスフィルターボタンの件数・アクティブ状態を更新
     statusFilterButtons.forEach(function (btn) {
@@ -597,6 +814,36 @@
     soundToggleBtn.classList.toggle('is-sound-on', state.soundEnabled);
     soundToggleBtn.setAttribute('aria-pressed', String(state.soundEnabled));
     soundToggleLabelEl.textContent = state.soundEnabled ? '音 ON' : '音 OFF';
+  }
+
+  function applyTheme(theme) {
+    const isNight = theme === 'night';
+    state.theme = isNight ? 'night' : 'day';
+
+    if (isNight) {
+      document.documentElement.setAttribute('data-theme', 'night');
+    } else {
+      document.documentElement.removeAttribute('data-theme');
+    }
+
+    if (themeToggleBtn) {
+      themeToggleBtn.setAttribute('aria-pressed', String(isNight));
+      themeToggleBtn.title = isNight
+        ? 'クリックして昼の書斎へ戻す'
+        : 'クリックして夜の書斎（ランプ照明）へ切り替え';
+    }
+    if (themeToggleIconEl) {
+      themeToggleIconEl.textContent = isNight ? '🕯' : '☀';
+    }
+    if (themeToggleLabelEl) {
+      themeToggleLabelEl.textContent = isNight ? '夜の書斎' : '昼の書斎';
+    }
+    if (mobileThemeBtn) {
+      mobileThemeBtn.setAttribute('aria-pressed', String(isNight));
+    }
+    if (mobileThemeIconEl) {
+      mobileThemeIconEl.textContent = isNight ? '🕯' : '☀';
+    }
   }
 
   function syncViewModeUI() {
@@ -664,7 +911,15 @@
       if (!normalizedQuery) return true;
 
       const haystack = normalizeText(
-        [book.title, book.credit, book.subGenre, book.category, book.year, book.desc].join(' ')
+        [
+          book.title,
+          book.credit,
+          book.publisher,
+          book.subGenre,
+          book.category,
+          book.year,
+          book.desc,
+        ].join(' ')
       );
       return haystack.indexOf(normalizedQuery) !== -1;
     });
@@ -672,24 +927,24 @@
 
   // ==================== 書架の動的段分割計算 ====================
   function getShelfMetrics() {
-    const isMobile = window.innerWidth <= 768;
-    const gap = isMobile ? 4 : 5;
-    const horizontalChrome = isMobile ? 10 * 2 + 8 * 2 + 6 : 16 * 2 + 14 * 2 + 6;
+    const isMobile = isMobileViewport();
+    const gap = isMobile ? 3 : 5;
+    const horizontalChrome = isMobile ? 8 * 2 + 6 * 2 + 4 : 16 * 2 + 14 * 2 + 6;
     const containerWidth =
       bookshelfEl.clientWidth ||
       timelineListEl.clientWidth ||
-      Math.min(window.innerWidth - (isMobile ? 22 : 44), 1155);
+      Math.min(window.innerWidth - (isMobile ? 21 : 44), 1155);
     const innerWidth = Math.max(180, containerWidth - horizontalChrome);
-    return { innerWidth: innerWidth, gap: gap };
+    return { innerWidth: innerWidth, gap: gap, isMobile: isMobile };
   }
 
-  function packBooksIntoRows(books, innerWidth, gap) {
+  function packBooksIntoRows(books, innerWidth, gap, isMobile) {
     const rows = [];
     let currentRow = [];
     let usedWidth = 0;
 
     books.forEach(function (book) {
-      const visuals = resolveBookVisuals(book);
+      const visuals = resolveBookVisuals(book, isMobile);
       const bookWidth = visuals.width;
       const nextWidth = currentRow.length === 0 ? bookWidth : usedWidth + gap + bookWidth;
 
@@ -797,12 +1052,15 @@
     btn.appendChild(titleWrap);
     btn.appendChild(yearEl);
 
+    // ホバー演出・吹き出しは精密ポインタ端末（マウス）のみに限定しスマホの1タップ開閉を保証
     btn.addEventListener('mouseenter', function () {
+      if (!supportsFineHover()) return;
       showTooltipForBook(btn, book);
       SoundFX.playHover();
     });
     btn.addEventListener('mouseleave', hideTooltip);
     btn.addEventListener('focus', function () {
+      if (!supportsFineHover()) return;
       showTooltipForBook(btn, book);
     });
     btn.addEventListener('blur', hideTooltip);
@@ -815,7 +1073,7 @@
   }
 
   function buildBookcaseElement(config, books, indexMap, metrics) {
-    const rows = packBooksIntoRows(books, metrics.innerWidth, metrics.gap);
+    const rows = packBooksIntoRows(books, metrics.innerWidth, metrics.gap, metrics.isMobile);
 
     const bookcase = document.createElement('section');
     bookcase.className = 'bookcase' + (config.extraClass ? ' ' + config.extraClass : '');
@@ -870,7 +1128,8 @@
       });
 
       const isLastRow = rowIndex === rows.length - 1;
-      if (isLastRow && row.remainingWidth >= 42) {
+      const bookendMinSpace = metrics.isMobile ? 48 : 42;
+      if (isLastRow && row.remainingWidth >= bookendMinSpace) {
         const bookend = document.createElement('span');
         bookend.className = 'shelf-bookend';
         bookend.setAttribute('aria-hidden', 'true');
@@ -1026,11 +1285,29 @@
     }
   }
 
-  // ==================== 年代ジャンプナビ＆空状態メッセージ ====================
+  // ==================== 年代ジャンプナビ＆モバイルFABミニメニュー ====================
+  function scrollToEra(eraId) {
+    const prefix = state.viewMode === 'list' ? 'timeline-' : 'bookcase-';
+    const target = document.getElementById(prefix + eraId);
+    if (target) {
+      target.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
+    }
+  }
+
   function renderEraJumpNav(eraCounts, hideNav) {
     eraJumpNavEl.innerHTML = '';
     eraJumpNavEl.hidden = hideNav;
-    if (hideNav) return;
+
+    if (fabEraMenuEl) {
+      fabEraMenuEl.innerHTML = '';
+    }
+    if (fabEraBtn) {
+      fabEraBtn.hidden = hideNav;
+    }
+    if (hideNav) {
+      setFabMenuOpen(false);
+      return;
+    }
 
     BOOKSHELF_ERAS.forEach(function (era) {
       const count = eraCounts.get(era.id) || 0;
@@ -1047,14 +1324,34 @@
       btn.appendChild(countSpan);
 
       btn.addEventListener('click', function () {
-        const prefix = state.viewMode === 'list' ? 'timeline-' : 'bookcase-';
-        const target = document.getElementById(prefix + era.id);
-        if (target) {
-          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
+        if (isMobileViewport()) setDrawerOpen(false);
+        scrollToEra(era.id);
       });
 
       eraJumpNavEl.appendChild(btn);
+
+      // スマホ用フローティングミニメニューにも同項目を追加
+      if (fabEraMenuEl) {
+        const fabItem = document.createElement('button');
+        fabItem.type = 'button';
+        fabItem.className = 'fab-era-item';
+        fabItem.setAttribute('role', 'menuitem');
+        fabItem.disabled = count === 0;
+
+        const nameSpan = document.createElement('span');
+        nameSpan.textContent = era.label;
+        const cntSpan = document.createElement('span');
+        cntSpan.className = 'era-jump-count';
+        cntSpan.textContent = count + '冊';
+
+        fabItem.appendChild(nameSpan);
+        fabItem.appendChild(cntSpan);
+        fabItem.addEventListener('click', function () {
+          setFabMenuOpen(false);
+          scrollToEra(era.id);
+        });
+        fabEraMenuEl.appendChild(fabItem);
+      }
     });
   }
 
@@ -1089,7 +1386,9 @@
     state.filteredBooks = getFilteredBooks();
     const totalCount = allBooks.length;
     const shownCount = state.filteredBooks.length;
-    resultCountEl.textContent = '表示中：' + shownCount + '冊 / 全' + totalCount + '冊';
+    const countLabel = '表示中：' + shownCount + '冊 / 全' + totalCount + '冊';
+    resultCountEl.textContent = countLabel;
+    if (mobileResultCountEl) mobileResultCountEl.textContent = countLabel;
     randomBookBtn.disabled = shownCount === 0;
 
     const eraMap = new Map();
@@ -1327,7 +1626,9 @@
     // 統計バッジ・フィルター件数表示を即座に更新
     syncReadingCountsAndButtons();
     const liveMatchingCount = getFilteredBooks().length;
-    resultCountEl.textContent = '表示中：' + liveMatchingCount + '冊 / 全' + allBooks.length + '冊';
+    const liveCountLabel = '表示中：' + liveMatchingCount + '冊 / 全' + allBooks.length + '冊';
+    resultCountEl.textContent = liveCountLabel;
+    if (mobileResultCountEl) mobileResultCountEl.textContent = liveCountLabel;
 
     // ステータス絞り込み中であれば、モーダルを閉じたタイミングで棚・段数を再計算
     if (state.status !== 'all') {
@@ -1335,6 +1636,55 @@
     }
 
     updateReadingStampUI(book);
+  }
+
+  /**
+   * 外部検索用にタイトルの補助表記を軽く整形
+   */
+  function cleanTitleForSearch(title) {
+    return String(title || '')
+      // シリーズ補助表記・上下巻・読み仮名ルビを取り除く
+      .replace(/[（(]\s*HARUKI MURAKAMI 9 STORIES\s*[）)]/gi, ' ')
+      .replace(/[（(]\s*[上下]\s*[）)]/g, ' ')
+      .replace(/[（(][ぁ-んー]+[）)]/g, '')
+      // 区切り記号や丸数字をスペースに整える
+      .replace(/[―／①②③④⑤⑥⑦⑧]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  /**
+   * 開いている本に合わせて外部購入・出版社公式・図書館検索リンクのURLを更新
+   */
+  function updateExternalLookupLinks(book) {
+    const cleanedTitle = cleanTitleForSearch(book.title);
+    const query = encodeURIComponent('村上春樹 ' + cleanedTitle);
+
+    if (lookupAmazonEl) {
+      lookupAmazonEl.href = 'https://www.amazon.co.jp/s?k=' + query + '&i=stripbooks';
+    }
+    if (lookupCalilEl) {
+      lookupCalilEl.href = 'https://calil.jp/search?q=' + query;
+    }
+
+    // 出版社公式サイト検索リンク（対応ドメインがある場合のみ表示）
+    const publisher = book.publisher ? String(book.publisher).trim() : '';
+    const officialDomain = publisher ? PUBLISHER_DOMAINS[publisher] : '';
+    if (lookupPublisherItemEl && lookupPublisherEl && lookupPublisherTextEl) {
+      if (officialDomain) {
+        const siteQuery = encodeURIComponent('site:' + officialDomain + ' 村上春樹 ' + cleanedTitle);
+        lookupPublisherEl.href = 'https://www.google.com/search?q=' + siteQuery;
+        lookupPublisherTextEl.textContent = publisher + '公式で探す';
+        lookupPublisherItemEl.hidden = false;
+      } else {
+        lookupPublisherEl.href = '#';
+        lookupPublisherItemEl.hidden = true;
+      }
+    }
+
+    if (lookupNdlEl) {
+      lookupNdlEl.href = 'https://ndlsearch.ndl.go.jp/search?keyword=' + query;
+    }
   }
 
   function populateModal(index) {
@@ -1365,6 +1715,16 @@
       modalCreditRowEl.hidden = true;
     }
 
+    const publisherText = book.publisher ? String(book.publisher).trim() : '';
+    if (modalPublisherRowEl && modalPublisherEl) {
+      modalPublisherEl.textContent = publisherText;
+      modalPublisherRowEl.hidden = !publisherText;
+    }
+    if (modalPublisherMetaEl) {
+      modalPublisherMetaEl.textContent = publisherText;
+      modalPublisherMetaEl.hidden = !publisherText;
+    }
+
     const eraInfo = eraMetaMap.get(book.id);
     if (eraInfo) {
       modalShelfPositionEl.textContent =
@@ -1377,11 +1737,13 @@
     modalCounterEl.textContent = index + 1 + ' / ' + total;
     modalDescEl.textContent = book.desc || '';
     updateReadingStampUI(book);
+    updateExternalLookupLinks(book);
 
     const prevBook = index > 0 ? state.modalBooks[index - 1] : null;
     const nextBook = index < total - 1 ? state.modalBooks[index + 1] : null;
 
     modalPrevBtn.disabled = !prevBook;
+    if (mobileModalPrevBtn) mobileModalPrevBtn.disabled = !prevBook;
     modalPrevTitleEl.textContent = prevBook ? prevBook.title : '最初の本です';
     modalPrevBtn.setAttribute(
       'aria-label',
@@ -1389,6 +1751,7 @@
     );
 
     modalNextBtn.disabled = !nextBook;
+    if (mobileModalNextBtn) mobileModalNextBtn.disabled = !nextBook;
     modalNextTitleEl.textContent = nextBook ? nextBook.title : '最後の本です';
     modalNextBtn.setAttribute(
       'aria-label',
@@ -1405,14 +1768,16 @@
   function openModal(index) {
     state.modalBooks = state.filteredBooks.slice();
     state.needsRerenderOnClose = false;
+    setFabMenuOpen(false);
     populateModal(index);
+    lockBodyScroll();
     modalEl.hidden = false;
     modalEl.setAttribute('aria-hidden', 'false');
-    document.body.classList.add('modal-open');
+    updateMobileFabVisibility();
 
     window.requestAnimationFrame(function () {
       modalEl.classList.add('is-visible');
-      modalCloseBtn.focus();
+      modalCloseBtn.focus({ preventScroll: true });
     });
   }
 
@@ -1420,11 +1785,13 @@
     if (modalEl.hidden) return;
     modalEl.classList.remove('is-visible');
     modalEl.setAttribute('aria-hidden', 'true');
-    document.body.classList.remove('modal-open');
 
+    const savedY = state.lockedScrollY;
     const returningBookId = state.pulledBookId;
     const shouldRerender = state.needsRerenderOnClose;
     const delay = prefersReducedMotion() ? 0 : 220;
+
+    unlockBodyScroll();
 
     window.setTimeout(function () {
       modalEl.hidden = true;
@@ -1432,10 +1799,12 @@
       state.modalBooks = [];
       state.pulledBookId = null;
       state.needsRerenderOnClose = false;
+      updateMobileFabVisibility();
 
       if (shouldRerender) {
-        // ステータス変更により絞り込み対象が変動したため、棚・段数・リストを再計算
+        // ステータス絞り込み中のステータス変更時のみ棚・段数・リストを再計算し、位置を瞬間復元
         renderCurrentView();
+        restoreScrollInstant(savedY);
         SoundFX.playSlide(true);
         const stillThere =
           state.viewMode === 'shelf'
@@ -1465,6 +1834,8 @@
       } else if (state.lastTriggerEl && document.body.contains(state.lastTriggerEl)) {
         state.lastTriggerEl.focus({ preventScroll: true });
       }
+
+      restoreScrollInstant(savedY);
     }, delay);
   }
 
@@ -1494,6 +1865,9 @@
   // ==================== ランダムで一冊引く（現在の絞り込み結果を対象） ====================
   function pickRandomBook() {
     if (state.isBusy || state.filteredBooks.length === 0) return;
+    if (isMobileViewport() && state.drawerOpen) {
+      setDrawerOpen(false);
+    }
 
     const total = state.filteredBooks.length;
     let chosenIndex = Math.floor(Math.random() * total);
@@ -1608,13 +1982,21 @@
     });
   });
 
-  // 統計バッジからのワンクリックトグル（再クリックで「すべて」に戻る）
-  [statReadBtn, statWantBtn].forEach(function (btn) {
+  // 統計バッジからのワンクリックトグル（PC＆スマホ共通・再クリックで「すべて」に戻る）
+  [statReadBtn, statWantBtn, mobileStatReadBtn, mobileStatWantBtn].forEach(function (btn) {
+    if (!btn) return;
     btn.addEventListener('click', function () {
       const target = btn.dataset.statStatus;
       setStatusFilter(state.status === target ? 'all' : target);
     });
   });
+
+  // モバイル用フィルターパネル開閉ボタン
+  if (mobileDrawerToggleBtn) {
+    mobileDrawerToggleBtn.addEventListener('click', function () {
+      setDrawerOpen(!state.drawerOpen);
+    });
+  }
 
   // 表示モード切替（本棚ビュー／年表リスト）
   viewModeButtons.forEach(function (btn) {
@@ -1667,18 +2049,123 @@
     if (state.soundEnabled) SoundFX.playHover();
   });
 
-  // モーダル操作
+  // テーマ切替（PCヘッダー＆スマホ常時バー共通）
+  [themeToggleBtn, mobileThemeBtn].forEach(function (btn) {
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      const nextTheme = state.theme === 'night' ? 'day' : 'night';
+      saveThemePreference(nextTheme);
+      applyTheme(nextTheme);
+      SoundFX.playLampSwitch();
+    });
+  });
+
+  // モーダル操作（PC＆スマホ固定アクションバー共通）
   modalCloseBtn.addEventListener('click', closeModal);
+  if (mobileModalCloseBtn) mobileModalCloseBtn.addEventListener('click', closeModal);
   modalEl.addEventListener('click', function (event) {
     if (event.target && event.target.dataset && event.target.dataset.closeModal === 'true') {
       closeModal();
     }
   });
+
+  // モーダル暗い背景上でのタッチスクロール伝播を防止（モーダル内部の縦スクロールは妨げない）
+  modalEl.addEventListener(
+    'touchmove',
+    function (event) {
+      if (modalEl.hidden) return;
+      const target = event.target;
+      const scrollable =
+        target && typeof target.closest === 'function'
+          ? target.closest('.open-book-spread, .spread-page')
+          : null;
+      const canScrollInside = scrollable && scrollable.scrollHeight > scrollable.clientHeight + 1;
+      if (!canScrollInside) {
+        event.preventDefault();
+      }
+    },
+    { passive: false }
+  );
   modalPrevBtn.addEventListener('click', function () {
     navigateModal(-1);
   });
   modalNextBtn.addEventListener('click', function () {
     navigateModal(1);
+  });
+  if (mobileModalPrevBtn) {
+    mobileModalPrevBtn.addEventListener('click', function () {
+      navigateModal(-1);
+    });
+  }
+  if (mobileModalNextBtn) {
+    mobileModalNextBtn.addEventListener('click', function () {
+      navigateModal(1);
+    });
+  }
+
+  // モーダル内の左右スワイプでページめくり（横移動50px以上かつ縦スクロールより横が大きい場合）
+  (function bindModalSwipe() {
+    if (!openBookShellEl) return;
+    let touchStartX = 0;
+    let touchStartY = 0;
+    let tracking = false;
+
+    openBookShellEl.addEventListener(
+      'touchstart',
+      function (event) {
+        if (modalEl.hidden || !event.touches || event.touches.length !== 1) return;
+        touchStartX = event.touches[0].clientX;
+        touchStartY = event.touches[0].clientY;
+        tracking = true;
+      },
+      { passive: true }
+    );
+
+    openBookShellEl.addEventListener(
+      'touchend',
+      function (event) {
+        if (!tracking || modalEl.hidden || !event.changedTouches || event.changedTouches.length !== 1) {
+          tracking = false;
+          return;
+        }
+        tracking = false;
+        const dx = event.changedTouches[0].clientX - touchStartX;
+        const dy = event.changedTouches[0].clientY - touchStartY;
+        if (Math.abs(dx) >= 50 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+          if (dx < 0) {
+            navigateModal(1); // 左スワイプ：次の本
+          } else {
+            navigateModal(-1); // 右スワイプ：前の本
+          }
+        }
+      },
+      { passive: true }
+    );
+  })();
+
+  // モバイル用フローティング縦スクロール補助ナビ
+  if (fabTopBtn) {
+    fabTopBtn.addEventListener('click', function () {
+      setFabMenuOpen(false);
+      window.scrollTo({
+        top: 0,
+        behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+      });
+    });
+  }
+
+  if (fabEraBtn) {
+    fabEraBtn.addEventListener('click', function (event) {
+      event.stopPropagation();
+      setFabMenuOpen(!state.fabMenuOpen);
+    });
+  }
+
+  document.addEventListener('click', function (event) {
+    if (!state.fabMenuOpen || !mobileFabWrapEl) return;
+    if (!mobileFabWrapEl.contains(event.target)) {
+      setFabMenuOpen(false);
+    }
   });
   stampReadBtn.addEventListener('click', function () {
     toggleReadingStatus('read');
@@ -1702,23 +2189,41 @@
     }
   });
 
-  // リサイズ時（デバウンス150ms）に本棚の段数を再計算
+  // リサイズ時（デバウンス150ms）に検索枠配置・本棚の段数を再計算
   window.addEventListener('resize', function () {
     hideTooltip();
-    if (state.viewMode !== 'shelf') return;
+    syncSearchBoxPlacement();
+    updateMobileFabVisibility();
+
     window.clearTimeout(state.resizeTimer);
     state.resizeTimer = window.setTimeout(function () {
+      const nowMobile = isMobileViewport();
+      const crossedBreakpoint = nowMobile !== state.lastIsMobile;
+      state.lastIsMobile = nowMobile;
+      if (!nowMobile && state.drawerOpen) setDrawerOpen(false);
+      if (state.viewMode !== 'shelf') return;
+
       const nextWidth = getShelfMetrics().innerWidth;
-      if (Math.abs(nextWidth - state.lastMeasuredWidth) >= 4) {
+      if (crossedBreakpoint || Math.abs(nextWidth - state.lastMeasuredWidth) >= 4) {
         renderCurrentView();
       }
     }, 150);
   });
 
-  window.addEventListener('scroll', hideTooltip, { passive: true });
+  window.addEventListener(
+    'scroll',
+    function () {
+      hideTooltip();
+      updateMobileFabVisibility();
+    },
+    { passive: true }
+  );
 
   // ==================== 初期描画 ====================
+  syncSearchBoxPlacement();
+  applyTheme(state.theme);
   syncSoundToggleUI();
   updateSubGenreOptions();
   renderCurrentView();
+  updateMobileFabVisibility();
 })();
