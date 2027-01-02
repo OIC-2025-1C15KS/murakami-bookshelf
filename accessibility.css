@@ -936,6 +936,19 @@
     white-space: nowrap;
   }
 
+  [data-font-scale="large"] .modal-close,
+  [data-font-scale="xlarge"] .modal-close {
+    width: 44px;
+    height: 44px;
+    top: 14px;
+    right: 14px;
+  }
+
+  [data-font-scale="large"] .page-sheet--left,
+  [data-font-scale="xlarge"] .page-sheet--left {
+    padding-top: 4.25rem;
+  }
+
   [data-font-scale="xlarge"] .jacket-title {
     font-size: 1.54rem;
   }

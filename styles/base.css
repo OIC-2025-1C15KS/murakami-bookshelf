@@ -1,0 +1,504 @@
+/* =========================================================
+   村上春樹 全著作年表 — 土台・テーマ変数・共通設計 (styles/base.css)
+   外部画像不使用・純CSSによる書斎の空間・昼夜テーマトークン定義
+   ========================================================= */
+
+/* =========================================================
+   1. テーマ変数定義（:root 昼の書斎 ／ [data-theme="night"] 夜の書斎）
+   ========================================================= */
+:root {
+  /* 既存互換トークン（他CSS・JSから参照されるため名称・値を維持） */
+  --paper-bg: #efe7d8;
+  --paper-light: #f8f2e5;
+  --paper-page: #f7f1e3;
+  --paper-deep: #e3d6be;
+  --ink-primary: #251a13;
+  --ink-secondary: #534033;
+  --ink-muted: #7a6554;
+  --wood-darkest: #1a0e08;
+  --wood-dark: #2a170d;
+  --wood-mid: #432717;
+  --wood-warm: #5b3722;
+  --wood-highlight: #784d31;
+  --brass: #b78d4b;
+  --brass-light: #d9b87c;
+  --brass-dark: #84602b;
+  --cabinet-back-top: #180f0a;
+  --cabinet-back-bottom: #25170f;
+  --shelf-gap: 5px;
+  --font-serif: "Shippori Mincho", "Yu Mincho", "YuMincho", "Hiragino Mincho ProN", "BIZ UDPMincho", "MS PMincho", Georgia, serif;
+  --font-display: "Cormorant Garamond", "Shippori Mincho", Georgia, serif;
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* テキスト・アクセント */
+  --ink-bright: var(--ink-primary);
+  --ink-accent: var(--brass-dark);
+  --toggle-dot: #a56422;
+
+  /* サーフェス・背景 */
+  --surface-bar: linear-gradient(180deg, rgba(249, 244, 234, 0.95), rgba(238, 228, 210, 0.93));
+  --surface-bar-solid: rgba(250, 244, 234, 0.98);
+  --surface-pill: linear-gradient(180deg, rgba(251, 246, 236, 0.95), rgba(239, 229, 210, 0.93));
+  --surface-btn: rgba(255, 251, 243, 0.8);
+  --surface-btn-strong: rgba(255, 251, 243, 0.9);
+  --surface-btn-muted: rgba(246, 239, 226, 0.78);
+  --surface-btn-hover: #fffcf5;
+  --surface-input: rgba(255, 252, 246, 0.94);
+  --surface-well: rgba(95, 70, 45, 0.12);
+  --surface-card: rgba(255, 252, 245, 0.68);
+  --surface-highlight: rgba(183, 141, 75, 0.15);
+  --tooltip-bg: linear-gradient(180deg, #fbf5e8, #efe3cc);
+  --tooltip-arrow: #efe3cc;
+
+  /* 枠線・区切り線 */
+  --border-subtle: rgba(133, 97, 44, 0.16);
+  --border-soft: rgba(133, 97, 44, 0.27);
+  --border-med: rgba(133, 97, 44, 0.35);
+  --border-strong: rgba(133, 97, 44, 0.5);
+  --border-hover: var(--brass-dark);
+
+  /* 選択・アクティブ＆状態カラー（読みたい／読了／環境音／フィードバック） */
+  --active-color: #f9f2e4;
+  --active-bg: linear-gradient(180deg, #4b2d1b, #311c10);
+  --active-border: #2c180e;
+  --active-shadow: 0 2px 6px rgba(34, 18, 9, 0.26);
+
+  --accent-soft-color: #3a200e;
+  --accent-soft-bg: linear-gradient(180deg, #f8eed9, #ebdab9);
+  --accent-soft-border: rgba(154, 108, 42, 0.78);
+
+  --want-color: #1f5568;
+  --want-bg: rgba(51, 118, 140, 0.1);
+  --want-bg-hover: rgba(51, 118, 140, 0.18);
+  --want-border: rgba(51, 118, 140, 0.36);
+  --want-btn-bg: rgba(255, 253, 248, 0.82);
+  --want-active-bg: linear-gradient(180deg, #33768c, #215263);
+  --want-active-border: #193e4b;
+
+  --read-color: #841f29;
+  --read-bg: rgba(148, 34, 44, 0.1);
+  --read-bg-hover: rgba(148, 34, 44, 0.16);
+  --read-border: rgba(148, 34, 44, 0.34);
+  --read-active-bg: linear-gradient(180deg, #8e242e, #66171f);
+  --read-active-border: #4f1118;
+
+  --ambient-play-bg: linear-gradient(180deg, #3c5446, #25382e);
+  --ambient-play-border: #21372b;
+  --ambient-play-shadow: 0 2px 10px rgba(42, 74, 58, 0.34);
+
+  --ok-color: #1f4d36;
+  --ok-bg: rgba(38, 108, 72, 0.12);
+  --ok-border: rgba(38, 108, 72, 0.34);
+
+  --mute-color: #773629;
+  --mute-bg: rgba(255, 250, 244, 0.9);
+  --mute-border: rgba(138, 72, 58, 0.42);
+  --mute-hover-color: #5b2218;
+  --mute-hover-bg: rgba(138, 58, 44, 0.12);
+  --mute-hover-border: rgba(138, 58, 44, 0.7);
+
+  /* 影・オーバーレイ */
+  --shadow-sm: 0 1px 4px rgba(34, 18, 9, 0.16);
+  --shadow-bar: 0 5px 18px rgba(42, 24, 12, 0.09), inset 0 1px 0 rgba(255, 252, 245, 0.88);
+  --shadow-float: 0 10px 26px rgba(24, 13, 5, 0.28), inset 0 1px 0 rgba(255, 253, 248, 0.85);
+  --shadow-modal: 0 32px 72px rgba(8, 4, 1, 0.68), 0 8px 20px rgba(8, 4, 1, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 -2px 4px rgba(0, 0, 0, 0.45);
+  --backdrop-bg: rgba(16, 9, 4, 0.74);
+  --backdrop-mobile: rgba(12, 9, 6, 0.78);
+
+  /* 見開きブック紙面（昼夜とも温かみのある紙色＋濃インクを維持） */
+  --sheet-bg: var(--paper-page);
+  --sheet-edge-a: #e7dcc7;
+  --sheet-edge-b: #c9bca4;
+  --sheet-ink: var(--ink-primary);
+  --sheet-ink-sub: var(--ink-secondary);
+  --sheet-ink-muted: var(--ink-muted);
+  --sheet-accent: var(--brass-dark);
+  --sheet-border: rgba(133, 97, 44, 0.26);
+  --sheet-border-strong: rgba(133, 97, 44, 0.34);
+  --sheet-panel-bg: rgba(227, 214, 190, 0.42);
+  --sheet-ctrl-bg: rgba(255, 252, 245, 0.76);
+  --sheet-ctrl-hover: #fffcf5;
+  --sheet-mob-bar-bg: #efe6d4;
+  --sheet-read: #9e2228;
+  --sheet-want: #214666;
+}
+
+/* 夜の書斎（ランプ照明）テーマの変数オーバーライド */
+[data-theme="night"] {
+  --paper-bg: #15110e;
+  --paper-light: #221b16;
+  --paper-page: #e9decb;
+  --paper-deep: #2c221b;
+  --ink-primary: #efe4d1;
+  --ink-secondary: #cbb99e;
+  --ink-muted: #9b8870;
+  --wood-darkest: #0c0704;
+  --wood-dark: #190f09;
+  --wood-mid: #2b1a10;
+  --wood-warm: #3b2416;
+  --wood-highlight: #52331f;
+  --brass: #c39a56;
+  --brass-light: #e2c182;
+  --brass-dark: #a67e3e;
+  --cabinet-back-top: #100a06;
+  --cabinet-back-bottom: #19100a;
+
+  --ink-bright: #faf0de;
+  --ink-accent: #d6b170;
+  --toggle-dot: #f0ca78;
+
+  --surface-bar: linear-gradient(180deg, rgba(35, 26, 20, 0.95), rgba(25, 19, 14, 0.95));
+  --surface-bar-solid: rgba(28, 22, 17, 0.98);
+  --surface-pill: linear-gradient(180deg, rgba(44, 32, 23, 0.96), rgba(28, 20, 14, 0.96));
+  --surface-btn: rgba(46, 35, 26, 0.8);
+  --surface-btn-strong: rgba(45, 34, 25, 0.9);
+  --surface-btn-muted: rgba(34, 26, 20, 0.84);
+  --surface-btn-hover: rgba(66, 49, 35, 0.94);
+  --surface-input: rgba(22, 16, 12, 0.92);
+  --surface-well: rgba(14, 10, 7, 0.65);
+  --surface-card: rgba(18, 13, 9, 0.52);
+  --surface-highlight: rgba(214, 177, 112, 0.16);
+  --tooltip-bg: linear-gradient(180deg, #2d2219, #1f1711);
+  --tooltip-arrow: #1f1711;
+
+  --border-subtle: rgba(214, 177, 112, 0.15);
+  --border-soft: rgba(214, 177, 112, 0.26);
+  --border-med: rgba(214, 177, 112, 0.35);
+  --border-strong: rgba(226, 193, 130, 0.48);
+  --border-hover: #e6c688;
+
+  --active-color: #1f140b;
+  --active-bg: linear-gradient(180deg, #dfc084, #ba914e);
+  --active-border: #e8cd96;
+  --active-shadow: 0 2px 10px rgba(255, 202, 118, 0.26);
+
+  --accent-soft-color: #fff4dd;
+  --accent-soft-bg: linear-gradient(180deg, #5e4324, #412d16);
+  --accent-soft-border: rgba(232, 198, 132, 0.8);
+
+  --want-color: #9ed7e8;
+  --want-bg: rgba(58, 134, 158, 0.22);
+  --want-bg-hover: rgba(58, 134, 158, 0.34);
+  --want-border: rgba(114, 190, 212, 0.44);
+  --want-btn-bg: rgba(24, 38, 44, 0.82);
+  --want-active-bg: linear-gradient(180deg, #3c8299, #275c6e);
+  --want-active-border: #6ab5cc;
+
+  --read-color: #f0b2b8;
+  --read-bg: rgba(168, 46, 58, 0.23);
+  --read-bg-hover: rgba(168, 46, 58, 0.34);
+  --read-border: rgba(214, 98, 110, 0.46);
+  --read-active-bg: linear-gradient(180deg, #9a2b36, #6e1c24);
+  --read-active-border: #c95965;
+
+  --ambient-play-bg: linear-gradient(180deg, #3b6350, #233f32);
+  --ambient-play-border: rgba(154, 208, 178, 0.58);
+  --ambient-play-shadow: 0 0 14px rgba(102, 176, 138, 0.28);
+
+  --ok-color: #a9e4c3;
+  --ok-bg: rgba(46, 134, 88, 0.22);
+  --ok-border: rgba(110, 198, 148, 0.44);
+
+  --mute-color: #eab0a5;
+  --mute-bg: rgba(54, 34, 28, 0.9);
+  --mute-border: rgba(216, 132, 118, 0.42);
+  --mute-hover-color: #ffdcd5;
+  --mute-hover-bg: rgba(84, 46, 38, 0.96);
+  --mute-hover-border: rgba(232, 152, 138, 0.68);
+
+  --shadow-sm: 0 1px 4px rgba(0, 0, 0, 0.45);
+  --shadow-bar: 0 12px 30px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 220, 160, 0.12);
+  --shadow-float: 0 14px 36px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 224, 168, 0.14);
+  --shadow-modal: 0 36px 80px rgba(0, 0, 0, 0.86), 0 0 42px rgba(255, 196, 108, 0.12), inset 0 1px 0 rgba(255, 224, 168, 0.24);
+  --backdrop-bg: rgba(6, 4, 2, 0.84);
+  --backdrop-mobile: rgba(6, 4, 2, 0.84);
+
+  --sheet-bg: #e6dac4;
+  --sheet-edge-a: #d6c7ae;
+  --sheet-edge-b: #b5a489;
+  --sheet-ink: #241911;
+  --sheet-ink-sub: #4c3929;
+  --sheet-ink-muted: #63503e;
+  --sheet-accent: #7c5824;
+  --sheet-border: rgba(124, 88, 36, 0.3);
+  --sheet-border-strong: rgba(124, 88, 36, 0.36);
+  --sheet-panel-bg: rgba(196, 179, 150, 0.34);
+  --sheet-ctrl-bg: rgba(246, 238, 223, 0.76);
+  --sheet-ctrl-hover: #f3e9d6;
+  --sheet-mob-bar-bg: #dfd2bc;
+  --sheet-read: #8f1d24;
+  --sheet-want: #1c4463;
+}
+
+/* =========================================================
+   2. リセット・基本レイアウト・空間ライティング
+   ========================================================= */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  scrollbar-gutter: stable;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--font-serif);
+  color: var(--ink-primary);
+  background-color: var(--paper-bg);
+  background-image:
+    radial-gradient(ellipse at 50% 0%, rgba(235, 196, 130, 0.24) 0%, transparent 56%),
+    radial-gradient(ellipse at 50% 100%, rgba(62, 38, 20, 0.14) 0%, transparent 62%),
+    repeating-linear-gradient(0deg, rgba(95, 70, 45, 0.018) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(90deg, rgba(95, 70, 45, 0.015) 0 1px, transparent 1px 5px);
+  line-height: 1.75;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.6s ease, color 0.6s ease;
+}
+
+[data-theme="night"] body {
+  background-color: #14100d;
+  background-image:
+    radial-gradient(ellipse 75% 50% at 50% 0%, rgba(255, 200, 122, 0.13) 0%, transparent 64%),
+    radial-gradient(ellipse at 50% 100%, rgba(5, 3, 1, 0.72) 0%, transparent 68%),
+    repeating-linear-gradient(0deg, rgba(255, 224, 178, 0.012) 0 1px, transparent 1px 5px),
+    linear-gradient(180deg, #1b1511 0%, #14100d 55%, #110d0b 100%);
+}
+
+html.modal-open,
+body.modal-open {
+  overflow: hidden;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.study-ambient,
+.night-lighting-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  transition: opacity 0.6s ease;
+}
+
+.study-ambient {
+  z-index: 0;
+  background:
+    radial-gradient(circle at 18% 8%, rgba(226, 179, 102, 0.14), transparent 36%),
+    radial-gradient(circle at 84% 12%, rgba(182, 126, 66, 0.1), transparent 38%);
+}
+
+/* 夜の書斎専用：固定照明オーバーレイ（昼は透明・操作非干渉） */
+.night-lighting-overlay {
+  z-index: 40;
+  opacity: 0;
+  background:
+    radial-gradient(ellipse 64% 58% at 50% -6%, rgba(255, 212, 142, 0.18) 0%, rgba(255, 196, 114, 0.085) 42%, transparent 74%),
+    radial-gradient(ellipse 94% 68% at 50% 14%, rgba(255, 194, 110, 0.06) 0%, transparent 66%),
+    radial-gradient(ellipse 84% 78% at 50% 34%, transparent 44%, rgba(7, 4, 2, 0.62) 100%);
+}
+
+[data-theme="night"] .study-ambient {
+  opacity: 0;
+}
+
+[data-theme="night"] .night-lighting-overlay {
+  opacity: 1;
+}
+
+.page-wrapper {
+  position: relative;
+  z-index: 1;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2.2rem 1.4rem 3.8rem;
+  overflow-x: clip;
+}
+
+/* =========================================================
+   3. フッター＆モバイル補助ナビ（デスクトップ時は非表示）
+   ========================================================= */
+.site-footer {
+  margin-top: 2.4rem;
+  text-align: center;
+  color: var(--ink-muted);
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+}
+
+.site-footer p {
+  margin: 0.25rem 0;
+}
+
+.footer-note {
+  font-size: 0.76rem;
+  opacity: 0.86;
+}
+
+.mobile-fab-wrap {
+  display: none;
+}
+
+.mobile-fab-btn,
+.fab-era-item {
+  appearance: none;
+  font-family: var(--font-serif);
+  cursor: pointer;
+}
+
+.fab-era-menu[hidden] {
+  display: none;
+}
+
+/* =========================================================
+   4. 共通レスポンシブ・モーション軽減・バックグラウンド休止・PWAセーフエリア
+   ========================================================= */
+@media (max-width: 768px) {
+  :root {
+    --shelf-gap: 3px;
+  }
+
+  .page-wrapper {
+    padding: 0.72rem 0.65rem calc(4.4rem + env(safe-area-inset-bottom));
+  }
+
+  /* モバイル用フローティング補助ナビ */
+  .mobile-fab-wrap {
+    position: fixed;
+    right: 12px;
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    z-index: 45;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.5rem;
+    opacity: 0;
+    transform: translateY(14px);
+    pointer-events: none;
+    transition: opacity 0.24s ease, transform 0.24s var(--ease-smooth);
+  }
+
+  .mobile-fab-wrap.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+
+  body.modal-open .mobile-fab-wrap {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .mobile-fab-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .mobile-fab-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid rgba(217, 184, 124, 0.58);
+    background: linear-gradient(180deg, rgba(66, 39, 23, 0.94), rgba(38, 21, 11, 0.96));
+    color: var(--brass-light);
+    font-size: 0.72rem;
+    font-weight: 600;
+    display: grid;
+    place-items: center;
+    box-shadow: 0 6px 16px rgba(18, 9, 4, 0.42);
+  }
+
+  [data-theme="night"] .mobile-fab-btn {
+    background: linear-gradient(180deg, rgba(44, 29, 19, 0.95), rgba(24, 14, 9, 0.97));
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.72), 0 0 12px rgba(255, 196, 110, 0.16);
+  }
+
+  .mobile-fab-btn--top {
+    font-size: 1.05rem;
+  }
+
+  .fab-era-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 0.28rem;
+    padding: 0.45rem;
+    border-radius: 8px;
+    background: var(--surface-bar-solid);
+    border: 1px solid var(--border-strong);
+    box-shadow: var(--shadow-float);
+    min-width: 146px;
+  }
+
+  .fab-era-item {
+    width: 100%;
+    text-align: left;
+    font-size: 0.78rem;
+    color: var(--ink-primary);
+    background: transparent;
+    border: none;
+    border-radius: 5px;
+    padding: 0.42rem 0.6rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .fab-era-item:active {
+    background: rgba(183, 141, 75, 0.22);
+  }
+
+  .fab-era-item:disabled {
+    opacity: 0.35;
+  }
+}
+
+/* モーション軽減設定への配慮 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* タブ非表示時および画面外の装飾要素はアニメーションを自動一時停止 */
+html.is-page-hidden *,
+html.is-page-hidden *::before,
+html.is-page-hidden *::after,
+.is-offscreen-paused,
+.is-offscreen-paused *,
+.is-offscreen-paused::before,
+.is-offscreen-paused::after {
+  animation-play-state: paused !important;
+}
+
+/* PWA スタンドアロン表示時の土台セーフエリア調整 */
+@media (display-mode: standalone) {
+  .page-wrapper {
+    padding: calc(2.2rem + env(safe-area-inset-top)) max(1.4rem, env(safe-area-inset-right)) calc(3.8rem + env(safe-area-inset-bottom)) max(1.4rem, env(safe-area-inset-left));
+  }
+}
+
+@media (display-mode: standalone) and (max-width: 768px) {
+  .page-wrapper {
+    padding: calc(0.85rem + env(safe-area-inset-top)) max(0.65rem, env(safe-area-inset-right)) calc(4.4rem + env(safe-area-inset-bottom)) max(0.65rem, env(safe-area-inset-left));
+  }
+}
