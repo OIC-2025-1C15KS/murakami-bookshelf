@@ -37,8 +37,8 @@
 
   /* サーフェス・背景 */
   --surface-bar: linear-gradient(180deg, rgba(249, 244, 234, 0.95), rgba(238, 228, 210, 0.93));
-  --surface-bar-solid: rgba(250, 244, 234, 0.98);
-  --surface-pill: linear-gradient(180deg, rgba(251, 246, 236, 0.95), rgba(239, 229, 210, 0.93));
+  --surface-bar-solid: #faf4ea;
+  --surface-pill: linear-gradient(180deg, #fbf6ec, #efe5d2);
   --surface-btn: rgba(255, 251, 243, 0.8);
   --surface-btn-strong: rgba(255, 251, 243, 0.9);
   --surface-btn-muted: rgba(246, 239, 226, 0.78);
@@ -148,8 +148,8 @@
   --toggle-dot: #f0ca78;
 
   --surface-bar: linear-gradient(180deg, rgba(35, 26, 20, 0.95), rgba(25, 19, 14, 0.95));
-  --surface-bar-solid: rgba(28, 22, 17, 0.98);
-  --surface-pill: linear-gradient(180deg, rgba(44, 32, 23, 0.96), rgba(28, 20, 14, 0.96));
+  --surface-bar-solid: #1c1611;
+  --surface-pill: linear-gradient(180deg, #2c2017, #1c140e);
   --surface-btn: rgba(46, 35, 26, 0.8);
   --surface-btn-strong: rgba(45, 34, 25, 0.9);
   --surface-btn-muted: rgba(34, 26, 20, 0.84);
@@ -275,6 +275,28 @@ body.modal-open {
   overflow: hidden;
 }
 
+/* iPhone ステータスバー／Dynamic Island 領域の不透明保護帯（ぼかし・透過にじみ防止） */
+body::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: env(safe-area-inset-top, 0px);
+  background-color: var(--paper-bg);
+  z-index: 42;
+  pointer-events: none;
+  transition: background-color 0.6s ease;
+}
+
+[data-theme="night"] body::before {
+  background-color: #14100d;
+}
+
+body.modal-open::before {
+  display: none;
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -373,7 +395,7 @@ body.modal-open {
   }
 
   .page-wrapper {
-    padding: 0.72rem 0.65rem calc(4.4rem + env(safe-area-inset-bottom));
+    padding: calc(env(safe-area-inset-top, 0px) + 0.85rem) 0.65rem calc(4.4rem + env(safe-area-inset-bottom, 0px));
   }
 
   /* モバイル用フローティング補助ナビ */

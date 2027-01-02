@@ -648,12 +648,16 @@
       }
     });
 
-    // 背景上のタッチで背面本棚がスクロールしないよう保護（リスト内部スクロールは妨げない）
+    // 背景上のタッチで背面本棚がスクロールしないよう保護（リスト縦スクロール・絞り込みタブ横スワイプは妨げない）
     overlay.addEventListener(
       'touchmove',
       function (event) {
         if (!modalOpen) return;
-        if (event.target && typeof event.target.closest === 'function' && event.target.closest('.notebook-list')) {
+        if (
+          event.target &&
+          typeof event.target.closest === 'function' &&
+          (event.target.closest('.notebook-list') || event.target.closest('.notebook-filter-group'))
+        ) {
           return;
         }
         if (event.cancelable) event.preventDefault();
@@ -669,6 +673,16 @@
           b.classList.toggle('is-active', isAct);
           b.setAttribute('aria-pressed', String(isAct));
         });
+        if (typeof btn.scrollIntoView === 'function') {
+          const reduceMotion =
+            typeof window.matchMedia === 'function' &&
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          btn.scrollIntoView({
+            behavior: reduceMotion ? 'auto' : 'smooth',
+            inline: 'center',
+            block: 'nearest',
+          });
+        }
         renderModalContents();
       });
     });

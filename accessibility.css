@@ -384,9 +384,10 @@
     left: 12px;
     right: 12px;
     top: auto;
-    bottom: calc(12px + env(safe-area-inset-bottom));
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
     width: auto;
     max-width: none;
+    max-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 36px);
     transform: translate3d(0, 12px, 0);
   }
 }

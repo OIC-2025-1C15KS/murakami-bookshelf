@@ -350,7 +350,7 @@ html.is-control-bar-init .control-bar-collapsible {
 
 .control-bar.is-collapsed {
   position: sticky;
-  top: 8px;
+  top: calc(env(safe-area-inset-top, 0px) + 12px);
   z-index: 28;
   gap: 0;
   padding: 0;
@@ -1181,11 +1181,9 @@ html.is-control-bar-init .control-bar-collapsible {
     line-height: 1.45;
   }
 
-  /* 2層スティッキーコントロールバー（backdrop-filter無効化） */
+  /* モバイルコントロールバー：展開時は通常フローで画面を広く保ち、上端ぼかし干渉を防止 */
   .control-bar {
-    position: sticky;
-    top: 0;
-    z-index: 30;
+    position: static;
     gap: 0.42rem;
     padding: 0.55rem 0.65rem 0.4rem;
     margin: 0 -0.15rem 1.05rem;
@@ -1193,6 +1191,7 @@ html.is-control-bar-init .control-bar-collapsible {
     background: var(--surface-bar-solid);
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
+    filter: none;
   }
 
   .control-bar-body {
@@ -1209,8 +1208,11 @@ html.is-control-bar-init .control-bar-collapsible {
     font-size: 0.74rem;
   }
 
+  /* 折りたたみ時のみスリムタブをステータスバーより十分下へ追従配置 */
   .control-bar.is-collapsed {
-    top: 6px;
+    position: sticky;
+    top: calc(env(safe-area-inset-top, 0px) + 14px);
+    z-index: 30;
     margin: 0 0 0.82rem;
     padding: 0;
   }
@@ -1220,6 +1222,14 @@ html.is-control-bar-init .control-bar-collapsible {
     max-width: calc(100vw - 24px);
     padding: 0.44rem 1.08rem;
     font-size: 0.82rem;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    filter: none;
+    box-shadow: 0 4px 12px rgba(20, 11, 5, 0.24), inset 0 1px 0 rgba(255, 253, 248, 0.9);
+  }
+
+  [data-theme="night"] .control-bar.is-collapsed .control-bar-toggle {
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.56), inset 0 1px 0 rgba(255, 224, 165, 0.14);
   }
 
   .mobile-utility-row {
@@ -1403,12 +1413,12 @@ html.is-control-bar-init .control-bar-collapsible {
     padding: 0.38rem 0.75rem;
   }
 
-  /* 統合サウンドパネル（モバイル下部ドック） */
+  /* 統合サウンドパネル（モバイル下部ドック・上部ステータスバー回避） */
   #ambient-panel.ambient-panel {
-    inset: auto 12px calc(12px + env(safe-area-inset-bottom));
+    inset: auto 12px calc(12px + env(safe-area-inset-bottom, 0px));
     width: auto;
     max-width: none;
-    max-height: min(80dvh, 600px);
+    max-height: min(calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 44px), 600px);
   }
 
   #ambient-panel .ambient-close-btn {
@@ -1431,20 +1441,16 @@ html.is-control-bar-init .control-bar-collapsible {
 /* PWA スタンドアロン表示時のヘッダー＆コントロールバー調整 */
 @media (display-mode: standalone) {
   .night-pendant-lamp {
-    top: env(safe-area-inset-top);
+    top: env(safe-area-inset-top, 0px);
   }
 
   .control-bar.is-collapsed {
-    top: calc(8px + env(safe-area-inset-top));
+    top: calc(env(safe-area-inset-top, 0px) + 14px);
   }
 }
 
 @media (display-mode: standalone) and (max-width: 768px) {
-  .control-bar {
-    top: env(safe-area-inset-top);
-  }
-
   .control-bar.is-collapsed {
-    top: calc(6px + env(safe-area-inset-top));
+    top: calc(env(safe-area-inset-top, 0px) + 14px);
   }
 }
