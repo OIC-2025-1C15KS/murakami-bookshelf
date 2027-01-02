@@ -3196,10 +3196,33 @@
     });
   }
 
+  // ヘッダーの画面外通過を軽量な IntersectionObserver で検知し、上部吸着クラス .is-stuck を切り替え
+  function initStickyControlBarObserver() {
+    if (!controlBarEl) return;
+    const headerEl = document.querySelector('.site-header');
+    if (!headerEl || typeof window.IntersectionObserver !== 'function') return;
+
+    const stickyObserver = new window.IntersectionObserver(
+      function (entries) {
+        if (!entries || !entries.length) return;
+        const entry = entries[0];
+        const rect = entry.boundingClientRect;
+        const isStuck = !entry.isIntersecting && (!rect || rect.bottom <= 2);
+        controlBarEl.classList.toggle('is-stuck', isStuck);
+      },
+      {
+        root: null,
+        threshold: 0,
+      }
+    );
+    stickyObserver.observe(headerEl);
+  }
+
   syncSearchBoxPlacement();
   applyTheme(state.theme);
   syncSoundToggleUI();
   updateSubGenreOptions();
+  initStickyControlBarObserver();
 
   // 前回の開閉状態を初期描画チラつきなしで復元
   if (state.searchCollapsed) {

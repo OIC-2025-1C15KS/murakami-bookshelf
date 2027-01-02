@@ -235,6 +235,9 @@
    2. コントロールバー＆検索タブ開閉つまみ
    ========================================================= */
 .control-bar {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 38;
   display: flex;
   flex-direction: column;
   gap: 0.65rem;
@@ -244,12 +247,28 @@
   border: 1px solid var(--border-soft);
   border-radius: 7px;
   box-shadow: var(--shadow-bar);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   transition:
     margin-bottom 0.24s var(--ease-smooth),
     padding 0.24s var(--ease-smooth),
-    background-color 0.6s ease,
-    border-color 0.6s ease,
-    box-shadow 0.6s ease;
+    background-color 0.24s ease,
+    border-color 0.24s ease,
+    border-radius 0.2s ease,
+    box-shadow 0.24s ease;
+}
+
+/* タイトルが画面外へ抜けて上部吸着したときの不透明・くっきり表示（詳細度を低く保ちa11yと競合させない） */
+.control-bar:where(.is-stuck) {
+  background: var(--surface-bar-solid);
+  border-color: var(--border-med);
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+  box-shadow: 0 6px 18px rgba(24, 13, 5, 0.22);
+}
+
+[data-theme="night"] .control-bar:where(.is-stuck) {
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.62);
 }
 
 .control-bar-collapsible {
@@ -350,8 +369,8 @@ html.is-control-bar-init .control-bar-collapsible {
 
 .control-bar.is-collapsed {
   position: sticky;
-  top: calc(env(safe-area-inset-top, 0px) + 12px);
-  z-index: 28;
+  top: calc(env(safe-area-inset-top, 0px) + 8px);
+  z-index: 38;
   gap: 0;
   padding: 0;
   margin-bottom: 1.15rem;
@@ -1181,9 +1200,11 @@ html.is-control-bar-init .control-bar-collapsible {
     line-height: 1.45;
   }
 
-  /* モバイルコントロールバー：展開時は通常フローで画面を広く保ち、上端ぼかし干渉を防止 */
+  /* モバイルコントロールバー：タイトル下に配置し、スクロールアウト後はステータスバー直下へ常時吸着 */
   .control-bar {
-    position: static;
+    position: sticky;
+    top: env(safe-area-inset-top, 0px);
+    z-index: 38;
     gap: 0.42rem;
     padding: 0.55rem 0.65rem 0.4rem;
     margin: 0 -0.15rem 1.05rem;
@@ -1208,11 +1229,11 @@ html.is-control-bar-init .control-bar-collapsible {
     font-size: 0.74rem;
   }
 
-  /* 折りたたみ時のみスリムタブをステータスバーより十分下へ追従配置 */
+  /* 折りたたみ時もステータスバー直下へピタッと追従 */
   .control-bar.is-collapsed {
     position: sticky;
-    top: calc(env(safe-area-inset-top, 0px) + 14px);
-    z-index: 30;
+    top: calc(env(safe-area-inset-top, 0px) + 8px);
+    z-index: 38;
     margin: 0 0 0.82rem;
     padding: 0;
   }
@@ -1342,9 +1363,11 @@ html.is-control-bar-init .control-bar-collapsible {
     gap: 0.62rem;
     padding-top: 0.58rem;
     border-top: 1px solid var(--border-subtle);
-    max-height: 62dvh;
+    max-height: calc(100dvh - env(safe-area-inset-top, 0px) - 140px);
     overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
     overscroll-behavior: contain;
+    touch-action: pan-y;
   }
 
   .control-drawer .control-row {
@@ -1444,13 +1467,21 @@ html.is-control-bar-init .control-bar-collapsible {
     top: env(safe-area-inset-top, 0px);
   }
 
+  .control-bar {
+    top: env(safe-area-inset-top, 0px);
+  }
+
   .control-bar.is-collapsed {
-    top: calc(env(safe-area-inset-top, 0px) + 14px);
+    top: calc(env(safe-area-inset-top, 0px) + 8px);
   }
 }
 
 @media (display-mode: standalone) and (max-width: 768px) {
+  .control-bar {
+    top: env(safe-area-inset-top, 0px);
+  }
+
   .control-bar.is-collapsed {
-    top: calc(env(safe-area-inset-top, 0px) + 14px);
+    top: calc(env(safe-area-inset-top, 0px) + 8px);
   }
 }

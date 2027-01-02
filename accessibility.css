@@ -973,6 +973,11 @@
     width: 86px;
   }
 
+  [data-font-scale="large"] .control-drawer.is-open,
+  [data-font-scale="xlarge"] .control-drawer.is-open {
+    max-height: calc(100dvh - env(safe-area-inset-top, 0px) - 180px);
+  }
+
   [data-font-scale="large"] .control-bar.is-collapsed .control-bar-toggle,
   [data-font-scale="xlarge"] .control-bar.is-collapsed .control-bar-toggle {
     min-height: 46px;
