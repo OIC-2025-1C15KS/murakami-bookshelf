@@ -272,7 +272,9 @@
     for (let i = 0; i < spines.length; i += 1) {
       const sp = spines[i];
       const bookId = sp.dataset ? sp.dataset.bookId : '';
-      const level = computeDustLevel(bookId, nowMs, statuses);
+      // 表紙を向けて大切に飾っている本（面出し）にはホコリを重ねない
+      const isFaceOut = Boolean(sp.classList && sp.classList.contains('is-face-out'));
+      const level = isFaceOut ? 0 : computeDustLevel(bookId, nowMs, statuses);
       const levelStr = String(level);
       if (sp.dataset.dustLevel !== levelStr) {
         sp.dataset.dustLevel = levelStr;

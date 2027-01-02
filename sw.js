@@ -6,7 +6,7 @@
  * - 外部オリジン（Amazon / カーリル / 出版社リンク等）はキャッシュせず素通り
  * - 相対パス（./）基準で GitHub Pages サブディレクトリ配信・Cloudflare Pages ルート配信の両対応
  */
-const CACHE_NAME = 'murakami-bookshelf-v6';
+const CACHE_NAME = 'murakami-bookshelf-v7';
 
 const PRECACHE_ASSETS = [
   './',

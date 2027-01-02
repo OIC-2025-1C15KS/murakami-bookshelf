@@ -467,6 +467,31 @@
   font-size: 0.72rem;
 }
 
+[data-font-scale="large"] .faceout-year {
+  font-size: 0.78rem;
+}
+
+[data-font-scale="large"] .faceout-cat {
+  font-size: 0.64rem;
+}
+
+[data-font-scale="large"] .faceout-title {
+  font-size: 0.92rem;
+  line-height: 1.32;
+}
+
+[data-font-scale="large"] .faceout-title.is-medium-title {
+  font-size: 0.82rem;
+}
+
+[data-font-scale="large"] .faceout-title.is-long-title {
+  font-size: 0.74rem;
+}
+
+[data-font-scale="large"] .faceout-footer {
+  font-size: 0.64rem;
+}
+
 [data-font-scale="large"] .shelf-year-plate {
   font-size: 0.86rem;
   padding: 2px 12px 3px;
@@ -517,6 +542,12 @@
 [data-font-scale="large"] .stamp-btn {
   font-size: 1rem;
   min-height: 44px;
+}
+
+[data-font-scale="large"] .faceout-toggle-btn {
+  font-size: 0.96rem;
+  min-height: 44px;
+  padding: 0.44rem 1rem;
 }
 
 [data-font-scale="large"] .stamp-hint {
@@ -686,6 +717,31 @@
   font-size: 0.84rem;
 }
 
+[data-font-scale="xlarge"] .faceout-year {
+  font-size: 0.88rem;
+}
+
+[data-font-scale="xlarge"] .faceout-cat {
+  font-size: 0.72rem;
+}
+
+[data-font-scale="xlarge"] .faceout-title {
+  font-size: 1.04rem;
+  line-height: 1.32;
+}
+
+[data-font-scale="xlarge"] .faceout-title.is-medium-title {
+  font-size: 0.92rem;
+}
+
+[data-font-scale="xlarge"] .faceout-title.is-long-title {
+  font-size: 0.82rem;
+}
+
+[data-font-scale="xlarge"] .faceout-footer {
+  font-size: 0.72rem;
+}
+
 [data-font-scale="xlarge"] .shelf-year-plate {
   font-size: 0.98rem;
   padding: 2px 14px 3px;
@@ -738,6 +794,12 @@
 [data-font-scale="xlarge"] .stamp-btn {
   font-size: 1.14rem;
   min-height: 48px;
+}
+
+[data-font-scale="xlarge"] .faceout-toggle-btn {
+  font-size: 1.08rem;
+  min-height: 48px;
+  padding: 0.5rem 1.05rem;
 }
 
 [data-font-scale="xlarge"] .stamp-hint {
@@ -922,6 +984,38 @@
     font-size: 0.86rem;
   }
 
+  [data-font-scale="large"] .faceout-year {
+    font-size: 0.7rem;
+  }
+
+  [data-font-scale="large"] .faceout-title {
+    font-size: 0.82rem;
+  }
+
+  [data-font-scale="large"] .faceout-title.is-medium-title {
+    font-size: 0.74rem;
+  }
+
+  [data-font-scale="large"] .faceout-title.is-long-title {
+    font-size: 0.66rem;
+  }
+
+  [data-font-scale="xlarge"] .faceout-year {
+    font-size: 0.78rem;
+  }
+
+  [data-font-scale="xlarge"] .faceout-title {
+    font-size: 0.92rem;
+  }
+
+  [data-font-scale="xlarge"] .faceout-title.is-medium-title {
+    font-size: 0.82rem;
+  }
+
+  [data-font-scale="xlarge"] .faceout-title.is-long-title {
+    font-size: 0.74rem;
+  }
+
   /* スマホ詳細モーダル下部ナビ：特大でも折り返し崩れ・はみ出しなし */
   [data-font-scale="large"] .mobile-bar-btn {
     font-size: 0.9rem;
@@ -1076,6 +1170,38 @@
   text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65);
 }
 
+[data-high-contrast="true"] .book-spine.is-face-out .faceout-title,
+[data-high-contrast="true"] .book-spine.is-face-out .faceout-year,
+[data-high-contrast="true"] .book-spine.is-face-out .faceout-cat,
+[data-high-contrast="true"] .book-spine.is-face-out .faceout-footer {
+  font-weight: 700;
+  opacity: 1;
+}
+
+[data-high-contrast="true"] .book-spine.is-face-out:not(.is-light-cover) .faceout-title,
+[data-high-contrast="true"] .book-spine.is-face-out:not(.is-light-cover) .faceout-cat {
+  color: #fffcf5;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+
+[data-high-contrast="true"] .book-spine.is-face-out:not(.is-light-cover) .faceout-year,
+[data-high-contrast="true"] .book-spine.is-face-out:not(.is-light-cover) .faceout-footer {
+  color: #f4d898;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+
+[data-high-contrast="true"] .book-spine.is-face-out.is-light-cover .faceout-title,
+[data-high-contrast="true"] .book-spine.is-face-out.is-light-cover .faceout-year,
+[data-high-contrast="true"] .book-spine.is-face-out.is-light-cover .faceout-cat,
+[data-high-contrast="true"] .book-spine.is-face-out.is-light-cover .faceout-footer {
+  color: #120b06;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.72);
+}
+
+[data-high-contrast="true"] .book-spine.is-face-out .faceout-frame::before {
+  border-width: 1.5px;
+}
+
 [data-high-contrast="true"] .book-dust-layer {
   opacity: 0.22 !important;
 }
@@ -1130,10 +1256,21 @@
 [data-high-contrast="true"] .reading-note-input,
 [data-high-contrast="true"] .book-lookup-link,
 [data-high-contrast="true"] .stamp-btn,
+[data-high-contrast="true"] .faceout-toggle-btn,
 [data-high-contrast="true"] .modal-nav-btn,
 [data-high-contrast="true"] .mobile-bar-btn {
   border-color: #5c3e20;
   border-width: 1.5px;
+}
+
+[data-high-contrast="true"] .faceout-toggle-btn {
+  color: #140d07;
+}
+
+[data-high-contrast="true"] .faceout-toggle-btn.is-active {
+  background: rgba(183, 141, 75, 0.34);
+  border-color: #3f2409;
+  color: #1a0e04;
 }
 
 /* 夜の書斎 × くっきり表示 */
@@ -1245,6 +1382,11 @@
 [data-readable-font="true"] .book-spine,
 [data-readable-font="true"] .spine-title,
 [data-readable-font="true"] .spine-year,
+[data-readable-font="true"] .faceout-title,
+[data-readable-font="true"] .faceout-year,
+[data-readable-font="true"] .faceout-cat,
+[data-readable-font="true"] .faceout-footer,
+[data-readable-font="true"] .faceout-toggle-btn,
 [data-readable-font="true"] .editorial-body,
 [data-readable-font="true"] .jacket-title,
 [data-readable-font="true"] .decor-pair-toast,

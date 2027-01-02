@@ -544,10 +544,24 @@ body.is-decor-mode .mobile-fab-wrap {
   pointer-events: none;
 }
 
-/* 模様替えモード中は本を落ち着かせて誤操作防止＆小物に集中 */
+/* 模様替えモード中は本をタップで表紙向き（面出し）に切替可能 */
 body.is-decor-mode .book-spine {
-  opacity: 0.8;
-  cursor: default;
+  opacity: 0.92;
+  cursor: pointer;
+}
+
+body.is-decor-mode .book-spine.is-face-out {
+  opacity: 1;
+  box-shadow:
+    0 4px 10px rgba(0, 0, 0, 0.5),
+    0 0 0 1.5px rgba(217, 184, 124, 0.65);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  body.is-decor-mode .book-spine:hover:not(.is-pulled) {
+    outline: 1.5px dashed rgba(232, 198, 128, 0.72);
+    outline-offset: 2px;
+  }
 }
 
 .shelf-decor.is-editing {
@@ -847,6 +861,20 @@ body.is-decor-dragging-from-tray .decor-trash-zone {
   border-color: rgba(133, 97, 44, 0.72);
 }
 
+.decor-tray-btn[hidden] {
+  display: none;
+}
+
+.decor-tray-btn--faceout {
+  border-color: rgba(168, 122, 52, 0.55);
+  color: #5b3b18;
+}
+
+[data-theme="night"] .decor-tray-btn--faceout {
+  border-color: rgba(226, 193, 130, 0.48);
+  color: #e6c688;
+}
+
 .decor-tray-btn--done {
   color: #fcf5e8;
   background: linear-gradient(180deg, #52321d, #351f10);
@@ -1093,7 +1121,21 @@ body.is-decor-mode .decor-toast.is-fixed-bottom {
   border-color: rgba(235, 200, 134, 0.68);
 }
 
-[data-theme="night"] .decor-tray-btn--done {
+[data-theme="night"] .decor-tray-btn[hidden] {
+  display: none;
+}
+
+.decor-tray-btn--faceout {
+  border-color: rgba(168, 122, 52, 0.55);
+  color: #5b3b18;
+}
+
+[data-theme="night"] .decor-tray-btn--faceout {
+  border-color: rgba(226, 193, 130, 0.48);
+  color: #e6c688;
+}
+
+.decor-tray-btn--done {
   color: #1f140b;
   background: linear-gradient(180deg, #dfc084, #b98f4d);
   border-color: #ebd09b;

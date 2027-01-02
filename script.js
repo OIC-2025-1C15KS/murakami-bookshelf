@@ -8,6 +8,7 @@
   const STORAGE_KEYS = {
     readingStatus: 'murakami_bookshelf_reading_status_v1',
     notes: 'murakami_bookshelf_notes',
+    faceOut: 'murakami_bookshelf_faceout',
     soundEnabled: 'murakami_bookshelf_sound_v1',
     wantLayout: 'murakami_bookshelf_want_layout_v1',
     theme: 'murakami_bookshelf_theme_v1',
@@ -120,6 +121,8 @@
   const stampReadBtn = document.getElementById('stamp-read-btn');
   const stampWantBtn = document.getElementById('stamp-want-btn');
   const stampHintEl = document.getElementById('stamp-hint');
+  let faceOutToggleBtn = null;
+  let faceOutToggleLabelEl = null;
   const modalNoteInputEl = document.getElementById('modal-note-input');
   const noteSaveStatusEl = document.getElementById('note-save-status');
   const noteClearBtn = document.getElementById('note-clear-btn');
@@ -218,6 +221,41 @@
   function saveNotes(notesMap) {
     try {
       window.localStorage.setItem(STORAGE_KEYS.notes, JSON.stringify(notesMap));
+    } catch (_err) {
+      // ストレージ制限環境では黙って続行
+    }
+  }
+
+  function sanitizeFaceOutIds(rawList) {
+    if (!Array.isArray(rawList)) return [];
+    const seen = new Set();
+    const cleaned = [];
+    for (let i = 0; i < rawList.length; i += 1) {
+      const id = rawList[i];
+      if (typeof id === 'string' && validBookIds.has(id) && !seen.has(id)) {
+        seen.add(id);
+        cleaned.push(id);
+      }
+    }
+    return cleaned;
+  }
+
+  function loadFaceOutIds() {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEYS.faceOut);
+      if (!raw) return new Set();
+      return new Set(sanitizeFaceOutIds(JSON.parse(raw)));
+    } catch (_err) {
+      return new Set();
+    }
+  }
+
+  function saveFaceOutIds(idSet) {
+    try {
+      window.localStorage.setItem(
+        STORAGE_KEYS.faceOut,
+        JSON.stringify(Array.from(idSet || state.faceOutIds))
+      );
     } catch (_err) {
       // ストレージ制限環境では黙って続行
     }
@@ -487,6 +525,8 @@
     modalBooks: [],
     readingStatus: loadReadingStatus(),
     notes: loadNotes(),
+    faceOutIds: loadFaceOutIds(),
+    faceOutChangedInModal: false,
     noteSaveTimer: null,
     notePendingBookId: null,
     soundEnabled: loadSoundPreference(),
@@ -834,9 +874,11 @@
     return 1;
   }
 
-  function resolveBookVisuals(book, mobileMode) {
+  function resolveBookVisuals(book, mobileMode, options) {
     const isMobile = typeof mobileMode === 'boolean' ? mobileMode : isMobileViewport();
     const bookScale = getA11yBookScale();
+    const isFaceOut = Boolean(options && options.isFaceOut);
+    const maxShelfInnerWidth = options && Number(options.maxShelfInnerWidth) > 0 ? Number(options.maxShelfInnerWidth) : 0;
     const color = /^#[0-9a-fA-F]{6}$/.test(book.color || '') ? book.color : '#3b4d61';
     const lum = getHexLuminance(color);
     const isLight = lum > 0.36;
@@ -869,7 +911,7 @@
       book.category === '全作品' || rawW >= 50 ? 'framed' : bands[hash % bands.length];
 
     const title = String(book.title || '');
-    const isSlim = baseWidth <= (isMobile ? 37 : 33);
+    const isSlim = !isFaceOut && baseWidth <= (isMobile ? 37 : 33);
     const isLatinShort = /^[A-Za-z0-9\s\-]+$/.test(title) && title.length <= 10;
     const safeAvailH = isMobile ? Math.max(82, baseHeight - 42) : Math.max(96, baseHeight * 0.92 - 48);
     const availW = Math.max(20, baseWidth - (isSlim ? 4 : 8));
@@ -910,13 +952,27 @@
 
     // アクセシビリティ表示サイズ倍率（標準 1.0 では既存と1pxも変わらず維持）
     const height = bookScale === 1 ? baseHeight : Math.round(baseHeight * bookScale);
-    const width = bookScale === 1 ? baseWidth : Math.round(baseWidth * bookScale);
+    let width;
+    if (isFaceOut) {
+      // 面出し（表紙向き）：書籍らしい約 1:1.45〜1.6 比率で算出（PC 118〜136px / スマホ 96〜112px）
+      const baseFaceW = isMobile
+        ? clamp(Math.round(baseHeight * 0.6), 96, 112, 104)
+        : clamp(Math.round(baseHeight * 0.63), 118, 136, 128);
+      const scaledFaceW = bookScale === 1 ? baseFaceW : Math.round(baseFaceW * bookScale);
+      width =
+        maxShelfInnerWidth > 0
+          ? Math.min(scaledFaceW, Math.max(88, Math.floor(maxShelfInnerWidth - 12)))
+          : scaledFaceW;
+    } else {
+      width = bookScale === 1 ? baseWidth : Math.round(baseWidth * bookScale);
+    }
     const scaledFontSize = bookScale === 1 ? fontSize : Math.round(fontSize * bookScale * 2) / 2;
 
     return {
       color: color,
       isLight: isLight,
       isRed: isRed,
+      isFaceOut: isFaceOut,
       inkColor: inkColor,
       accentColor: accentColor,
       height: height,
@@ -1237,6 +1293,11 @@
     return rows;
   }
 
+  function getCompactCategoryLabel(category) {
+    if (category === 'エッセイ・ノンフィクション') return 'エッセイ';
+    return category || '';
+  }
+
   // ==================== 本棚ビュー描画 ====================
   function createBookSpineElement(book, visuals, indexInFiltered) {
     const btn = document.createElement('button');
@@ -1244,7 +1305,9 @@
     const isRead = st === 'read';
     const isWant = st === 'want';
     const isNoted = hasNote(book.id);
+    const isFaceOut = Boolean(visuals.isFaceOut);
     const isPulled = state.pulledBookId === book.id;
+    const isDecorEdit = Boolean(window.MURAKAMI_DECOR && window.MURAKAMI_DECOR.isEditMode());
 
     btn.type = 'button';
     btn.className =
@@ -1255,6 +1318,7 @@
       (visuals.isLight ? ' is-light-cover' : '') +
       (visuals.isRed ? ' is-red-cover' : '') +
       (visuals.isSlim ? ' is-slim' : '') +
+      (isFaceOut ? ' is-face-out' : '') +
       (isRead ? ' is-read' : '') +
       (isWant ? ' is-want' : '') +
       (isNoted ? ' is-noted' : '') +
@@ -1267,9 +1331,15 @@
         book.year +
         '年 / ' +
         book.category +
+        (isFaceOut ? ' / 表紙を向けて飾っています' : '') +
         (isRead ? ' / 読了' : isWant ? ' / 読みたい' : '') +
         (isNoted ? ' / メモあり' : '') +
-        '）の本を棚から引き抜いて開く'
+        '）' +
+        (isDecorEdit
+          ? isFaceOut
+            ? 'をタップして背表紙に戻す'
+            : 'をタップして表紙を向けて飾る'
+          : 'の本を棚から引き抜いて開く')
     );
 
     btn.style.setProperty('--book-h', visuals.height + 'px');
@@ -1289,40 +1359,101 @@
     wantTab.className = 'spine-want-tab';
     wantTab.setAttribute('aria-hidden', 'true');
 
-    const topBand = document.createElement('span');
-    topBand.className = 'spine-band spine-band--top';
-    topBand.setAttribute('aria-hidden', 'true');
-
-    const titleWrap = document.createElement('span');
-    titleWrap.className = 'spine-title-wrap';
-
-    const titleEl = document.createElement('span');
-    titleEl.className = 'spine-title';
-    if (visuals.isLatinShort) {
-      titleEl.classList.add('is-latin-short', 'is-single-col');
-    } else if (visuals.useWrap) {
-      titleEl.classList.add('is-wrap');
-    } else {
-      titleEl.classList.add('is-single-col');
-      if (visuals.isTruncated) titleEl.classList.add('is-truncated');
-    }
-    titleEl.textContent = visuals.displayTitle;
-    titleWrap.appendChild(titleEl);
-
-    const yearEl = document.createElement('span');
-    yearEl.className = 'spine-year';
-    yearEl.textContent = String(book.year);
-
     const noteMark = document.createElement('span');
     noteMark.className = 'spine-note-mark';
     noteMark.setAttribute('aria-hidden', 'true');
 
     btn.appendChild(ribbon);
     btn.appendChild(wantTab);
-    btn.appendChild(topBand);
-    btn.appendChild(titleWrap);
-    btn.appendChild(noteMark);
-    btn.appendChild(yearEl);
+
+    if (isFaceOut) {
+      // 表紙を向けて飾る（面陳）専用ハードカバー装丁レイアウト
+      const spineEdge = document.createElement('span');
+      spineEdge.className = 'faceout-spine-edge';
+      spineEdge.setAttribute('aria-hidden', 'true');
+
+      const frame = document.createElement('span');
+      frame.className = 'faceout-frame';
+
+      const header = document.createElement('span');
+      header.className = 'faceout-header';
+
+      const yearSpan = document.createElement('span');
+      yearSpan.className = 'faceout-year';
+      yearSpan.textContent = String(book.year);
+
+      const catSpan = document.createElement('span');
+      catSpan.className = 'faceout-cat';
+      catSpan.textContent = getCompactCategoryLabel(book.category);
+
+      header.appendChild(yearSpan);
+      header.appendChild(catSpan);
+
+      const titleArea = document.createElement('span');
+      titleArea.className = 'faceout-title-wrap';
+
+      const topRule = document.createElement('span');
+      topRule.className = 'faceout-rule';
+      topRule.setAttribute('aria-hidden', 'true');
+
+      const coverTitle = document.createElement('span');
+      const titleLen = String(book.title || '').length;
+      coverTitle.className =
+        'faceout-title' +
+        (titleLen >= 20 ? ' is-long-title' : titleLen >= 13 ? ' is-medium-title' : '');
+      coverTitle.textContent = book.title;
+
+      const bottomRule = document.createElement('span');
+      bottomRule.className = 'faceout-rule';
+      bottomRule.setAttribute('aria-hidden', 'true');
+
+      titleArea.appendChild(topRule);
+      titleArea.appendChild(coverTitle);
+      titleArea.appendChild(bottomRule);
+
+      const footer = document.createElement('span');
+      footer.className = 'faceout-footer';
+      const pubText = book.publisher ? String(book.publisher).trim() : '';
+      const subText = book.credit ? String(book.credit).trim() : book.subGenre || '';
+      footer.textContent = pubText || subText || 'MURAKAMI';
+
+      frame.appendChild(header);
+      frame.appendChild(titleArea);
+      frame.appendChild(footer);
+
+      btn.appendChild(spineEdge);
+      btn.appendChild(frame);
+      btn.appendChild(noteMark);
+    } else {
+      const topBand = document.createElement('span');
+      topBand.className = 'spine-band spine-band--top';
+      topBand.setAttribute('aria-hidden', 'true');
+
+      const titleWrap = document.createElement('span');
+      titleWrap.className = 'spine-title-wrap';
+
+      const titleEl = document.createElement('span');
+      titleEl.className = 'spine-title';
+      if (visuals.isLatinShort) {
+        titleEl.classList.add('is-latin-short', 'is-single-col');
+      } else if (visuals.useWrap) {
+        titleEl.classList.add('is-wrap');
+      } else {
+        titleEl.classList.add('is-single-col');
+        if (visuals.isTruncated) titleEl.classList.add('is-truncated');
+      }
+      titleEl.textContent = visuals.displayTitle;
+      titleWrap.appendChild(titleEl);
+
+      const yearEl = document.createElement('span');
+      yearEl.className = 'spine-year';
+      yearEl.textContent = String(book.year);
+
+      btn.appendChild(topBand);
+      btn.appendChild(titleWrap);
+      btn.appendChild(noteMark);
+      btn.appendChild(yearEl);
+    }
 
     // ホバー演出・吹き出しは精密ポインタ端末（マウス）のみに限定しスマホの1タップ開閉を保証
     btn.addEventListener('mouseenter', function () {
@@ -1346,7 +1477,10 @@
 
   function buildBookcaseElement(config, books, indexMap, metrics) {
     const bookEntries = books.map(function (book) {
-      const visuals = resolveBookVisuals(book, metrics.isMobile);
+      const visuals = resolveBookVisuals(book, metrics.isMobile, {
+        isFaceOut: state.faceOutIds.has(book.id),
+        maxShelfInnerWidth: metrics.innerWidth,
+      });
       return {
         type: 'book',
         book: book,
@@ -1873,9 +2007,16 @@
     const book = state.filteredBooks[indexInFiltered];
     if (!book) return;
 
-    // 模様替えモード中は本をタップしても詳細モーダルを開かない（誤操作防止）
+    // 模様替えモード中は本をタップしても詳細モーダルを開かず、その場で「背表紙 ⇔ 表紙（面出し）」を切り替え
     if (window.MURAKAMI_DECOR && window.MURAKAMI_DECOR.isEditMode()) {
       hideTooltip();
+      if (
+        typeof window.MURAKAMI_DECOR.isDragging === 'function' &&
+        window.MURAKAMI_DECOR.isDragging()
+      ) {
+        return;
+      }
+      toggleBookFaceOut(book.id, { fromDecorMode: true });
       return;
     }
 
@@ -1907,6 +2048,148 @@
       state.isBusy = false;
       openModal(indexInFiltered);
     }, 280);
+  }
+
+  function ensureFaceOutModalButton() {
+    if (faceOutToggleBtn) return faceOutToggleBtn;
+    const panel = stampHintEl ? stampHintEl.parentNode : null;
+    if (!panel) return null;
+
+    const row = document.createElement('div');
+    row.className = 'faceout-toggle-row';
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'faceout-toggle-btn';
+    btn.className = 'faceout-toggle-btn';
+    btn.setAttribute('aria-pressed', 'false');
+
+    const icon = document.createElement('span');
+    icon.className = 'faceout-btn-icon';
+    icon.setAttribute('aria-hidden', 'true');
+
+    const label = document.createElement('span');
+    label.className = 'faceout-btn-label';
+    label.textContent = '表紙を向けて飾る';
+
+    btn.appendChild(icon);
+    btn.appendChild(label);
+    row.appendChild(btn);
+    panel.insertBefore(row, stampHintEl);
+
+    btn.addEventListener('click', function () {
+      const book = state.modalBooks[state.currentModalIndex];
+      if (!book) return;
+      toggleBookFaceOut(book.id, { fromModal: true });
+    });
+
+    faceOutToggleBtn = btn;
+    faceOutToggleLabelEl = label;
+    return btn;
+  }
+
+  function updateFaceOutButtonUI(book) {
+    ensureFaceOutModalButton();
+    if (!faceOutToggleBtn || !book) return;
+    const isFaceOut = state.faceOutIds.has(book.id);
+    faceOutToggleBtn.classList.toggle('is-active', isFaceOut);
+    faceOutToggleBtn.setAttribute('aria-pressed', String(isFaceOut));
+    if (faceOutToggleLabelEl) {
+      faceOutToggleLabelEl.textContent = isFaceOut ? '表紙を向けている' : '表紙を向けて飾る';
+    }
+  }
+
+  function toggleBookFaceOut(bookId, options) {
+    if (!bookId || !validBookIds.has(bookId)) return false;
+    const opts = options || {};
+    const willBeFaceOut = !state.faceOutIds.has(bookId);
+
+    if (willBeFaceOut) {
+      state.faceOutIds.add(bookId);
+    } else {
+      state.faceOutIds.delete(bookId);
+    }
+    saveFaceOutIds(state.faceOutIds);
+    SoundFX.playSlide(!willBeFaceOut);
+
+    if (opts.fromModal) {
+      state.faceOutChangedInModal = true;
+    }
+
+    const savedY = opts.fromModal
+      ? state.lockedScrollY
+      : window.scrollY || window.pageYOffset || 0;
+
+    if (state.viewMode === 'shelf') {
+      renderCurrentView();
+      if (!opts.fromModal) {
+        restoreScrollInstant(savedY);
+      }
+    }
+
+    const currentModalBook =
+      state.currentModalIndex >= 0 ? state.modalBooks[state.currentModalIndex] : null;
+    if (currentModalBook && currentModalBook.id === bookId) {
+      updateFaceOutButtonUI(currentModalBook);
+    }
+
+    if (window.MURAKAMI_DECOR && typeof window.MURAKAMI_DECOR.syncFaceOutUI === 'function') {
+      window.MURAKAMI_DECOR.syncFaceOutUI();
+    }
+
+    if (opts.fromDecorMode && window.MURAKAMI_DECOR && typeof window.MURAKAMI_DECOR.showToast === 'function') {
+      const targetBook = allBooks.find(function (b) {
+        return b.id === bookId;
+      });
+      if (targetBook) {
+        const anchor = findSpineByBookId(bookId);
+        window.MURAKAMI_DECOR.showToast(
+          willBeFaceOut
+            ? '『' + targetBook.title + '』を表紙向きにして飾りました'
+            : '『' + targetBook.title + '』を背表紙に戻しました',
+          anchor
+        );
+      }
+    }
+
+    window.dispatchEvent(
+      new CustomEvent('bookshelf:faceOutChanged', {
+        detail: { bookId: bookId, isFaceOut: willBeFaceOut, count: state.faceOutIds.size },
+      })
+    );
+
+    return willBeFaceOut;
+  }
+
+  function clearAllFaceOut() {
+    if (state.faceOutIds.size === 0) return false;
+    state.faceOutIds.clear();
+    saveFaceOutIds(state.faceOutIds);
+    SoundFX.playSlide(true);
+
+    const savedY = window.scrollY || window.pageYOffset || 0;
+    if (state.viewMode === 'shelf') {
+      renderCurrentView();
+      restoreScrollInstant(savedY);
+    }
+
+    const currentModalBook =
+      state.currentModalIndex >= 0 ? state.modalBooks[state.currentModalIndex] : null;
+    if (currentModalBook) {
+      updateFaceOutButtonUI(currentModalBook);
+    }
+
+    if (window.MURAKAMI_DECOR && typeof window.MURAKAMI_DECOR.syncFaceOutUI === 'function') {
+      window.MURAKAMI_DECOR.syncFaceOutUI();
+    }
+
+    window.dispatchEvent(
+      new CustomEvent('bookshelf:faceOutChanged', {
+        detail: { bookId: null, isFaceOut: false, count: 0 },
+      })
+    );
+
+    return true;
   }
 
   function updateReadingStampUI(book) {
@@ -2054,6 +2337,7 @@
     const counts = getReadingCounts();
     const decorCount = window.MURAKAMI_DECOR ? window.MURAKAMI_DECOR.getPlacements().length : 0;
     const nbCount = window.MurakamiNotebook ? window.MurakamiNotebook.getCount() : null;
+    const faceOutCount = state.faceOutIds.size;
     backupSummaryEl.textContent =
       '読了：' +
       counts.readCount +
@@ -2062,6 +2346,7 @@
       '冊 ／ メモ：' +
       counts.noteCount +
       '件' +
+      (faceOutCount > 0 ? ' ／ 表紙飾り：' + faceOutCount + '冊' : '') +
       (window.MURAKAMI_DECOR ? ' ／ 小物：' + decorCount + '個' : '') +
       (nbCount ? ' ／ 探索ノート：' + nbCount.found + '/' + nbCount.total : '');
   }
@@ -2138,6 +2423,7 @@
       exportedAt: now.toISOString(),
       statuses: Object.assign({}, state.readingStatus),
       notes: Object.assign({}, state.notes),
+      faceOut: Array.from(state.faceOutIds),
       decor: window.MURAKAMI_DECOR ? window.MURAKAMI_DECOR.getPlacements() : [],
       lastOpened: window.MURAKAMI_DUST ? window.MURAKAMI_DUST.getLastOpened() : {},
       secrets: window.MurakamiNotebook ? window.MurakamiNotebook.getSecrets() : {},
@@ -2196,19 +2482,26 @@
 
     const hasStatusesField = Object.prototype.hasOwnProperty.call(parsed, 'statuses');
     const hasNotesField = Object.prototype.hasOwnProperty.call(parsed, 'notes');
+    const hasFaceOutField =
+      Object.prototype.hasOwnProperty.call(parsed, 'faceOut') ||
+      Object.prototype.hasOwnProperty.call(parsed, 'faceout');
+    const rawFaceOut = Object.prototype.hasOwnProperty.call(parsed, 'faceOut')
+      ? parsed.faceOut
+      : parsed.faceout;
     const hasDecorField = Object.prototype.hasOwnProperty.call(parsed, 'decor');
     const hasLastOpenedField = Object.prototype.hasOwnProperty.call(parsed, 'lastOpened');
     const hasSecretsField = Object.prototype.hasOwnProperty.call(parsed, 'secrets');
     if (
       !hasStatusesField &&
       !hasNotesField &&
+      !hasFaceOutField &&
       !hasDecorField &&
       !hasLastOpenedField &&
       !hasSecretsField
     ) {
       return {
         ok: false,
-        error: '読書ステータス・メモ・小物・探索ノートのデータが見つかりませんでした。',
+        error: '読書ステータス・メモ・表紙飾り・小物・探索ノートのデータが見つかりませんでした。',
       };
     }
 
@@ -2217,6 +2510,9 @@
     }
     if (hasNotesField && !isPlainObject(parsed.notes)) {
       return { ok: false, error: 'メモデータ（notes）の形式が不正です。' };
+    }
+    if (hasFaceOutField && !Array.isArray(rawFaceOut)) {
+      return { ok: false, error: '表紙飾りデータ（faceOut）の形式が不正です。' };
     }
     if (hasDecorField && !Array.isArray(parsed.decor)) {
       return { ok: false, error: '小物データ（decor）の形式が不正です。' };
@@ -2248,6 +2544,8 @@
       });
     }
 
+    const cleanFaceOut = hasFaceOutField ? sanitizeFaceOutIds(rawFaceOut) : null;
+
     const cleanDecor =
       hasDecorField && window.MURAKAMI_DECOR
         ? window.MURAKAMI_DECOR.sanitizePlacements(parsed.decor)
@@ -2267,14 +2565,17 @@
       ok: true,
       statuses: cleanStatuses,
       notes: cleanNotes,
+      faceOut: cleanFaceOut,
       decor: cleanDecor,
       lastOpened: cleanLastOpened,
       secrets: cleanSecrets,
+      hasFaceOut: hasFaceOutField,
       hasDecor: hasDecorField,
       hasLastOpened: hasLastOpenedField,
       hasSecrets: hasSecretsField,
       statusCount: Object.keys(cleanStatuses).length,
       noteCount: Object.keys(cleanNotes).length,
+      faceOutCount: cleanFaceOut ? cleanFaceOut.length : 0,
       decorCount: cleanDecor ? cleanDecor.length : 0,
       secretCount: cleanSecrets ? Object.keys(cleanSecrets).length : 0,
     };
@@ -2289,6 +2590,9 @@
     if (mode === 'overwrite') {
       state.readingStatus = Object.assign({}, validated.statuses);
       state.notes = Object.assign({}, validated.notes);
+      if (validated.hasFaceOut) {
+        state.faceOutIds = new Set(validated.faceOut);
+      }
       if (validated.hasDecor && window.MURAKAMI_DECOR) {
         window.MURAKAMI_DECOR.replacePlacements(validated.decor);
       }
@@ -2301,6 +2605,11 @@
     } else {
       state.readingStatus = Object.assign({}, state.readingStatus, validated.statuses);
       state.notes = Object.assign({}, state.notes, validated.notes);
+      if (validated.hasFaceOut && Array.isArray(validated.faceOut)) {
+        validated.faceOut.forEach(function (id) {
+          state.faceOutIds.add(id);
+        });
+      }
       if (validated.hasDecor && window.MURAKAMI_DECOR) {
         window.MURAKAMI_DECOR.mergePlacements(validated.decor);
       }
@@ -2314,10 +2623,15 @@
 
     saveReadingStatus(state.readingStatus);
     saveNotes(state.notes);
+    saveFaceOutIds(state.faceOutIds);
     renderCurrentView();
+    if (window.MURAKAMI_DECOR && typeof window.MURAKAMI_DECOR.syncFaceOutUI === 'function') {
+      window.MURAKAMI_DECOR.syncFaceOutUI();
+    }
     updateBackupSummary();
 
     const modeLabel = mode === 'overwrite' ? 'すべて上書き' : '統合（マージ）';
+    const faceOutSummary = validated.hasFaceOut ? '・表紙飾り ' + validated.faceOutCount + '冊' : '';
     const decorSummary = validated.hasDecor ? '・小物 ' + validated.decorCount + '個' : '';
     const secretSummary = validated.hasSecrets ? '・探索ノート ' + validated.secretCount + '件' : '';
     showBackupFeedback(
@@ -2328,6 +2642,7 @@
         '件・メモ ' +
         validated.noteCount +
         '件' +
+        faceOutSummary +
         decorSummary +
         secretSummary +
         '）。',
@@ -2458,6 +2773,7 @@
     modalCounterEl.textContent = index + 1 + ' / ' + total;
     modalDescEl.textContent = book.desc || '';
     updateReadingStampUI(book);
+    updateFaceOutButtonUI(book);
     updateNoteEditorUI(book);
     updateExternalLookupLinks(book);
     window.dispatchEvent(
@@ -2495,6 +2811,7 @@
   function openModal(index) {
     state.modalBooks = state.filteredBooks.slice();
     state.needsRerenderOnClose = false;
+    state.faceOutChangedInModal = false;
     setFabMenuOpen(false);
     populateModal(index);
     lockBodyScroll();
@@ -2519,6 +2836,7 @@
     const savedY = state.lockedScrollY;
     const returningBookId = state.pulledBookId;
     const shouldRerender = state.needsRerenderOnClose;
+    const faceOutChanged = state.faceOutChangedInModal;
     const delay = prefersReducedMotion() ? 0 : 220;
 
     unlockBodyScroll();
@@ -2529,6 +2847,7 @@
       state.modalBooks = [];
       state.pulledBookId = null;
       state.needsRerenderOnClose = false;
+      state.faceOutChangedInModal = false;
       updateMobileFabVisibility();
       window.dispatchEvent(
         new CustomEvent('bookshelf:modalClosed', { detail: { book: closedBook } })
@@ -2553,6 +2872,17 @@
         const spineEl = findSpineByBookId(returningBookId);
         if (spineEl) {
           spineEl.classList.remove('is-pulled');
+          if (faceOutChanged && typeof spineEl.getBoundingClientRect === 'function') {
+            const rect = spineEl.getBoundingClientRect();
+            const vh = window.innerHeight || 800;
+            if (rect && (rect.bottom < 40 || rect.top > vh - 40)) {
+              const targetY = Math.max(
+                0,
+                (window.scrollY || window.pageYOffset || 0) + rect.top - Math.round(vh * 0.34)
+              );
+              restoreScrollInstant(targetY);
+            }
+          }
           SoundFX.playSlide(true);
           if (!prefersReducedMotion()) {
             spineEl.classList.add('is-returning');
@@ -3172,6 +3502,21 @@
   });
 
   // ==================== 初期描画 ====================
+  window.MURAKAMI_FACEOUT = {
+    STORAGE_KEY: STORAGE_KEYS.faceOut,
+    getIds: function () {
+      return Array.from(state.faceOutIds);
+    },
+    getCount: function () {
+      return state.faceOutIds.size;
+    },
+    isFaceOut: function (bookId) {
+      return state.faceOutIds.has(bookId);
+    },
+    toggle: toggleBookFaceOut,
+    clearAll: clearAllFaceOut,
+  };
+
   if (window.MURAKAMI_DECOR) {
     window.MURAKAMI_DECOR.init({
       eras: BOOKSHELF_ERAS,
@@ -3193,6 +3538,10 @@
           setDrawerOpen(false);
         }
       },
+      getFaceOutCount: function () {
+        return state.faceOutIds.size;
+      },
+      clearAllFaceOut: clearAllFaceOut,
     });
   }
 

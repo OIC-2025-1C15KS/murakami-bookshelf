@@ -14,6 +14,7 @@
 }
 
 .stamp-btn,
+.faceout-toggle-btn,
 .note-clear-btn,
 .spread-nav-btn,
 .backup-primary-btn,
@@ -23,7 +24,8 @@
   cursor: pointer;
 }
 
-.stamp-btn:focus-visible {
+.stamp-btn:focus-visible,
+.faceout-toggle-btn:focus-visible {
   outline: 2px solid var(--brass-dark);
   outline-offset: 2px;
 }
@@ -531,6 +533,83 @@
   margin: 0.6rem 0 0;
   font-size: 0.74rem;
   color: var(--sheet-ink-muted);
+}
+
+/* 表紙を向けて飾る（面出し）トグルボタン */
+.faceout-toggle-row {
+  margin-top: 0.68rem;
+  padding-top: 0.62rem;
+  border-top: 1px solid var(--sheet-border);
+  display: flex;
+  align-items: center;
+}
+
+.faceout-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 36px;
+  padding: 0.34rem 0.92rem;
+  border-radius: 5px;
+  border: 1px solid var(--sheet-border-strong);
+  background: var(--sheet-ctrl-bg);
+  color: var(--sheet-ink-sub);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.faceout-toggle-btn:hover {
+  background: var(--sheet-ctrl-hover);
+  border-color: var(--sheet-accent);
+  color: var(--sheet-ink);
+}
+
+.faceout-toggle-btn.is-active {
+  background: rgba(183, 141, 75, 0.22);
+  border-color: var(--sheet-accent);
+  color: #563510;
+  box-shadow:
+    inset 0 0 0 1px rgba(183, 141, 75, 0.32),
+    0 2px 6px rgba(86, 53, 16, 0.14);
+}
+
+.faceout-btn-icon {
+  position: relative;
+  flex: 0 0 auto;
+  width: 13px;
+  height: 16px;
+  border-radius: 1px 3px 3px 1px;
+  border: 1.5px solid currentColor;
+  background: transparent;
+  transition: background-color 0.18s ease;
+}
+
+.faceout-btn-icon::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 2px;
+  width: 1px;
+  background: currentColor;
+  opacity: 0.55;
+}
+
+.faceout-btn-icon::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: 5px;
+  right: 2px;
+  height: 1.5px;
+  background: currentColor;
+  opacity: 0.72;
+}
+
+.faceout-toggle-btn.is-active .faceout-btn-icon {
+  background: rgba(183, 141, 75, 0.34);
 }
 
 /* 便箋・罫線ノート風の一言読書メモ */
@@ -1171,6 +1250,14 @@
     align-items: center;
     justify-content: center;
     font-size: 0.92rem;
+  }
+
+  .faceout-toggle-btn {
+    width: 100%;
+    min-height: 44px;
+    justify-content: center;
+    font-size: 0.86rem;
+    padding: 0.42rem 0.95rem;
   }
 
   .reading-note-textarea {

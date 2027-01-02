@@ -517,6 +517,7 @@
   // 動的生成UI参照
   let trayEl = null;
   let trayCountEl = null;
+  let resetFaceOutBtnEl = null;
   let trayPaletteEl = null;
   let trashZoneEl = null;
   let trashLabelEl = null;
@@ -1726,7 +1727,18 @@
     }
 
     if (trayCountEl) {
-      trayCountEl.textContent = '配置中：' + placements.length + '個';
+      const faceOutCount =
+        typeof hooks.getFaceOutCount === 'function' ? Number(hooks.getFaceOutCount()) || 0 : 0;
+      trayCountEl.textContent =
+        '配置中：' + placements.length + '個' + (faceOutCount > 0 ? ' ／ 表紙飾り：' + faceOutCount + '冊' : '');
+    }
+
+    if (resetFaceOutBtnEl) {
+      const faceOutCount =
+        typeof hooks.getFaceOutCount === 'function' ? Number(hooks.getFaceOutCount()) || 0 : 0;
+      resetFaceOutBtnEl.hidden = faceOutCount === 0;
+      resetFaceOutBtnEl.textContent =
+        faceOutCount > 0 ? '表紙をすべて戻す (' + faceOutCount + ')' : '表紙をすべて戻す';
     }
   }
 
@@ -1778,6 +1790,28 @@
     clearBtn.textContent = 'すべて片付ける';
     clearBtn.addEventListener('click', clearAll);
 
+    resetFaceOutBtnEl = document.createElement('button');
+    resetFaceOutBtnEl.type = 'button';
+    resetFaceOutBtnEl.id = 'decor-reset-faceout-btn';
+    resetFaceOutBtnEl.className = 'decor-tray-btn decor-tray-btn--faceout';
+    resetFaceOutBtnEl.textContent = '表紙をすべて戻す';
+    resetFaceOutBtnEl.hidden = true;
+    resetFaceOutBtnEl.addEventListener('click', function () {
+      const count =
+        typeof hooks.getFaceOutCount === 'function' ? Number(hooks.getFaceOutCount()) || 0 : 0;
+      if (count === 0) return;
+      if (typeof window.confirm === 'function') {
+        const ok = window.confirm(
+          '表紙を向けて飾っている本（' + count + '冊）をすべて背表紙に戻しますか？'
+        );
+        if (!ok) return;
+      }
+      if (typeof hooks.clearAllFaceOut === 'function') {
+        hooks.clearAllFaceOut();
+        showToast('表紙向きにしていた本をすべて背表紙に戻しました');
+      }
+    });
+
     const doneBtn = document.createElement('button');
     doneBtn.type = 'button';
     doneBtn.id = 'decor-done-btn';
@@ -1789,16 +1823,17 @@
 
     actions.appendChild(presetBtn);
     actions.appendChild(clearBtn);
+    actions.appendChild(resetFaceOutBtnEl);
     actions.appendChild(doneBtn);
 
     header.appendChild(titleWrap);
     header.appendChild(actions);
 
-    // 1行ガイド文（新操作仕様）
+    // 1行ガイド文（小物ドラッグ＆本タップ面出し切替）
     const guide = document.createElement('p');
     guide.className = 'decor-tray-guide';
     guide.textContent =
-      '小物を長押しして本と本の間へドラッグ ／ 右のゴミ箱へ運んで削除 ・ 短くタップで左右反転';
+      '小物を長押しして本と本の間へドラッグ ／ 右のゴミ箱で削除 ・ 本をタップで表紙を向けて飾れます';
 
     // 10種類の小物パレット（横スクロール＋長押しホールドドラッグ）
     trayPaletteEl = document.createElement('div');
@@ -1908,6 +1943,11 @@
     isEditMode: function () {
       return editMode;
     },
+    isDragging: function () {
+      return drag.phase === 'dragging' || Date.now() < suppressClickUntil;
+    },
+    syncFaceOutUI: syncTrayUI,
+    showToast: showToast,
     setEditMode: setEditMode,
     getPlacements: function () {
       return placements.map(function (p) {

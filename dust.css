@@ -82,6 +82,7 @@
 
 /* ホコリ度 4段階（level 0〜3・最大でもタイトル可読性を一切損なわない控えめな設計） */
 .book-spine[data-dust-level="0"] .book-dust-layer,
+.book-spine.is-face-out .book-dust-layer,
 .book-spine.is-pulled .book-dust-layer,
 body.is-dust-disabled .book-dust-layer {
   opacity: 0;
